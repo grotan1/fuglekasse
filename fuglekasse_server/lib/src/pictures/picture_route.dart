@@ -27,11 +27,11 @@ class PictureRoute extends Route {
     );
     if (snapshot == null) return _notAvailable();
 
-    final file = _store.file(snapshot, thumbnail: name[2] != null);
-    if (!await file.exists()) return _notAvailable();
+    final picture = await _store.read(snapshot, thumbnail: name[2] != null);
+    if (picture == null) return _notAvailable();
     return Response.ok(
       body: Body.fromData(
-        await file.readAsBytes(),
+        picture,
         mimeType: MimeType.parse('image/jpeg'),
       ),
       headers: Headers.build((headers) {

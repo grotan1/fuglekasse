@@ -14,11 +14,12 @@ class HomePage extends StatelessComponent {
   @override
   Component build(BuildContext context) {
     return .fragment([
-      h1([.text('Bird boxes')]),
+      h1([.text('Fuglekasser')]),
+      p(classes: 'muted', [.text('Se hva som skjer i kassene akkurat nå. Velg en kasse for større video og bilder.')]),
       Loader(
         load: api.birdhouse.list,
         builder: (boxes) => boxes.isEmpty
-            ? p(classes: 'message', [.text('There are no boxes to show yet.')])
+            ? p(classes: 'message', [.text('Det er ingen kasser å vise ennå.')])
             : ul(classes: 'boxes', [
                 for (final box in boxes) li([_card(box)]),
               ]),

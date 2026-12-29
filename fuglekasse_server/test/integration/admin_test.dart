@@ -1,7 +1,10 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:fuglekasse_server/src/cameras/camera_source.dart';
 import 'package:fuglekasse_server/src/generated/protocol.dart';
+import 'package:fuglekasse_server/src/pictures/picture_store.dart';
+import 'package:fuglekasse_server/src/services.dart';
 import 'package:serverpod/serverpod.dart';
 import 'package:test/test.dart';
 
@@ -20,6 +23,9 @@ void main() {
 
     late Birdhouse box;
     setUp(() async {
+      final folder = await Directory.systemTemp.createTemp('fuglekasse_test');
+      addTearDown(() => folder.delete(recursive: true));
+      pictureStore = PictureStore(folder);
       box = await addBox(sessionBuilder.build(), 'garden', public: true);
     });
 
@@ -54,6 +60,8 @@ void main() {
         (s) => endpoints.admin.saveCamera(s, input()),
         (s) => endpoints.admin.deleteCamera(s, 1),
         (s) => endpoints.admin.testCamera(s, input()),
+        endpoints.admin.settings,
+        (s) => endpoints.admin.changeSettings(s, AppSettings()),
       ];
       for (final call in calls) {
         await expectLater(
@@ -105,7 +113,7 @@ void main() {
       ]) {
         await expectLater(
           () => call(admin, elsewhere),
-          refusedWith('password again'),
+          refusedWith('passordet til kameraet på nytt'),
         );
       }
     });
@@ -120,7 +128,7 @@ void main() {
       ]) {
         await expectLater(
           () => endpoints.admin.testCamera(admin, input(url: url)),
-          refusedWith('must look like'),
+          refusedWith('må se slik ut'),
           reason: url,
         );
       }
@@ -129,7 +137,7 @@ void main() {
           admin,
           input(url: 'rtsp://bird:secret@192.0.2.1/'),
         ),
-        refusedWith('own fields'),
+        refusedWith('egne felt'),
       );
     });
 
@@ -140,7 +148,7 @@ void main() {
             admin,
             Birdhouse(name: 'New', slug: slug),
           ),
-          refusedWith('web address'),
+          refusedWith('Nettadressen'),
           reason: slug,
         );
       }
@@ -149,7 +157,7 @@ void main() {
           admin,
           Birdhouse(name: 'New', slug: 'garden'),
         ),
-        refusedWith('already uses'),
+        refusedWith('bruker allerede'),
       );
       // Saving a box under its own address is fine.
       await endpoints.admin.saveBirdhouse(admin, box.copyWith(name: 'Tree'));
@@ -167,6 +175,31 @@ void main() {
         box.copyWith(visibility: BirdhouseVisibility.private),
       );
       expect(await statuses.moveNext(), isFalse);
+    });
+
+    test('settings are saved, but not when they make no sense', () async {
+      expect(
+        (await endpoints.admin.settings(admin)).settings.keepAllDays,
+        14,
+      );
+      for (final wrong in [
+        AppSettings(keepAllDays: 0),
+        AppSettings(keepHourlyDays: -1),
+        AppSettings(pictureIntervalMinutes: -1),
+        AppSettings(motionPictureSeconds: 0),
+      ]) {
+        await expectLater(
+          () => endpoints.admin.changeSettings(admin, wrong),
+          refusedWith('må være fra'),
+        );
+      }
+      await endpoints.admin.changeSettings(admin, AppSettings(keepAllDays: 7));
+      final changed = await endpoints.admin.changeSettings(
+        admin,
+        AppSettings(keepAllDays: 30, keepHourlyDays: 0),
+      );
+      expect(changed.settings.keepAllDays, 30);
+      expect(changed.settings.keepHourlyDays, 0);
     });
 
     test('removing a box removes its cameras', () async {

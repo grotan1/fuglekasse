@@ -15,9 +15,13 @@ final mediaMtx = MediaMtx(
   mediaMtxApiUrl,
   password: Serverpod.instance.requiredPassword('mediaMtxPassword'),
 );
-final pictureStore = PictureStore(pictureDirectory);
+
+/// Tests replace this, so that they never touch real pictures.
+var pictureStore = PictureStore(pictureDirectory);
 
 /// Set in server.dart. Null in tests, which do not run the jobs.
 CameraMonitor? cameraMonitor;
 MotionMonitor? motionMonitor;
 RepeatingJob? cameraMonitorJob;
+RepeatingJob? pictureCleanUpJob;
+RepeatingJob? pictureMoveJob;

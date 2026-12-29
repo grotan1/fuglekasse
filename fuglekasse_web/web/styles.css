@@ -25,7 +25,7 @@ header, main, footer {
 }
 
 a { color: inherit; }
-a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 
 .brand { font-weight: 700; color: var(--accent); text-decoration: none; }
 
@@ -36,7 +36,7 @@ p { margin: .25rem 0; }
 .online { color: var(--accent); }
 .error { color: var(--error); }
 footer { font-size: .9rem; color: var(--muted); }
-h3 { margin: 0; font-size: 1rem; }
+h3, h4 { margin: 0; font-size: 1rem; }
 .message { padding: 2rem 0; color: var(--muted); }
 
 button {
@@ -49,6 +49,7 @@ button {
   cursor: pointer;
 }
 
+button.plain.danger { margin-left: auto; border-color: var(--error); color: var(--error); }
 button:disabled { opacity: .5; cursor: default; }
 button.plain { background: none; border: 1px solid var(--border); color: var(--text); }
 button[aria-pressed=true] { border-color: var(--accent); color: var(--accent); font-weight: 600; }
@@ -65,11 +66,12 @@ button[aria-pressed=true] { border-color: var(--accent); color: var(--accent); f
 }
 
 .narrow { max-width: 24rem; }
-form { display: grid; gap: 1rem; }
-.field { display: grid; gap: .25rem; }
+form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+.field { display: grid; gap: .25rem; align-content: start; }
+.fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr)); gap: 1rem; }
 .field span { font-weight: 600; }
 
-.field input {
+.field input, .field select {
   width: 100%;
   padding: .5rem;
   border: 1px solid var(--muted);
@@ -80,8 +82,27 @@ form { display: grid; gap: 1rem; }
 }
 
 .check { display: flex; gap: .5rem; align-items: baseline; }
-.camera, .camera-form { margin: 1rem 0; padding-top: 1rem; border-top: 1px solid var(--border); }
-.address { overflow-wrap: anywhere; font-size: .9rem; }
+.check small { display: block; }
+.help { padding: .75rem 1rem; border-radius: .5rem; background: var(--background); font-size: .9rem; }
+.help ol { margin: .5rem 0 0; padding-left: 1.25rem; }
+.help pre { margin: .5rem 0; padding: .5rem .75rem; overflow-x: auto; border: 1px solid var(--border); border-radius: .5rem; background: var(--surface); }
+.number input { width: 6rem; }
+fieldset { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; min-width: 0; margin: 0; padding: 1rem 0 0; border: 0; border-top: 1px solid var(--border); }
+legend { float: left; width: 100%; padding: 0; font-size: 1.05rem; font-weight: 600; }
+/* The cameras of a box, drawn as something inside it. */
+.inside { margin: 1rem 0 0 1rem; padding: 1rem; border-left: 3px solid var(--accent); border-radius: 0 .5rem .5rem 0; background: var(--background); }
+.inside .field input, .inside .field select { background: var(--surface); }
+.inside h3 { color: var(--muted); font-size: .9rem; }
+.camera { margin: .75rem 0; }
+.camera-form { margin-top: .75rem; }
+.camera + .camera, .camera + .camera-form, .camera-form + .camera { padding-top: .75rem; border-top: 1px solid var(--border); }
+.status::before { content: ''; display: inline-block; width: .6rem; height: .6rem; margin-right: .5rem; border-radius: 50%; background: var(--muted); }
+.status.on::before { background: var(--accent); }
+.status.off::before { background: var(--error); }
+
+.tabs { display: flex; gap: 1.5rem; margin: 1rem 0; border-bottom: 1px solid var(--border); }
+button.tab { margin-bottom: -1px; padding: .5rem 0; border-bottom: 3px solid transparent; border-radius: 0; background: none; color: var(--muted); }
+button.tab[aria-pressed=true] { border-color: var(--accent); color: var(--accent); }
 .test-result img { width: 100%; max-width: 30rem; border-radius: .5rem; }
 
 .boxes {

@@ -14,6 +14,8 @@ import 'package:fuglekasse_server/src/generated/admin/camera_input.dart'
     as _i9xnmasx;
 import 'package:fuglekasse_server/src/generated/birdhouses/birdhouse.dart'
     as _icducql2;
+import 'package:fuglekasse_server/src/generated/settings/app_settings.dart'
+    as _i5db4p5h;
 import 'package:serverpod/serverpod.dart' as _is;
 import 'package:serverpod_auth_core_server/serverpod_auth_core_server.dart'
     as _iacs;
@@ -240,6 +242,35 @@ class Endpoints extends _is.EndpointDispatch {
                   (endpoints['admin'] as _ido5l6pj.AdminEndpoint).testCamera(
                     session,
                     params['input'],
+                  ),
+        ),
+        'settings': _is.MethodConnector(
+          name: 'settings',
+          params: {},
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['admin'] as _ido5l6pj.AdminEndpoint)
+                  .settings(session),
+        ),
+        'changeSettings': _is.MethodConnector(
+          name: 'changeSettings',
+          params: {
+            'changed': _is.ParameterDescription(
+              name: 'changed',
+              type: _is.getType<_i5db4p5h.AppSettings>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['admin'] as _ido5l6pj.AdminEndpoint)
+                  .changeSettings(
+                    session,
+                    params['changed'],
                   ),
         ),
       },

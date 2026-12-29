@@ -21,7 +21,9 @@ class _BoxPageState extends State<BoxPage> {
 
   @override
   Component build(BuildContext context) {
-    final nothingHere = p(classes: 'message', [.text('There is no box here.')]);
+    final nothingHere = p(classes: 'message', [
+      .text('Denne kassen finnes ikke, eller den er ikke åpen for besøkende.'),
+    ]);
     if (_gone) return nothingHere;
 
     return Loader(

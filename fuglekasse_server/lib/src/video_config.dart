@@ -13,13 +13,8 @@ final _rtspBaseUrl =
 final mediaMtxApiUrl =
     _environment['MEDIAMTX_API_URL'] ?? 'http://127.0.0.1:9997';
 
-/// Where still pictures are stored.
+/// Where still pictures are stored, unless the admin has chosen a folder.
 final pictureDirectory = Directory(_environment['PICTURE_DIR'] ?? 'snapshots');
-
-/// The time between two still pictures.
-final pictureInterval = Duration(
-  seconds: int.parse(_environment['PICTURE_INTERVAL_SECONDS'] ?? '300'),
-);
 
 /// The user name the server itself uses in MediaMTX.
 const mediaMtxUser = 'fuglekasse';

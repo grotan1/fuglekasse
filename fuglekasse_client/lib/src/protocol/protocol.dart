@@ -33,6 +33,8 @@ import 'birdhouses/birdhouse_visibility.dart' as _ie6poxz0;
 import 'birdhouses/box_status.dart' as _i6t77kub;
 import 'birdhouses/stream_info.dart' as _icq6bnw1;
 import 'pictures/picture.dart' as _i2pmd1zt;
+import 'settings/app_settings.dart' as _i55k27ja;
+import 'settings/settings_overview.dart' as _ibq0t6a2;
 export 'admin/admin_birdhouse.dart';
 export 'admin/admin_camera.dart';
 export 'admin/admin_overview.dart';
@@ -46,6 +48,8 @@ export 'birdhouses/birdhouse_visibility.dart';
 export 'birdhouses/box_status.dart';
 export 'birdhouses/stream_info.dart';
 export 'pictures/picture.dart';
+export 'settings/app_settings.dart';
+export 'settings/settings_overview.dart';
 export 'client.dart';
 
 class Protocol extends _isc.SerializationManager
@@ -74,6 +78,8 @@ class Protocol extends _isc.SerializationManager
           _isc.getType<_i6t77kub.BoxStatus>,
           _isc.getType<_icq6bnw1.StreamInfo>,
           _isc.getType<_i2pmd1zt.Picture>,
+          _isc.getType<_i55k27ja.AppSettings>,
+          _isc.getType<_ibq0t6a2.SettingsOverview>,
           _isc.getType<_i7y7j1e9.AdminBirdhouse?>,
           _isc.getType<_iftjah0s.AdminCamera?>,
           _isc.getType<_ihz32ruq.AdminOverview?>,
@@ -87,6 +93,8 @@ class Protocol extends _isc.SerializationManager
           _isc.getType<_i6t77kub.BoxStatus?>,
           _isc.getType<_icq6bnw1.StreamInfo?>,
           _isc.getType<_i2pmd1zt.Picture?>,
+          _isc.getType<_i55k27ja.AppSettings?>,
+          _isc.getType<_ibq0t6a2.SettingsOverview?>,
           _isc.getType<List<_iftjah0s.AdminCamera>>,
           _isc.getType<List<_i7y7j1e9.AdminBirdhouse>>,
           _isc.getType<List<_iyvmq20k.BirdhouseSummary>>,
@@ -110,6 +118,8 @@ class Protocol extends _isc.SerializationManager
           'BoxStatus',
           'StreamInfo',
           'Picture',
+          'AppSettings',
+          'SettingsOverview',
         ],
       );
 
@@ -176,6 +186,12 @@ class Protocol extends _isc.SerializationManager
     if (t == _i2pmd1zt.Picture) {
       return _i2pmd1zt.Picture.fromJson(data) as T;
     }
+    if (t == _i55k27ja.AppSettings) {
+      return _i55k27ja.AppSettings.fromJson(data) as T;
+    }
+    if (t == _ibq0t6a2.SettingsOverview) {
+      return _ibq0t6a2.SettingsOverview.fromJson(data) as T;
+    }
     if (t == _isc.getType<_i7y7j1e9.AdminBirdhouse?>()) {
       return (data != null ? _i7y7j1e9.AdminBirdhouse.fromJson(data) : null)
           as T;
@@ -225,6 +241,13 @@ class Protocol extends _isc.SerializationManager
     }
     if (t == _isc.getType<_i2pmd1zt.Picture?>()) {
       return (data != null ? _i2pmd1zt.Picture.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_i55k27ja.AppSettings?>()) {
+      return (data != null ? _i55k27ja.AppSettings.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_ibq0t6a2.SettingsOverview?>()) {
+      return (data != null ? _ibq0t6a2.SettingsOverview.fromJson(data) : null)
+          as T;
     }
     if (t == List<_iftjah0s.AdminCamera>) {
       return (data as List)
@@ -278,6 +301,8 @@ class Protocol extends _isc.SerializationManager
       _i6t77kub.BoxStatus => 'BoxStatus',
       _icq6bnw1.StreamInfo => 'StreamInfo',
       _i2pmd1zt.Picture => 'Picture',
+      _i55k27ja.AppSettings => 'AppSettings',
+      _ibq0t6a2.SettingsOverview => 'SettingsOverview',
       _ => null,
     };
   }
@@ -318,6 +343,10 @@ class Protocol extends _isc.SerializationManager
         return 'StreamInfo';
       case _i2pmd1zt.Picture():
         return 'Picture';
+      case _i55k27ja.AppSettings():
+        return 'AppSettings';
+      case _ibq0t6a2.SettingsOverview():
+        return 'SettingsOverview';
     }
     className = _iaic.Protocol().getClassNameForObject(data);
     if (className != null) {
@@ -378,6 +407,12 @@ class Protocol extends _isc.SerializationManager
     }
     if (dataClassName == 'Picture') {
       return deserialize<_i2pmd1zt.Picture>(data['data']);
+    }
+    if (dataClassName == 'AppSettings') {
+      return deserialize<_i55k27ja.AppSettings>(data['data']);
+    }
+    if (dataClassName == 'SettingsOverview') {
+      return deserialize<_ibq0t6a2.SettingsOverview>(data['data']);
     }
     if (dataClassName.startsWith('serverpod_auth_idp.')) {
       return _iaic.Protocol().deserializeByClassName({

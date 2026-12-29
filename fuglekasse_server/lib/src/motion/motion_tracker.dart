@@ -6,8 +6,11 @@ enum MotionChange { started, ended }
 /// Knows nothing about video or databases, so that the rules are easy to test.
 class MotionTracker {
   /// Nothing counts before [start], since the first pictures can be damaged.
-  MotionTracker({required this.limit, required DateTime start})
-    : _ignoreUntil = start;
+  MotionTracker({
+    required this.limit,
+    required this.pictureInterval,
+    required DateTime start,
+  }) : _ignoreUntil = start;
 
   /// More than this at once is a lamp or the sun, or the camera switching
   /// between day and night. Then the picture needs [_settleTime] to calm down.
@@ -17,12 +20,12 @@ class MotionTracker {
   /// Movement has ended when nothing has moved for this long.
   static const quietTime = Duration(seconds: 30);
 
-  /// The shortest time between two pictures. A bird that sits in the box all
-  /// day would otherwise fill the disk.
-  static const pictureInterval = Duration(minutes: 1);
-
   /// How much of the picture must change to count as movement, in percent.
   double limit;
+
+  /// The shortest time between two pictures. A bird that sits in the box all
+  /// day would otherwise fill the disk.
+  Duration pictureInterval;
 
   DateTime _ignoreUntil;
   DateTime? _lastPicture;

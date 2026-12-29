@@ -31,10 +31,10 @@ class _LoginPageState extends State<LoginPage> {
       await api.auth.updateSignedInUser(account);
     } on EmailAccountLoginException catch (exception) {
       error = exception.reason == EmailAccountLoginExceptionReason.tooManyAttempts
-          ? 'Too many attempts. Wait a few minutes and try again.'
-          : 'Wrong email or password.';
+          ? 'For mange forsøk. Vent noen minutter og prøv igjen.'
+          : 'Feil e-post eller passord.';
     } catch (_) {
-      error = 'Could not reach the server.';
+      error = 'Får ikke kontakt med serveren. Prøv igjen.';
     }
     if (!mounted) return;
     setState(() {
@@ -47,7 +47,8 @@ class _LoginPageState extends State<LoginPage> {
   @override
   Component build(BuildContext context) {
     return .fragment([
-      h1([.text('Sign in')]),
+      h1([.text('Logg inn')]),
+      p(classes: 'muted', [.text('Bare for den som eier kassene. Du trenger ikke logge inn for å se på.')]),
       form(
         classes: 'panel narrow',
         events: {
@@ -58,7 +59,7 @@ class _LoginPageState extends State<LoginPage> {
         },
         [
           Field(
-            name: 'Email',
+            name: 'E-post',
             type: InputType.email,
             autocomplete: 'username',
             required: true,
@@ -66,7 +67,7 @@ class _LoginPageState extends State<LoginPage> {
             onInput: (value) => _email = value,
           ),
           Field(
-            name: 'Password',
+            name: 'Passord',
             type: InputType.password,
             autocomplete: 'current-password',
             required: true,
@@ -74,7 +75,7 @@ class _LoginPageState extends State<LoginPage> {
             onInput: (value) => _password = value,
           ),
           if (_error case final error?) p(classes: 'error', attributes: {'role': 'alert'}, [.text(error)]),
-          button(type: ButtonType.submit, disabled: _busy, [.text(_busy ? 'Signing in…' : 'Sign in')]),
+          button(type: ButtonType.submit, disabled: _busy, [.text(_busy ? 'Logger inn…' : 'Logg inn')]),
         ],
       ),
     ]);

@@ -118,9 +118,9 @@ class _LivePlayerState extends State<LivePlayer> {
         attributes: {'role': 'status'},
         [
           .text(switch (_status) {
-            _Status.connecting => 'Connecting…',
-            _Status.live => 'Live',
-            _Status.lost => 'No signal, trying again…',
+            _Status.connecting => 'Kobler til…',
+            _Status.live => 'Direkte',
+            _Status.lost => 'Mistet signalet, prøver igjen…',
           }),
         ],
       ),

@@ -54,7 +54,7 @@ class _LiveCoverState extends State<LiveCover> {
         LivePlayer(slug: birdhouse.slug, preview: true, poster: picture?.url)
       else ...[
         if (picture != null) img(src: picture.thumbnailUrl, alt: ''),
-        if (!online) span(classes: 'badge', [.text(hasCamera ? 'Offline' : 'No camera')]),
+        if (!online) span(classes: 'badge', [.text(hasCamera ? 'Frakoblet' : 'Uten kamera')]),
       ],
     ]);
   }

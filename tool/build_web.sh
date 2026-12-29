@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Builds the Jaspr app and puts it where Serverpod serves it from.
-# Extra arguments go to jaspr build, for example --dart-define=API_URL=...
+# Extra arguments go to jaspr build.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 

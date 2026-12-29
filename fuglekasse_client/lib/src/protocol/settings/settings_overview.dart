@@ -1,0 +1,174 @@
+/* AUTOMATICALLY GENERATED CODE DO NOT MODIFY */
+/*   To generate run: "serverpod generate"    */
+
+// ignore_for_file: implementation_imports
+// ignore_for_file: library_private_types_in_public_api
+// ignore_for_file: non_constant_identifier_names
+// ignore_for_file: public_member_api_docs
+// ignore_for_file: type_literal_in_constant_pattern
+// ignore_for_file: use_super_parameters
+// ignore_for_file: invalid_use_of_internal_member
+
+// ignore_for_file: no_leading_underscores_for_library_prefixes
+import 'package:fuglekasse_client/src/protocol/protocol.dart' as _i34jn2s1;
+import 'package:serverpod_client/serverpod_client.dart' as _isc;
+import '../settings/app_settings.dart' as _im13yqn7;
+
+/// The settings, and how much space the pictures use with them.
+abstract class SettingsOverview
+    implements _isc.SerializableModel, _isc.ProtocolSerialization {
+  SettingsOverview._({
+    required this.settings,
+    required this.pictureCount,
+    required this.pictureBytes,
+    this.oldestPicture,
+    required this.defaultPictureFolder,
+    this.pictureFolderProblem,
+    required this.movingPictures,
+  });
+
+  factory SettingsOverview({
+    required _im13yqn7.AppSettings settings,
+    required int pictureCount,
+    required int pictureBytes,
+    DateTime? oldestPicture,
+    required String defaultPictureFolder,
+    String? pictureFolderProblem,
+    required bool movingPictures,
+  }) = _SettingsOverviewImpl;
+
+  factory SettingsOverview.fromJson(Map<String, dynamic> jsonSerialization) {
+    return SettingsOverview(
+      settings: _i34jn2s1.Protocol().deserialize<_im13yqn7.AppSettings>(
+        jsonSerialization['settings'],
+      ),
+      pictureCount: jsonSerialization['pictureCount'] as int,
+      pictureBytes: jsonSerialization['pictureBytes'] as int,
+      oldestPicture: jsonSerialization['oldestPicture'] == null
+          ? null
+          : _isc.DateTimeJsonExtension.fromJson(
+              jsonSerialization['oldestPicture'],
+            ),
+      defaultPictureFolder: jsonSerialization['defaultPictureFolder'] as String,
+      pictureFolderProblem:
+          jsonSerialization['pictureFolderProblem'] as String?,
+      movingPictures: _isc.BoolJsonExtension.fromJson(
+        jsonSerialization['movingPictures'],
+      ),
+    );
+  }
+
+  _im13yqn7.AppSettings settings;
+
+  int pictureCount;
+
+  int pictureBytes;
+
+  DateTime? oldestPicture;
+
+  /// The folder that is used when the admin has not chosen one.
+  String defaultPictureFolder;
+
+  /// Why pictures cannot be saved now. Can be shown as it is.
+  String? pictureFolderProblem;
+
+  /// True while pictures are being moved to a new folder.
+  bool movingPictures;
+
+  /// Returns a shallow copy of this [SettingsOverview]
+  /// with some or all fields replaced by the given arguments.
+  @_isc.useResult
+  SettingsOverview copyWith({
+    _im13yqn7.AppSettings? settings,
+    int? pictureCount,
+    int? pictureBytes,
+    DateTime? oldestPicture = const _isc.$UndefinedDateTime(),
+    String? defaultPictureFolder,
+    String? pictureFolderProblem,
+    bool? movingPictures,
+  });
+  @override
+  Map<String, dynamic> toJson() {
+    return {
+      '__className__': 'SettingsOverview',
+      'settings': settings.toJson(),
+      'pictureCount': pictureCount,
+      'pictureBytes': pictureBytes,
+      if (oldestPicture != null) 'oldestPicture': oldestPicture?.toJson(),
+      'defaultPictureFolder': defaultPictureFolder,
+      if (pictureFolderProblem != null)
+        'pictureFolderProblem': pictureFolderProblem,
+      'movingPictures': movingPictures,
+    };
+  }
+
+  @override
+  Map<String, dynamic> toJsonForProtocol() {
+    return {
+      '__className__': 'SettingsOverview',
+      'settings': settings.toJsonForProtocol(),
+      'pictureCount': pictureCount,
+      'pictureBytes': pictureBytes,
+      if (oldestPicture != null) 'oldestPicture': oldestPicture?.toJson(),
+      'defaultPictureFolder': defaultPictureFolder,
+      if (pictureFolderProblem != null)
+        'pictureFolderProblem': pictureFolderProblem,
+      'movingPictures': movingPictures,
+    };
+  }
+
+  @override
+  String toString() {
+    return _isc.SerializationManager.encode(this);
+  }
+}
+
+class _Undefined {}
+
+class _SettingsOverviewImpl extends SettingsOverview {
+  _SettingsOverviewImpl({
+    required _im13yqn7.AppSettings settings,
+    required int pictureCount,
+    required int pictureBytes,
+    DateTime? oldestPicture,
+    required String defaultPictureFolder,
+    String? pictureFolderProblem,
+    required bool movingPictures,
+  }) : super._(
+         settings: settings,
+         pictureCount: pictureCount,
+         pictureBytes: pictureBytes,
+         oldestPicture: oldestPicture,
+         defaultPictureFolder: defaultPictureFolder,
+         pictureFolderProblem: pictureFolderProblem,
+         movingPictures: movingPictures,
+       );
+
+  /// Returns a shallow copy of this [SettingsOverview]
+  /// with some or all fields replaced by the given arguments.
+  @_isc.useResult
+  @override
+  SettingsOverview copyWith({
+    _im13yqn7.AppSettings? settings,
+    int? pictureCount,
+    int? pictureBytes,
+    DateTime? oldestPicture = const _isc.$UndefinedDateTime(),
+    String? defaultPictureFolder,
+    Object? pictureFolderProblem = _Undefined,
+    bool? movingPictures,
+  }) {
+    return SettingsOverview(
+      settings: settings ?? this.settings.copyWith(),
+      pictureCount: pictureCount ?? this.pictureCount,
+      pictureBytes: pictureBytes ?? this.pictureBytes,
+      oldestPicture: oldestPicture is _isc.UndefinedSentinel
+          ? this.oldestPicture
+          : oldestPicture,
+      defaultPictureFolder: defaultPictureFolder ?? this.defaultPictureFolder,
+      pictureFolderProblem: pictureFolderProblem is String?
+          ? pictureFolderProblem
+          : this.pictureFolderProblem,
+      movingPictures: movingPictures ?? this.movingPictures,
+    );
+  }
+}

@@ -86,18 +86,18 @@ class _LiveViewState extends State<LiveView> {
       return _failed ? LivePlayer(slug: component.slug) : div(classes: 'player', []);
     }
     if (!status.hasCamera) {
-      return p(classes: 'message', [.text('This box has no camera right now.')]);
+      return p(classes: 'message', [.text('Kassen har ikke noe kamera akkurat nå.')]);
     }
     return .fragment([
       if (status.online) LivePlayer(slug: component.slug) else _Offline(slug: component.slug),
       p(classes: 'muted', [
         .text(
           status.online
-              ? '${status.viewers} watching now${status.moving ? ' · Movement now' : ''}'
+              ? '${status.viewers} ser på nå${status.moving ? ' · Noe beveger seg' : ''}'
               : switch (status.lastSeenAt) {
                   final time? =>
-                    'The camera was last seen ${formatTime(time)}. Video starts by itself when it is back.',
-                  null => 'The camera has not sent any video yet.',
+                    'Kameraet er frakoblet, sist sett ${formatWhen(time)}. Videoen starter av seg selv når det er tilbake.',
+                  null => 'Kameraet har ikke sendt video ennå.',
                 },
         ),
       ]),
@@ -118,10 +118,10 @@ class _Offline extends StatelessComponent {
         load: () => api.snapshot.list(slug, limit: 1, onlyMotion: false),
         builder: (pictures) => .fragment([
           for (final picture in pictures)
-            img(src: picture.url, alt: 'The last picture, taken ${formatTime(picture.takenAt)}'),
+            img(src: picture.url, alt: 'Det siste bildet, tatt ${formatWhen(picture.takenAt)}'),
         ]),
       ),
-      span(classes: 'badge', attributes: {'role': 'status'}, [.text('Offline')]),
+      span(classes: 'badge', attributes: {'role': 'status'}, [.text('Frakoblet')]),
     ]);
   }
 }

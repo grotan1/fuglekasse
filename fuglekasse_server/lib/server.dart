@@ -17,7 +17,9 @@ import 'src/pictures/picture_route.dart';
 import 'src/repeating_job.dart';
 import 'src/required_password.dart';
 import 'src/services.dart';
+import 'src/settings/settings_store.dart';
 import 'src/video_config.dart';
+import 'src/web_config_route.dart';
 
 /// The starting point of the Serverpod server.
 void run(List<String> args) async {
@@ -34,6 +36,14 @@ void run(List<String> args) async {
     '/internal/mediamtx/auth',
   );
   pod.webServer.addRoute(PictureRoute(pictureStore), picturePath);
+  final api = pod.config.apiServer;
+  final apiUrl = Uri(
+    scheme: api.publicScheme,
+    host: api.publicHost,
+    port: api.publicPort,
+    path: '/',
+  );
+  pod.webServer.addRoute(WebConfigRoute(apiUrl), '/config.js');
   _addWebApp(pod);
 
   await pod.start();
@@ -51,6 +61,7 @@ void run(List<String> args) async {
       );
     }
     await MotionMonitor.closeOldEvents(session);
+    await pictureStore.use(await loadSettings(session));
     if (pod.runMode == ServerpodRunMode.development) {
       await addDevelopmentData(session);
     }
@@ -87,7 +98,6 @@ void _startJobs(Serverpod pod, String serverPassword) {
 
   final pictures = PictureJob(
     pictureStore,
-    interval: pictureInterval,
     streamUrl: streamUrl,
   );
   // Looks often, so that a new camera gets its first picture at once.
@@ -97,12 +107,18 @@ void _startJobs(Serverpod pod, String serverPassword) {
     checkInterval,
     pictures.takeDuePictures,
   ).start();
-  RepeatingJob(
+  pictureCleanUpJob = RepeatingJob(
     pod,
     'Picture clean-up',
     const Duration(hours: 1),
     pictures.removeOldPictures,
-  ).start();
+  )..start();
+  pictureMoveJob = RepeatingJob(
+    pod,
+    'Moving pictures',
+    const Duration(minutes: 1),
+    (session) => movePictures(session, pictureStore),
+  )..start();
 }
 
 /// The built Jaspr app. Unknown paths get index.html, so that addresses like

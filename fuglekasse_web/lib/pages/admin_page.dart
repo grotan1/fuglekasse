@@ -4,11 +4,11 @@ import 'package:fuglekasse_client/fuglekasse_client.dart';
 import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
 import 'package:jaspr_router/jaspr_router.dart';
-import 'package:universal_web/web.dart' as web;
 
 import '../api.dart';
 import '../components/birdhouse_form.dart';
 import '../components/camera_form.dart';
+import '../components/settings_form.dart';
 import '../format.dart';
 
 /// What the admin is filling in. Only one form is open at a time.
@@ -42,6 +42,7 @@ class _AdminPageState extends State<AdminPage> {
   AdminOverview? _overview;
   String? _error;
   _Form? _form;
+  var _showSettings = false;
   late final Timer _refresh;
 
   @override
@@ -64,16 +65,26 @@ class _AdminPageState extends State<AdminPage> {
       if (!mounted) return;
       setState(() {
         _overview = overview;
+        if (!_canShow(_form, overview)) _form = null;
         _error = null;
       });
     } on ServerpodClientUnauthorized {
       await _signOut();
     } on ServerpodClientForbidden {
-      if (mounted) setState(() => _error = 'This account is not an admin.');
+      if (mounted) setState(() => _error = 'Denne kontoen kan ikke administrere fuglekassene.');
     } catch (_) {
-      if (mounted) setState(() => _error = 'Could not reach the server.');
+      if (mounted) setState(() => _error = 'Får ikke kontakt med serveren. Prøver igjen…');
     }
   }
+
+  /// False when what the form is about has been removed somewhere else.
+  static bool _canShow(_Form? form, AdminOverview overview) => switch (form) {
+    null || _BoxForm(box: null) => true,
+    _BoxForm(:final box?) => overview.boxes.any((item) => item.birdhouse.id == box.id),
+    _CameraForm(:final birdhouseId, :final camera) => overview.boxes.any(
+      (item) => item.birdhouse.id == birdhouseId && (camera == null || item.cameras.any((c) => c.id == camera.id)),
+    ),
+  };
 
   Future<void> _signOut() async {
     await api.auth.signOutDevice();
@@ -87,15 +98,10 @@ class _AdminPageState extends State<AdminPage> {
     await _load();
   }
 
-  Future<void> _remove(String question, Future<void> Function() remove) async {
-    if (!web.window.confirm(question)) return;
-    try {
-      await remove();
-    } catch (_) {
-      if (mounted) setState(() => _error = 'It was not removed. Try again.');
-      return;
-    }
+  /// Goes on to the camera, since a new box shows nothing without one.
+  Future<void> _onBoxAdded(Birdhouse box) async {
     await _onSaved();
+    if (mounted) _open(_CameraForm(box.id!, null));
   }
 
   @override
@@ -103,33 +109,50 @@ class _AdminPageState extends State<AdminPage> {
     final overview = _overview;
     return .fragment([
       div(classes: 'row', [
-        h1([.text('Admin')]),
-        button(classes: 'plain', onClick: _signOut, [.text('Sign out')]),
+        h1([.text('Administrer')]),
+        button(classes: 'plain', onClick: _signOut, [.text('Logg ut')]),
+      ]),
+      nav(classes: 'tabs', [
+        _tab('Kasser', settings: false),
+        _tab('Innstillinger', settings: true),
       ]),
       if (_error case final error?) p(classes: 'error', attributes: {'role': 'alert'}, [.text(error)]),
-      if (overview != null) ...[
+      if (_showSettings)
+        const SettingsForm()
+      else if (overview != null) ...[
         if (!overview.videoServerOnline)
           p(
             classes: 'error',
             attributes: {'role': 'alert'},
             [
-              .text('The video server does not answer, so no camera can be online.'),
+              .text('Videoserveren svarer ikke, så ingen kameraer virker akkurat nå.'),
             ],
           ),
+        p(classes: 'muted', [
+          .text('Hver kasse har sin egen side for besøkende. Kameraet som filmer, hører til inne i kassen.'),
+        ]),
+        if (overview.boxes.isEmpty && _form == null) p(classes: 'message', [.text('Du har ingen kasser ennå.')]),
         for (final box in overview.boxes) _box(box),
         if (_form case _BoxForm(box: null))
-          _boxForm(null)
-        else
-          button(onClick: () => _open(_BoxForm(null)), [.text('Add box')]),
+          section(key: const ValueKey('new box'), classes: 'panel', [_boxForm(null)])
+        else if (_form == null)
+          button(onClick: () => _open(_BoxForm(null)), [.text('Legg til kasse')]),
       ] else if (_error == null)
-        p(classes: 'message', [.text('Loading…')]),
+        p(classes: 'message', [.text('Laster…')]),
     ]);
   }
+
+  Component _tab(String name, {required bool settings}) => button(
+    classes: 'tab',
+    attributes: {'aria-pressed': '${settings == _showSettings}'},
+    onClick: () => setState(() => _showSettings = settings),
+    [.text(name)],
+  );
 
   Component _boxForm(Birdhouse? box) => BirdhouseForm(
     key: ValueKey('box ${box?.id}'),
     box: box,
-    onSaved: _onSaved,
+    onSaved: (saved) => box == null && saved != null ? _onBoxAdded(saved) : _onSaved(),
     onCancel: () => _open(null),
   );
 
@@ -141,90 +164,81 @@ class _AdminPageState extends State<AdminPage> {
     onCancel: () => _open(null),
   );
 
+  /// A box with its cameras inside. The other buttons are hidden while a form
+  /// is open, so that nothing filled in is lost by accident.
   Component _box(AdminBirdhouse item) {
-    final box = item.birdhouse;
+    final AdminBirdhouse(birdhouse: box, :cameras) = item;
     final form = _form;
-    if (form is _BoxForm && form.box?.id == box.id) return _boxForm(box);
+    // Visitors get the video from the first camera in use.
+    final inUse = cameras.where((camera) => camera.enabled);
+    final shown = inUse.length > 1 ? inUse.first : null;
 
-    final isPublic = box.visibility == BirdhouseVisibility.public;
     return section(key: ValueKey(box.id), classes: 'panel', [
-      div(classes: 'row', [
-        div([
-          h2([.text(box.name)]),
-          p(classes: 'muted', [
-            .text(isPublic ? 'Public · ' : 'Private, only shown here · '),
-            if (isPublic) Link(to: '/box/${box.slug}', child: .text('/box/${box.slug}')) else .text('/box/${box.slug}'),
-          ]),
-        ]),
-        div(classes: 'choices', [
-          button(
-            classes: 'plain',
-            attributes: {'aria-label': 'Edit ${box.name}'},
-            onClick: () => _open(_BoxForm(box)),
-            [.text('Edit')],
-          ),
-          button(
-            classes: 'plain',
-            attributes: {'aria-label': 'Remove ${box.name}'},
-            onClick: () => _remove(
-              'Remove "${box.name}" with its cameras and all its pictures? This cannot be undone.',
-              () => api.admin.deleteBirdhouse(box.id!),
-            ),
-            [.text('Remove')],
-          ),
-        ]),
-      ]),
-      for (final camera in item.cameras)
-        if (form is _CameraForm && form.camera?.id == camera.id) _cameraForm(box.id!, camera) else _camera(box, camera),
-      if (form is _CameraForm && form.camera == null && form.birdhouseId == box.id)
-        _cameraForm(box.id!, null)
+      if (form is _BoxForm && form.box?.id == box.id)
+        _boxForm(box)
       else
-        button(classes: 'plain', onClick: () => _open(_CameraForm(box.id!, null)), [.text('Add camera')]),
+        div(classes: 'row', [
+          div([
+            h2([.text(box.name)]),
+            p(
+              classes: 'muted',
+              box.visibility == BirdhouseVisibility.public
+                  ? [.text('Synlig for alle · '), Link(to: '/box/${box.slug}', child: .text('Se siden'))]
+                  : [.text('Skjult for besøkende')],
+            ),
+          ]),
+          if (form == null) _editButton('Rediger kassen', box.name, _BoxForm(box)),
+        ]),
+      div(classes: 'inside', [
+        h3([.text(cameras.length > 1 ? 'Kameraer i denne kassen' : 'Kamera i denne kassen')]),
+        if (shown != null) p(classes: 'muted', [.text('Besøkende ser video fra «${shown.name}».')]),
+        for (final camera in cameras)
+          if (form is _CameraForm && form.camera?.id == camera.id)
+            _cameraForm(box.id!, camera)
+          else
+            _camera(box, camera),
+        if (form is _CameraForm && form.camera == null && form.birdhouseId == box.id)
+          _cameraForm(box.id!, null)
+        else ...[
+          if (cameras.isEmpty)
+            p(classes: 'muted', [.text('Det er ikke noe kamera her ennå, så kassen har ingen video å vise.')]),
+          if (form == null)
+            button(
+              classes: cameras.isEmpty ? '' : 'plain',
+              attributes: {'aria-label': 'Legg til kamera i ${box.name}'},
+              onClick: () => _open(_CameraForm(box.id!, null)),
+              [.text(cameras.isEmpty ? 'Legg til kamera' : 'Legg til et kamera til')],
+            ),
+        ],
+      ]),
     ]);
   }
 
   Component _camera(Birdhouse box, AdminCamera camera) {
-    final status = !camera.enabled
-        ? 'Paused'
-        : camera.online
-        ? 'Online'
-        : switch (camera.lastSeenAt) {
-            final time? => 'Offline, last seen ${formatTime(time)}',
-            null => 'No video yet',
-          };
+    final (state, text) = switch (camera) {
+      AdminCamera(enabled: false) => ('paused', 'Satt på pause'),
+      AdminCamera(online: true, motionEnabled: false) => ('on', 'Sender video, ser ikke etter bevegelse'),
+      AdminCamera(online: true, :final motionNow?, :final motionLimit) when motionNow >= motionLimit => (
+        'on',
+        'Sender video, noe beveger seg',
+      ),
+      AdminCamera(online: true) => ('on', 'Sender video'),
+      AdminCamera(:final lastSeenAt?) => ('off', 'Frakoblet, sist sett ${formatWhen(lastSeenAt)}'),
+      _ => ('off', 'Ingen video ennå'),
+    };
     return div(key: ValueKey('row ${camera.id}'), classes: 'row camera', [
       div([
         strong([.text(camera.name)]),
-        p(classes: camera.online ? 'online' : 'muted', [.text(status)]),
-        if (camera.enabled)
-          p(classes: 'muted', [
-            .text(switch (camera) {
-              AdminCamera(motionEnabled: false) => 'Does not look for movement',
-              AdminCamera(:final motionNow?, :final motionPeak?) =>
-                'Movement ${formatPercent(motionNow)}, most in the last minute ${formatPercent(motionPeak)}, '
-                    'limit ${formatPercent(camera.motionLimit)}',
-              _ => 'Not looking for movement yet',
-            }),
-          ]),
-        p(classes: 'muted address', [.text(camera.sourceUrl)]),
+        p(classes: 'muted status $state', [.text(text)]),
       ]),
-      div(classes: 'choices', [
-        button(
-          classes: 'plain',
-          attributes: {'aria-label': 'Edit ${camera.name}'},
-          onClick: () => _open(_CameraForm(box.id!, camera)),
-          [.text('Edit')],
-        ),
-        button(
-          classes: 'plain',
-          attributes: {'aria-label': 'Remove ${camera.name}'},
-          onClick: () => _remove(
-            'Remove the camera "${camera.name}" and all its pictures? This cannot be undone.',
-            () => api.admin.deleteCamera(camera.id),
-          ),
-          [.text('Remove')],
-        ),
-      ]),
+      if (_form == null) _editButton('Rediger kameraet', camera.name, _CameraForm(box.id!, camera)),
     ]);
   }
+
+  Component _editButton(String text, String name, _Form form) => button(
+    classes: 'plain',
+    attributes: {'aria-label': '$text $name'},
+    onClick: () => _open(form),
+    [.text(text)],
+  );
 }

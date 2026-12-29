@@ -5,7 +5,9 @@ import 'package:serverpod/serverpod.dart';
 import '../cameras/camera_source.dart';
 import '../cameras/frame_grabber.dart';
 import '../generated/protocol.dart';
+import '../pictures/picture_store.dart';
 import '../services.dart';
+import '../settings/settings_store.dart';
 
 /// Everything on the admin page. Refuses everyone who is not an admin.
 class AdminEndpoint extends Endpoint {
@@ -38,7 +40,7 @@ class AdminEndpoint extends Endpoint {
   /// Adds a box, or changes it if it has an id.
   Future<Birdhouse> saveBirdhouse(Session session, Birdhouse birdhouse) async {
     final box = birdhouse.copyWith(
-      name: _required(birdhouse.name, 'name'),
+      name: _required(birdhouse.name, 'Kassen må ha et navn.'),
       slug: birdhouse.slug.trim(),
       description: _optional(birdhouse.description),
       area: _optional(birdhouse.area),
@@ -46,8 +48,8 @@ class AdminEndpoint extends Endpoint {
     if (!_slug.hasMatch(box.slug) || box.slug.length > 60) {
       throw InvalidInputException(
         message:
-            'The web address can only have the letters a–z, digits, '
-            'and single hyphens between them.',
+            'Nettadressen kan bare ha små bokstaver fra a til z, tall '
+            'og enkle bindestreker mellom dem.',
       );
     }
     final sameSlug = await Birdhouse.db.findFirstRow(
@@ -56,7 +58,7 @@ class AdminEndpoint extends Endpoint {
     );
     if (sameSlug != null && sameSlug.id != box.id) {
       throw InvalidInputException(
-        message: 'Another box already uses the web address "${box.slug}".',
+        message: 'En annen kasse bruker allerede nettadressen «${box.slug}».',
       );
     }
     if (box.id == null) return Birdhouse.db.insertRow(session, box);
@@ -84,10 +86,10 @@ class AdminEndpoint extends Endpoint {
   /// Adds a camera, or changes it if it has an id.
   Future<AdminCamera> saveCamera(Session session, CameraInput input) async {
     await _existingBox(session, input.birdhouseId);
-    final name = _required(input.name, 'name');
+    final name = _required(input.name, 'Kameraet må ha et navn.');
     if (!(input.motionLimit >= 0.05 && input.motionLimit <= 50)) {
       throw InvalidInputException(
-        message: 'The movement limit must be between 0.05 and 50 percent.',
+        message: 'Grensen for bevegelse må være fra 0,05 til 50 prosent.',
       );
     }
     final (:url, :username, :password, :existing) = await _source(
@@ -176,6 +178,45 @@ class AdminEndpoint extends Endpoint {
     }
   }
 
+  Future<SettingsOverview> settings(Session session) async {
+    final oldest = await Snapshot.db.findFirstRow(
+      session,
+      orderBy: (t) => t.takenAt,
+    );
+    final settings = await loadSettings(session);
+    String? problem;
+    try {
+      await PictureStore.checkFolder(pictureStore.folderOf(settings));
+    } on InvalidInputException catch (error) {
+      problem = error.message;
+    }
+    return SettingsOverview(
+      settings: settings,
+      pictureCount: await Snapshot.db.count(session),
+      pictureBytes: await pictureStore.usedBytes(),
+      oldestPicture: oldest?.takenAt,
+      defaultPictureFolder: pictureStore.defaultFolder,
+      pictureFolderProblem: problem,
+      movingPictures: pictureStore.isMoving,
+    );
+  }
+
+  /// Saves the settings, and removes pictures that are now too old at once.
+  Future<SettingsOverview> changeSettings(
+    Session session,
+    AppSettings changed,
+  ) async {
+    await saveSettings(session, changed, pictureStore);
+    await pictureCleanUpJob?.runNow();
+    await cameraMonitorJob?.runNow();
+    // Many pictures take a while to move, and that goes on without waiting.
+    await pictureMoveJob?.runNow().timeout(
+      const Duration(seconds: 5),
+      onTimeout: () {},
+    );
+    return settings(session);
+  }
+
   /// The address and login to use for [input], with the saved password if no
   /// new one was entered.
   Future<({String url, String? username, String? password, Camera? existing})>
@@ -196,7 +237,7 @@ class AdminEndpoint extends Endpoint {
       if (Uri.parse(url).host != Uri.parse(existing!.sourceUrl).host) {
         throw InvalidInputException(
           message:
-              'Enter the camera password again, since the address has changed.',
+              'Skriv inn passordet til kameraet på nytt, siden adressen er endret.',
         );
       }
       password = cameraPasswords(session).decrypt(existing.sourcePassword!);
@@ -230,11 +271,15 @@ class AdminEndpoint extends Endpoint {
 
   Future<Birdhouse> _existingBox(Session session, int id) async =>
       await Birdhouse.db.findById(session, id) ??
-      (throw InvalidInputException(message: 'This box no longer exists.'));
+      (throw InvalidInputException(
+        message: 'Denne kassen finnes ikke lenger.',
+      ));
 
   Future<Camera> _existingCamera(Session session, int id) async =>
       await Camera.db.findById(session, id) ??
-      (throw InvalidInputException(message: 'This camera no longer exists.'));
+      (throw InvalidInputException(
+        message: 'Dette kameraet finnes ikke lenger.',
+      ));
 
   static AdminCamera _forAdmin(Camera camera) {
     final level = motionMonitor?.levelOf(camera.id!);
@@ -254,9 +299,8 @@ class AdminEndpoint extends Endpoint {
     );
   }
 
-  static String _required(String text, String what) =>
-      _optional(text) ??
-      (throw InvalidInputException(message: 'The $what is missing.'));
+  static String _required(String text, String message) =>
+      _optional(text) ?? (throw InvalidInputException(message: message));
 
   static String? _optional(String? text) {
     final trimmed = text?.trim() ?? '';

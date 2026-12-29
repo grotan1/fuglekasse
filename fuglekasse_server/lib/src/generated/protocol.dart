@@ -37,6 +37,8 @@ import 'birdhouses/stream_info.dart' as _icq6bnw1;
 import 'motion/motion_event.dart' as _ie9vew0d;
 import 'pictures/picture.dart' as _i2pmd1zt;
 import 'pictures/snapshot.dart' as _ijphdlwj;
+import 'settings/app_settings.dart' as _i55k27ja;
+import 'settings/settings_overview.dart' as _ibq0t6a2;
 export 'admin/admin_birdhouse.dart';
 export 'admin/admin_camera.dart';
 export 'admin/admin_overview.dart';
@@ -53,6 +55,8 @@ export 'birdhouses/stream_info.dart';
 export 'motion/motion_event.dart';
 export 'pictures/picture.dart';
 export 'pictures/snapshot.dart';
+export 'settings/app_settings.dart';
+export 'settings/settings_overview.dart';
 
 class Protocol extends _is.DatabaseSerializationManager
     implements _is.DatabaseProtocolDeserializationProvider {
@@ -83,6 +87,8 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<_ie9vew0d.MotionEvent>,
           _is.getType<_i2pmd1zt.Picture>,
           _is.getType<_ijphdlwj.Snapshot>,
+          _is.getType<_i55k27ja.AppSettings>,
+          _is.getType<_ibq0t6a2.SettingsOverview>,
           _is.getType<_i7y7j1e9.AdminBirdhouse?>,
           _is.getType<_iftjah0s.AdminCamera?>,
           _is.getType<_ihz32ruq.AdminOverview?>,
@@ -99,6 +105,8 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<_ie9vew0d.MotionEvent?>,
           _is.getType<_i2pmd1zt.Picture?>,
           _is.getType<_ijphdlwj.Snapshot?>,
+          _is.getType<_i55k27ja.AppSettings?>,
+          _is.getType<_ibq0t6a2.SettingsOverview?>,
           _is.getType<List<_iftjah0s.AdminCamera>>,
           _is.getType<List<_i7y7j1e9.AdminBirdhouse>>,
           _is.getType<List<_ii4iwve2.BirdhouseSummary>>,
@@ -126,6 +134,8 @@ class Protocol extends _is.DatabaseSerializationManager
           'MotionEvent',
           'Picture',
           'Snapshot',
+          'AppSettings',
+          'SettingsOverview',
         ],
       );
 
@@ -137,6 +147,63 @@ class Protocol extends _is.DatabaseSerializationManager
   ];
 
   static List<_isp.TableDefinition> get _ownTableDefinitions => [
+    _isp.TableDefinition(
+      name: 'app_settings',
+      dartName: 'AppSettings',
+      schema: 'public',
+      module: 'fuglekasse',
+      columns: [
+        _isp.ColumnDefinition(
+          name: 'id',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int?',
+          columnDefault: 'serial',
+        ),
+        _isp.ColumnDefinition(
+          name: 'pictureIntervalMinutes',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+          columnDefault: '5',
+        ),
+        _isp.ColumnDefinition(
+          name: 'motionPictureSeconds',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+          columnDefault: '60',
+        ),
+        _isp.ColumnDefinition(
+          name: 'keepAllDays',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+          columnDefault: '14',
+        ),
+        _isp.ColumnDefinition(
+          name: 'keepHourlyDays',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: true,
+          dartType: 'int?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'pictureFolder',
+          columnType: _isp.ColumnType.text,
+          isNullable: true,
+          dartType: 'String?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'movingPicturesFrom',
+          columnType: _isp.ColumnType.text,
+          isNullable: true,
+          dartType: 'String?',
+        ),
+      ],
+      foreignKeys: [],
+      indexes: [],
+      managed: true,
+    ),
     _isp.TableDefinition(
       name: 'birdhouse',
       dartName: 'Birdhouse',
@@ -565,6 +632,12 @@ class Protocol extends _is.DatabaseSerializationManager
     if (t == _ijphdlwj.Snapshot) {
       return _ijphdlwj.Snapshot.fromJson(data) as T;
     }
+    if (t == _i55k27ja.AppSettings) {
+      return _i55k27ja.AppSettings.fromJson(data) as T;
+    }
+    if (t == _ibq0t6a2.SettingsOverview) {
+      return _ibq0t6a2.SettingsOverview.fromJson(data) as T;
+    }
     if (t == _is.getType<_i7y7j1e9.AdminBirdhouse?>()) {
       return (data != null ? _i7y7j1e9.AdminBirdhouse.fromJson(data) : null)
           as T;
@@ -624,6 +697,13 @@ class Protocol extends _is.DatabaseSerializationManager
     if (t == _is.getType<_ijphdlwj.Snapshot?>()) {
       return (data != null ? _ijphdlwj.Snapshot.fromJson(data) : null) as T;
     }
+    if (t == _is.getType<_i55k27ja.AppSettings?>()) {
+      return (data != null ? _i55k27ja.AppSettings.fromJson(data) : null) as T;
+    }
+    if (t == _is.getType<_ibq0t6a2.SettingsOverview?>()) {
+      return (data != null ? _ibq0t6a2.SettingsOverview.fromJson(data) : null)
+          as T;
+    }
     if (t == List<_iftjah0s.AdminCamera>) {
       return (data as List)
               .map((e) => deserialize<_iftjah0s.AdminCamera>(e))
@@ -679,6 +759,8 @@ class Protocol extends _is.DatabaseSerializationManager
       _ie9vew0d.MotionEvent => 'MotionEvent',
       _i2pmd1zt.Picture => 'Picture',
       _ijphdlwj.Snapshot => 'Snapshot',
+      _i55k27ja.AppSettings => 'AppSettings',
+      _ibq0t6a2.SettingsOverview => 'SettingsOverview',
       _ => null,
     };
   }
@@ -725,6 +807,10 @@ class Protocol extends _is.DatabaseSerializationManager
         return 'Picture';
       case _ijphdlwj.Snapshot():
         return 'Snapshot';
+      case _i55k27ja.AppSettings():
+        return 'AppSettings';
+      case _ibq0t6a2.SettingsOverview():
+        return 'SettingsOverview';
     }
     className = _iais.Protocol().getClassNameForObject(data);
     if (className != null) {
@@ -799,6 +885,12 @@ class Protocol extends _is.DatabaseSerializationManager
     if (dataClassName == 'Snapshot') {
       return deserialize<_ijphdlwj.Snapshot>(data['data']);
     }
+    if (dataClassName == 'AppSettings') {
+      return deserialize<_i55k27ja.AppSettings>(data['data']);
+    }
+    if (dataClassName == 'SettingsOverview') {
+      return deserialize<_ibq0t6a2.SettingsOverview>(data['data']);
+    }
     if (dataClassName.startsWith('serverpod_auth_idp.')) {
       return _iais.Protocol().deserializeByClassName({
         ...data,
@@ -854,6 +946,8 @@ class Protocol extends _is.DatabaseSerializationManager
         return _ie9vew0d.MotionEvent.t;
       case _ijphdlwj.Snapshot:
         return _ijphdlwj.Snapshot.t;
+      case _i55k27ja.AppSettings:
+        return _i55k27ja.AppSettings.t;
     }
     return null;
   }

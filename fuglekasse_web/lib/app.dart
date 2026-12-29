@@ -14,6 +14,12 @@ class App extends StatelessComponent {
   @override
   Component build(BuildContext context) {
     return Router(
+      errorBuilder: (context, state) => main_([
+        p(classes: 'message', [
+          .text('Denne siden finnes ikke. '),
+          Link(to: '/', child: .text('Gå til fuglekassene')),
+        ]),
+      ]),
       routes: [
         ShellRoute(
           builder: (context, state, child) => .fragment([
@@ -22,14 +28,14 @@ class App extends StatelessComponent {
             ]),
             main_([child]),
             footer([
-              Link(to: '/admin', child: .text('Admin')),
+              Link(to: '/admin', child: .text('Administrer')),
             ]),
           ]),
           routes: [
             Route(path: '/', title: 'Fuglekasse', builder: (context, state) => const HomePage()),
             Route(
               path: '/box/:slug',
-              title: 'Live – Fuglekasse',
+              title: 'Direkte – Fuglekasse',
               builder: (context, state) {
                 final slug = state.params['slug']!;
                 return BoxPage(slug: slug, key: ValueKey(slug));
@@ -37,13 +43,13 @@ class App extends StatelessComponent {
             ),
             Route(
               path: '/login',
-              title: 'Sign in – Fuglekasse',
+              title: 'Logg inn – Fuglekasse',
               redirect: (context, state) => api.auth.isAuthenticated ? '/admin' : null,
               builder: (context, state) => const LoginPage(),
             ),
             Route(
               path: '/admin',
-              title: 'Admin – Fuglekasse',
+              title: 'Administrer – Fuglekasse',
               // The server checks this again for everything the page does.
               redirect: (context, state) => api.auth.isAuthenticated ? null : '/login',
               builder: (context, state) => const AdminPage(),

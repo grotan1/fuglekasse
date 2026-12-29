@@ -29,6 +29,10 @@ import 'package:fuglekasse_client/src/protocol/birdhouses/stream_info.dart'
     as _i5vm8qiu;
 import 'package:fuglekasse_client/src/protocol/pictures/picture.dart'
     as _ibo6nshf;
+import 'package:fuglekasse_client/src/protocol/settings/app_settings.dart'
+    as _i6mn99jw;
+import 'package:fuglekasse_client/src/protocol/settings/settings_overview.dart'
+    as _idb92eyj;
 import 'package:http/http.dart' as _i85jenna;
 import 'package:serverpod_auth_core_client/serverpod_auth_core_client.dart'
     as _iacc;
@@ -159,6 +163,22 @@ class EndpointAdmin extends _isc.EndpointRef {
     'admin',
     'testCamera',
     {'input': input},
+  );
+
+  _ida.Future<_idb92eyj.SettingsOverview> settings() =>
+      caller.callServerEndpoint<_idb92eyj.SettingsOverview>(
+        'admin',
+        'settings',
+        {},
+      );
+
+  /// Saves the settings, and removes pictures that are now too old at once.
+  _ida.Future<_idb92eyj.SettingsOverview> changeSettings(
+    _i6mn99jw.AppSettings changed,
+  ) => caller.callServerEndpoint<_idb92eyj.SettingsOverview>(
+    'admin',
+    'changeSettings',
+    {'changed': changed},
   );
 }
 

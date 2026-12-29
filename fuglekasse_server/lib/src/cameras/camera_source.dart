@@ -40,14 +40,14 @@ String validSourceUrl(String input) {
       uri.host.isEmpty ||
       url.contains(RegExp(r'\s'))) {
     throw InvalidInputException(
-      message: 'The address must look like rtsp://192.168.1.20:554/stream1',
+      message: 'Adressen må se slik ut: rtsp://192.168.1.20:554/stream1',
     );
   }
   if (uri.userInfo.isNotEmpty) {
     throw InvalidInputException(
       message:
-          'Put the username and password in their own fields, '
-          'not in the address.',
+          'Skriv brukernavnet og passordet i egne felt, '
+          'ikke i adressen.',
     );
   }
   return url;

@@ -10,6 +10,8 @@ import 'package:fuglekasse_server/src/cameras/media_mtx.dart';
 import 'package:fuglekasse_server/src/generated/protocol.dart';
 import 'package:fuglekasse_server/src/pictures/picture_job.dart';
 import 'package:fuglekasse_server/src/pictures/picture_store.dart';
+import 'package:fuglekasse_server/src/settings/settings_store.dart';
+import 'package:serverpod/serverpod.dart';
 import 'package:test/test.dart';
 
 import 'example_data.dart';
@@ -137,6 +139,128 @@ void main() {
     });
   });
 
+  withServerpod('Given a camera without pictures', (sessionBuilder, _) {
+    test('regular pictures can be turned off', () async {
+      final session = sessionBuilder.build();
+      final box = await addBox(session, 'garden');
+      await addCamera(session, box, 'lid', online: true);
+      final store = PictureStore(Directory.systemTemp);
+      final job = PictureJob(
+        store,
+        streamUrl: (path) => throw StateError('takes a picture of $path'),
+      );
+      await expectLater(job.takeDuePictures(session), throwsStateError);
+
+      await saveSettings(
+        session,
+        AppSettings(pictureIntervalMinutes: 0),
+        store,
+      );
+      await job.takeDuePictures(session);
+    });
+  });
+
+  withServerpod('Given pictures in a folder', (sessionBuilder, _) {
+    late Session session;
+    late Directory root, before, after;
+    late PictureStore store;
+    late Snapshot snapshot;
+
+    setUp(() async {
+      session = sessionBuilder.build();
+      root = await Directory.systemTemp.createTemp('fuglekasse_test');
+      addTearDown(() => root.delete(recursive: true));
+      before = await Directory('${root.path}/before').create();
+      after = await Directory('${root.path}/after').create();
+      store = PictureStore(before);
+      final box = await addBox(session, 'garden');
+      final camera = await addCamera(session, box, 'lid');
+      snapshot = await addSnapshot(session, camera, DateTime.utc(2027));
+      await store.save(
+        snapshot,
+        picture: Uint8List.fromList([1, 2, 3]),
+        thumbnail: Uint8List.fromList([4]),
+      );
+    });
+
+    List<String> filesIn(Directory folder) => [
+      for (final entry in folder.listSync(recursive: true))
+        if (entry is File) entry.path.split('/').last,
+    ];
+
+    Future<void> change(String? folder) =>
+        saveSettings(session, AppSettings(pictureFolder: folder), store);
+
+    test('they move to a new folder, and can be seen all the time', () async {
+      final own = File('${before.path}/${snapshot.cameraId}/holiday.jpg');
+      await own.writeAsString('not ours');
+
+      await change('${after.path}/');
+      expect(store.isMoving, isTrue);
+      expect(await store.read(snapshot), [1, 2, 3]);
+      await expectLater(change(null), throwsA(isA<InvalidInputException>()));
+
+      // As after a restart of the server.
+      store = PictureStore(before);
+      await store.use(await loadSettings(session));
+      expect(store.isMoving, isTrue);
+      await movePictures(session, store);
+
+      expect(store.isMoving, isFalse);
+      expect((await loadSettings(session)).movingPicturesFrom, isNull);
+      expect(await store.read(snapshot), [1, 2, 3]);
+      expect(await store.read(snapshot, thumbnail: true), [4]);
+      expect(await store.usedBytes(), 4);
+      expect(filesIn(after), hasLength(2));
+      expect(filesIn(before), ['holiday.jpg']);
+
+      await store.deleteCamera(snapshot.cameraId);
+      expect(filesIn(after), isEmpty);
+    });
+
+    test('nothing is lost when the new path leads to the same place', () async {
+      final link = await Link('${root.path}/link').create(before.path);
+      await change(link.path);
+      expect(store.isMoving, isFalse);
+      await movePictures(session, store);
+      expect(await store.read(snapshot), [1, 2, 3]);
+      expect(filesIn(before), hasLength(2));
+    });
+
+    test('a picture deleted while it waits to be moved stays gone', () async {
+      await change(after.path);
+      await store.delete(snapshot);
+      await movePictures(session, store);
+      expect(filesIn(before), isEmpty);
+      expect(filesIn(after), isEmpty);
+    });
+
+    test('folders that cannot be used are refused', () async {
+      final locked = await Directory('${root.path}/locked').create();
+      await Process.run('chmod', ['555', locked.path]);
+      for (final folder in ['bilder', '${root.path}/missing', locked.path]) {
+        await expectLater(
+          change(folder),
+          throwsA(isA<InvalidInputException>()),
+          reason: folder,
+        );
+      }
+      expect(store.isMoving, isFalse);
+      expect(await store.read(snapshot), [1, 2, 3]);
+    });
+
+    test('nothing is saved elsewhere if the folder disappears', () async {
+      await change(after.path);
+      await movePictures(session, store);
+      await after.delete(recursive: true);
+      await expectLater(
+        store.save(snapshot, picture: Uint8List(1), thumbnail: Uint8List(1)),
+        throwsA(isA<FileSystemException>()),
+      );
+      expect(await after.exists(), isFalse);
+    });
+  });
+
   withServerpod('Given old pictures', (sessionBuilder, _) {
     test('one per hour is kept, and the files go too', () async {
       final session = sessionBuilder.build();
@@ -171,7 +295,6 @@ void main() {
 
       final job = PictureJob(
         store,
-        interval: const Duration(minutes: 5),
         streamUrl: (path) => path,
       );
       await job.removeOldPictures(session, now: now);
@@ -189,11 +312,32 @@ void main() {
           times[5],
         ]);
         for (final snapshot in left) {
-          expect(await store.file(snapshot).exists(), isTrue);
+          expect(await store.read(snapshot), isNotNull);
         }
       }
       final files = folder.listSync(recursive: true).whereType<File>();
       expect(files, hasLength(2 * 4 * 2));
+
+      // Keeps one per hour for 4 more days, so that the ones from 1 May go.
+      Future<List<DateTime>> left() async => [
+        for (final snapshot in await Snapshot.db.find(
+          session,
+          where: (t) => t.cameraId.equals(cameras.first.id!),
+          orderBy: (t) => t.takenAt,
+        ))
+          snapshot.takenAt,
+      ];
+      await saveSettings(session, AppSettings(keepHourlyDays: 6), store);
+      await job.removeOldPictures(session, now: now);
+      expect(await left(), hasLength(4));
+      await saveSettings(session, AppSettings(keepHourlyDays: 4), store);
+      await job.removeOldPictures(session, now: now);
+      expect(await left(), [times[4], times[5]]);
+      expect(
+        folder.listSync(recursive: true).whereType<File>(),
+        hasLength(2 * 2 * 2),
+      );
+      expect(await AppSettings.db.count(session), 1);
     });
   });
 

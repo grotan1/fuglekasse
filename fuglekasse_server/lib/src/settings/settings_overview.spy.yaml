@@ -1,0 +1,13 @@
+### The settings, and how much space the pictures use with them.
+class: SettingsOverview
+fields:
+  settings: AppSettings
+  pictureCount: int
+  pictureBytes: int
+  oldestPicture: DateTime?
+  ### The folder that is used when the admin has not chosen one.
+  defaultPictureFolder: String
+  ### Why pictures cannot be saved now. Can be shown as it is.
+  pictureFolderProblem: String?
+  ### True while pictures are being moved to a new folder.
+  movingPictures: bool

@@ -12,11 +12,11 @@ Future<void> addDevelopmentData(Session session) async {
     final testBox = await Birdhouse.db.insertRow(
       session,
       Birdhouse(
-        name: 'Test box',
+        name: 'Testkasse',
         slug: 'test',
-        description: 'Shows the test video. No birds here yet.',
+        description: 'Viser testvideoen. Ingen fugler her ennå.',
         visibility: BirdhouseVisibility.public,
-        area: 'Development',
+        area: 'Utvikling',
       ),
       transaction: transaction,
     );
@@ -24,7 +24,7 @@ Future<void> addDevelopmentData(Session session) async {
       session,
       Camera(
         birdhouseId: testBox.id!,
-        name: 'Test camera',
+        name: 'Testkamera',
         streamPath: 'test',
         sourceUrl: 'rtsp://127.0.0.1:8654/nest',
         // The test camera's own login, see deploy/testcamera.yml.
@@ -36,11 +36,11 @@ Future<void> addDevelopmentData(Session session) async {
     await Birdhouse.db.insertRow(
       session,
       Birdhouse(
-        name: 'Empty box',
+        name: 'Tom kasse',
         slug: 'empty',
-        description: 'A box that has no camera.',
+        description: 'En kasse uten kamera.',
         visibility: BirdhouseVisibility.public,
-        area: 'Development',
+        area: 'Utvikling',
       ),
       transaction: transaction,
     );

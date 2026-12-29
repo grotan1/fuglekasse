@@ -54,8 +54,44 @@ Other settings are environment variables:
 | `VIDEO_BASE_URL`, where browsers get video | `http://localhost:8888` |
 | `MEDIAMTX_API_URL` | `http://127.0.0.1:9997` |
 | `MEDIAMTX_RTSP_URL` | `rtsp://127.0.0.1:8554` |
-| `PICTURE_DIR` | `snapshots` |
-| `PICTURE_INTERVAL_SECONDS` | `300` |
+| `PICTURE_DIR`, used until a folder is chosen on the admin page | `snapshots` |
+
+How often pictures are taken, how long they are kept and which folder they are
+in is set on the admin page.
+
+## The container image
+
+GitHub Actions builds the server, with the web app in it, on every push to
+`main`: `ghcr.io/grotan1/fuglekasse:latest`, and `:sha-…` for that exact version.
+A git tag such as `v1.2.3` also gives `:1.2.3`. The image is for amd64.
+
+It needs PostgreSQL and MediaMTX beside it, and updates the database by itself
+when it starts. Run only one copy. In addition to the settings above, set:
+
+| Name | Example |
+|---|---|
+| `SERVERPOD_WEB_SERVER_PUBLIC_HOST`, the web app, port 8082 | `fuglekasse.example.com` |
+| `SERVERPOD_API_SERVER_PUBLIC_HOST`, the API, port 8080 | `api.fuglekasse.example.com` |
+| `SERVERPOD_ALLOWED_ORIGINS`, where the web app is opened from | `https://fuglekasse.example.com` |
+| `SERVERPOD_DATABASE_HOST`, and `_NAME` and `_USER` if not `fuglekasse` | `postgres` |
+| `SERVERPOD_DATABASE_PASSWORD` | |
+| `SERVERPOD_SERVICE_SECRET` | `openssl rand -hex 32`, as for the three below |
+| `SERVERPOD_PASSWORD_emailSecretHashPepper` | |
+| `SERVERPOD_PASSWORD_jwtHmacSha512PrivateKey` | |
+| `SERVERPOD_PASSWORD_jwtRefreshTokenHashPepper` | |
+
+Both addresses are expected to use HTTPS. Never expose port 8081.
+
+The server only sees folders that are mounted in the container, and pictures in a
+folder that is not mounted are lost when the container is replaced:
+
+1. Mount a folder at `/bilder`, for example with
+   `-v /mnt/disk/fuglekasse:/bilder`. User 1000 must be able to write there. In
+   Kubernetes, `fsGroup: 1000` usually takes care of that.
+2. To use another path, enter it on the admin page as it is inside the container.
+   Pictures that are already stored are moved there.
+
+To try it on this machine: `docker build -t fuglekasse .`
 
 ## Working on it
 

@@ -1,0 +1,17 @@
+### What the admin can change while the server runs. There is only one row.
+class: AppSettings
+table: app_settings
+fields:
+  ### Minutes between two pictures from the same camera. With 0, pictures are
+  ### only taken when something moves.
+  pictureIntervalMinutes: int, default=5
+  ### The shortest time between two pictures of movement.
+  motionPictureSeconds: int, default=60
+  ### All pictures are kept for this many days.
+  keepAllDays: int, default=14
+  ### After that, one per hour is kept for this many days. Null is forever.
+  keepHourlyDays: int?
+  ### Where the pictures are stored, seen from the server. Null is the default.
+  pictureFolder: String?
+  ### Set while pictures are being moved from the folder used before.
+  movingPicturesFrom: String?, scope=serverOnly

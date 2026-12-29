@@ -2,15 +2,19 @@ import 'dart:convert';
 
 import 'package:fuglekasse_client/fuglekasse_client.dart';
 import 'package:serverpod_auth_core_client/serverpod_auth_core_client.dart' hide Protocol;
+import 'package:universal_web/js_interop.dart';
 import 'package:universal_web/web.dart' as web;
 
 export 'package:serverpod_auth_core_client/serverpod_auth_core_client.dart' show ClientAuthSessionManagerExtension;
 
-/// The connection to Serverpod. Set the address for other environments with
-/// `jaspr build --dart-define=API_URL=https://...`.
+/// Set by config.js, which the server makes. Missing with `jaspr serve`.
+@JS('fuglekasseApiUrl')
+external String? get _apiUrl;
+
+/// The connection to Serverpod.
 final api =
     Client(
-        const String.fromEnvironment('API_URL', defaultValue: 'http://localhost:8080/'),
+        _apiUrl ?? 'http://localhost:8080/',
       )
       ..cookieAuth = true
       ..authSessionManager = ClientAuthSessionManager(storage: _BrowserStorage());

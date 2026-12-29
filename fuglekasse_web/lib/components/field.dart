@@ -43,19 +43,95 @@ class Field extends StatelessComponent {
   }
 }
 
+/// A short field for a whole number, followed by its unit.
+class NumberField extends StatelessComponent {
+  const NumberField({
+    required this.name,
+    required this.value,
+    required this.unit,
+    required this.onInput,
+    this.hint,
+    super.key,
+  });
+
+  final String name;
+  final String value;
+  final String unit;
+  final void Function(String value) onInput;
+  final String? hint;
+
+  @override
+  Component build(BuildContext context) {
+    return label(classes: 'field number', [
+      span([.text(name)]),
+      div([
+        input<String>(
+          type: InputType.text,
+          value: value,
+          onInput: onInput,
+          attributes: {'autocomplete': 'off', 'inputmode': 'numeric'},
+        ),
+        .text(' $unit'),
+      ]),
+      if (hint case final hint?) small(classes: 'muted', [.text(hint)]),
+    ]);
+  }
+}
+
+/// A list where one thing is chosen.
+class ChoiceField<T> extends StatelessComponent {
+  const ChoiceField({
+    required this.name,
+    required this.value,
+    required this.choices,
+    required this.onChange,
+    this.hint,
+    super.key,
+  });
+
+  final String name;
+  final T value;
+
+  /// What can be chosen, with the text for each.
+  final Map<T, String> choices;
+  final void Function(T value) onChange;
+  final String? hint;
+
+  @override
+  Component build(BuildContext context) {
+    final values = choices.keys.toList();
+    return label(classes: 'field', [
+      span([.text(name)]),
+      select(
+        value: '${values.indexOf(value)}',
+        onChange: (chosen) => onChange(values[int.parse(chosen.first)]),
+        [
+          for (final (index, choice) in values.indexed)
+            option(value: '$index', selected: choice == value, [.text(choices[choice]!)]),
+        ],
+      ),
+      if (hint case final hint?) small(classes: 'muted', [.text(hint)]),
+    ]);
+  }
+}
+
 /// A checkbox with its label.
 class CheckField extends StatelessComponent {
-  const CheckField({required this.name, required this.value, required this.onChange, super.key});
+  const CheckField({required this.name, required this.value, required this.onChange, this.hint, super.key});
 
   final String name;
   final bool value;
   final void Function(bool value) onChange;
+  final String? hint;
 
   @override
   Component build(BuildContext context) {
     return label(classes: 'check', [
       input<bool>(type: InputType.checkbox, checked: value, onChange: onChange),
-      span([.text(name)]),
+      span([
+        .text(name),
+        if (hint case final hint?) small(classes: 'muted', [.text(hint)]),
+      ]),
     ]);
   }
 }

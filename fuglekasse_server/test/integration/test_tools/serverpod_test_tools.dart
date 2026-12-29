@@ -31,6 +31,10 @@ import 'package:fuglekasse_server/src/generated/birdhouses/stream_info.dart'
     as _iwu8w2ub;
 import 'package:fuglekasse_server/src/generated/pictures/picture.dart'
     as _i2yryuc8;
+import 'package:fuglekasse_server/src/generated/settings/app_settings.dart'
+    as _i5db4p5h;
+import 'package:fuglekasse_server/src/generated/settings/settings_overview.dart'
+    as _ia8aabzm;
 import 'package:serverpod/serverpod.dart' as _is;
 import 'package:serverpod_auth_core_server/serverpod_auth_core_server.dart'
     as _iacs;
@@ -491,6 +495,67 @@ class _AdminEndpoint {
                   _localCallContext.arguments,
                 )
                 as _ida.Future<_iamfw5j3.CameraTestResult>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<_ia8aabzm.SettingsOverview> settings(
+    _ist.TestSessionBuilder sessionBuilder,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'admin',
+            method: 'settings',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'admin',
+          methodName: 'settings',
+          parameters: _ist.testObjectToJson({}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<_ia8aabzm.SettingsOverview>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<_ia8aabzm.SettingsOverview> changeSettings(
+    _ist.TestSessionBuilder sessionBuilder,
+    _i5db4p5h.AppSettings changed,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'admin',
+            method: 'changeSettings',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'admin',
+          methodName: 'changeSettings',
+          parameters: _ist.testObjectToJson({'changed': changed}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<_ia8aabzm.SettingsOverview>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();

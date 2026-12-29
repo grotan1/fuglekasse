@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:path/path.dart' as p;
@@ -7,42 +8,221 @@ import 'package:serverpod/serverpod.dart';
 import '../generated/protocol.dart';
 
 /// Keeps the picture files on disk, one folder for each camera.
+///
+/// The admin can choose a folder that also has other things in it, so only
+/// files that look like our own pictures are counted, moved or deleted.
 class PictureStore {
-  PictureStore(this._directory);
+  PictureStore(Directory defaultFolder)
+    : defaultFolder = p.normalize(defaultFolder.absolute.path);
 
-  final Directory _directory;
+  static final _cameraFolderName = RegExp(r'^\d+$');
+  static final _pictureName = RegExp(
+    r'^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}(-small)?\.jpg$',
+  );
+
+  /// Used when the admin has not chosen a folder.
+  final String defaultFolder;
+
+  late String _folder = defaultFolder;
+
+  /// The folder used before, while pictures are being moved out of it.
+  String? _movingFrom;
+
+  bool get isMoving => _movingFrom != null;
+
+  String folderOf(AppSettings settings) =>
+      settings.pictureFolder ?? defaultFolder;
+
+  /// Starts using the folder in [settings].
+  Future<void> use(AppSettings settings) async {
+    _folder = folderOf(settings);
+    _movingFrom = settings.movingPicturesFrom;
+    if (_folder == defaultFolder) {
+      await Directory(_folder).create(recursive: true);
+    }
+  }
 
   Future<void> save(
     Snapshot snapshot, {
     required Uint8List picture,
     required Uint8List thumbnail,
   }) async {
-    await _folder(snapshot.cameraId).create(recursive: true);
-    await file(snapshot).writeAsBytes(picture);
-    await file(snapshot, thumbnail: true).writeAsBytes(thumbnail);
+    final folder = _folder;
+    // Fails if the folder itself is missing. It is probably a disk that is not
+    // mounted, and then the pictures must not end up somewhere else.
+    await _cameraFolder(folder, snapshot.cameraId).create();
+    await _file(folder, snapshot).writeAsBytes(picture);
+    await _file(folder, snapshot, thumbnail: true).writeAsBytes(thumbnail);
   }
 
-  File file(Snapshot snapshot, {bool thumbnail = false}) => File(
-    p.join(
-      _folder(snapshot.cameraId).path,
-      pictureFileName(snapshot.fileKey, thumbnail: thumbnail),
-    ),
-  );
+  /// The picture, or null if the file does not exist.
+  Future<Uint8List?> read(Snapshot snapshot, {bool thumbnail = false}) async {
+    // The last look finds a picture that was moved in the meantime.
+    for (final folder in [_folder, ?_movingFrom, _folder]) {
+      try {
+        return await _file(
+          folder,
+          snapshot,
+          thumbnail: thumbnail,
+        ).readAsBytes();
+      } on PathNotFoundException {
+        continue;
+      }
+    }
+    return null;
+  }
 
   Future<void> delete(Snapshot snapshot) async {
-    for (final thumbnail in [false, true]) {
-      final picture = file(snapshot, thumbnail: thumbnail);
-      if (await picture.exists()) await picture.delete();
+    for (final folder in [?_movingFrom, _folder]) {
+      for (final thumbnail in [false, true]) {
+        await _deleteFile(_file(folder, snapshot, thumbnail: thumbnail));
+      }
     }
   }
 
   Future<void> deleteCamera(int cameraId) async {
-    final folder = _folder(cameraId);
-    if (await folder.exists()) await folder.delete(recursive: true);
+    for (final folder in [?_movingFrom, _folder]) {
+      final cameraFolder = _cameraFolder(folder, cameraId);
+      await for (final picture in _picturesIn(cameraFolder)) {
+        await _deleteFile(picture);
+      }
+      await _deleteIfEmpty(cameraFolder);
+    }
   }
 
-  Directory _folder(int cameraId) =>
-      Directory(p.join(_directory.path, '$cameraId'));
+  /// How much space all pictures use.
+  Future<int> usedBytes() async {
+    var bytes = 0;
+    for (final folder in [_folder, ?_movingFrom]) {
+      await for (final cameraFolder in _cameraFolders(folder)) {
+        await for (final picture in _picturesIn(cameraFolder)) {
+          // A picture can be removed at any time, and then has size -1.
+          bytes += max(0, (await picture.stat()).size);
+        }
+      }
+    }
+    return bytes;
+  }
+
+  /// Moves all pictures from the folder used before. If it is interrupted, it
+  /// can be done again.
+  Future<void> moveRemaining() async {
+    final from = _movingFrom;
+    if (from == null) return;
+    // Looks again until nothing is left, since a picture may have been on its
+    // way into the old folder.
+    var found = true;
+    while (found) {
+      found = false;
+      await for (final cameraFolder in _cameraFolders(from)) {
+        await for (final picture in _picturesIn(cameraFolder)) {
+          found = true;
+          await _move(picture);
+        }
+        await _deleteIfEmpty(cameraFolder);
+      }
+    }
+  }
+
+  /// Copies first, since the folders can be on different disks.
+  Future<void> _move(File picture) async {
+    final target = File(
+      p.join(
+        _folder,
+        p.basename(picture.parent.path),
+        p.basename(picture.path),
+      ),
+    );
+    await target.parent.create();
+    final unfinished = File('${target.path}.part');
+    try {
+      await picture.copy(unfinished.path);
+    } on PathNotFoundException {
+      return;
+    }
+    await unfinished.rename(target.path);
+    // If someone deleted the picture meanwhile, the copy must go too.
+    if (!await _deleteFile(picture)) await _deleteFile(target);
+  }
+
+  /// Checks that pictures can be saved in [folder]. Returns whether it is the
+  /// same place as [other], which can have another path, such as a link.
+  static Future<bool> checkFolder(String folder, {String? other}) async {
+    if (!await Directory(folder).exists()) {
+      throw InvalidInputException(
+        message:
+            'Mappen «$folder» finnes ikke der serveren kjører. '
+            'I Docker må mappen være montert i containeren, og du må skrive '
+            'stien inne i containeren, ikke stien på maskinen.',
+      );
+    }
+    final name = '.fuglekasse-${const Uuid().v4()}';
+    final probe = File(p.join(folder, name));
+    try {
+      await probe.writeAsString('');
+      return other != null && await File(p.join(other, name)).exists();
+    } on FileSystemException {
+      throw InvalidInputException(
+        message:
+            'Serveren får ikke lagre i mappen «$folder». '
+            'Sjekk at den har skrivetilgang, og at disken ikke er full.',
+      );
+    } finally {
+      await _deleteFile(probe);
+    }
+  }
+
+  static Stream<Directory> _cameraFolders(String folder) async* {
+    final directory = Directory(folder);
+    if (!await directory.exists()) return;
+    await for (final entry in directory.list()) {
+      if (entry is Directory &&
+          _cameraFolderName.hasMatch(p.basename(entry.path))) {
+        yield entry;
+      }
+    }
+  }
+
+  static Stream<File> _picturesIn(Directory cameraFolder) async* {
+    if (!await cameraFolder.exists()) return;
+    await for (final entry in cameraFolder.list()) {
+      if (entry is File && _pictureName.hasMatch(p.basename(entry.path))) {
+        yield entry;
+      }
+    }
+  }
+
+  /// Returns false if the file was already gone.
+  static Future<bool> _deleteFile(File file) async {
+    try {
+      await file.delete();
+      return true;
+    } on PathNotFoundException {
+      return false;
+    }
+  }
+
+  static Future<void> _deleteIfEmpty(Directory directory) async {
+    try {
+      await directory.delete();
+    } on FileSystemException {
+      // It is missing, or has something else in it.
+    }
+  }
+
+  static File _file(
+    String folder,
+    Snapshot snapshot, {
+    bool thumbnail = false,
+  }) => File(
+    p.join(
+      _cameraFolder(folder, snapshot.cameraId).path,
+      pictureFileName(snapshot.fileKey, thumbnail: thumbnail),
+    ),
+  );
+
+  static Directory _cameraFolder(String folder, int cameraId) =>
+      Directory(p.join(folder, '$cameraId'));
 }
 
 String pictureFileName(UuidValue fileKey, {bool thumbnail = false}) =>

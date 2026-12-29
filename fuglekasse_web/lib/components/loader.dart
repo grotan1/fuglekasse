@@ -22,14 +22,14 @@ class _LoaderState<T> extends State<Loader<T>> {
       future: _future,
       builder: (context, snapshot) {
         if (snapshot.connectionState != ConnectionState.done) {
-          return p(classes: 'message', [.text('Loading…')]);
+          return p(classes: 'message', [.text('Laster…')]);
         }
         if (snapshot.hasError) {
           return div(classes: 'message', [
-            p([.text('Could not reach the server.')]),
+            p([.text('Får ikke kontakt med serveren.')]),
             button(
               onClick: () => setState(() => _future = component.load()),
-              [.text('Try again')],
+              [.text('Prøv igjen')],
             ),
           ]);
         }

@@ -2,27 +2,25 @@ import 'package:serverpod/serverpod.dart';
 
 import '../cameras/frame_grabber.dart';
 import '../generated/protocol.dart';
+import '../settings/settings_store.dart';
 import 'picture_store.dart';
 import 'save_picture.dart';
 
 /// Takes still pictures of each camera, and removes old ones.
 class PictureJob {
-  PictureJob(this._store, {required this.interval, required this.streamUrl});
-
-  /// All pictures are kept this long. After that, one per hour is kept.
-  static const keepAll = Duration(days: 14);
+  PictureJob(this._store, {required this.streamUrl});
 
   final PictureStore _store;
-
-  /// The time between two pictures from the same camera. Those taken because of
-  /// movement come in addition.
-  final Duration interval;
 
   /// Where the server itself reads a path in MediaMTX.
   final String Function(String streamPath) streamUrl;
 
-  /// Takes a picture from every camera that is online and due for one.
+  /// Takes a picture from every camera that is online and due for one. Those
+  /// taken because of movement come in addition.
   Future<void> takeDuePictures(Session session) async {
+    final minutes = (await loadSettings(session)).pictureIntervalMinutes;
+    if (minutes == 0) return;
+    final interval = Duration(minutes: minutes);
     final cameras = await Camera.db.find(
       session,
       where: (t) => t.enabled.equals(true) & t.online.equals(true),
@@ -62,9 +60,16 @@ class PictureJob {
     );
   }
 
-  /// Thins out old pictures.
+  /// Removes the pictures that the settings say are too old.
   Future<void> removeOldPictures(Session session, {DateTime? now}) async {
-    final cutoff = (now ?? DateTime.now()).toUtc().subtract(keepAll);
+    final settings = await loadSettings(session);
+    final time = (now ?? DateTime.now()).toUtc();
+    final thinOut = time.subtract(Duration(days: settings.keepAllDays));
+    if (settings.keepHourlyDays case final days?) {
+      final tooOld = thinOut.subtract(Duration(days: days));
+      await _remove(session, (t) => t.takenAt < tooOld);
+    }
+
     final surplus = await session.db.unsafeQuery(
       '''
       SELECT id FROM (
@@ -72,18 +77,20 @@ class PictureJob {
           PARTITION BY "cameraId", date_trunc('hour', "takenAt")
           ORDER BY "takenAt"
         ) AS place
-        FROM snapshot WHERE "takenAt" < @cutoff
+        FROM snapshot WHERE "takenAt" < @thinOut
       ) AS old WHERE place > 1
       ''',
-      parameters: QueryParameters.named({'cutoff': cutoff}),
+      parameters: QueryParameters.named({'thinOut': thinOut}),
     );
     final ids = {for (final row in surplus) row.first as int};
-    if (ids.isEmpty) return;
+    if (ids.isNotEmpty) await _remove(session, (t) => t.id.inSet(ids));
+  }
 
-    final removed = await Snapshot.db.deleteWhere(
-      session,
-      where: (t) => t.id.inSet(ids),
-    );
+  Future<void> _remove(
+    Session session,
+    WhereExpressionBuilder<SnapshotTable> where,
+  ) async {
+    final removed = await Snapshot.db.deleteWhere(session, where: where);
     for (final snapshot in removed) {
       await _store.delete(snapshot);
     }

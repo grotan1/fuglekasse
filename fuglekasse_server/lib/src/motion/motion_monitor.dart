@@ -9,6 +9,7 @@ import '../birdhouses/status_hub.dart';
 import '../generated/protocol.dart';
 import '../pictures/picture_store.dart';
 import '../pictures/save_picture.dart';
+import '../settings/settings_store.dart';
 import 'motion_tracker.dart';
 import 'motion_video.dart';
 
@@ -46,6 +47,9 @@ class MotionMonitor {
           t.online.equals(true) &
           t.motionEnabled.equals(true),
     );
+    final pictureInterval = Duration(
+      seconds: (await loadSettings(session)).motionPictureSeconds,
+    );
     final wanted = {for (final camera in cameras) camera.id!};
     for (final id in _watches.keys.toList()) {
       if (!wanted.contains(id)) _watches[id]!.stop();
@@ -53,15 +57,15 @@ class MotionMonitor {
     for (final camera in cameras) {
       final watch = _watches[camera.id!];
       if (watch != null) {
-        watch.limit = camera.motionLimit;
+        watch.configure(camera.motionLimit, pictureInterval);
       } else {
-        await _start(camera);
+        await _start(camera, pictureInterval);
       }
     }
   }
 
-  Future<void> _start(Camera camera) async {
-    final watch = _CameraWatch(this, camera);
+  Future<void> _start(Camera camera, Duration pictureInterval) async {
+    final watch = _CameraWatch(this, camera, pictureInterval);
     await watch.start();
     _watches[camera.id!] = watch;
     unawaited(watch.done.then((_) => _watches.remove(camera.id!)));
@@ -82,11 +86,12 @@ class MotionMonitor {
 
 /// The detector for one camera.
 class _CameraWatch {
-  _CameraWatch(this._monitor, Camera camera)
+  _CameraWatch(this._monitor, Camera camera, Duration pictureInterval)
     : _cameraId = camera.id!,
       _streamPath = camera.streamPath,
       _tracker = MotionTracker(
         limit: camera.motionLimit,
+        pictureInterval: pictureInterval,
         start: DateTime.now().add(const Duration(seconds: 5)),
       );
 
@@ -102,7 +107,9 @@ class _CameraWatch {
   /// Database work, one thing at a time and in the right order.
   Future<void> _work = Future.value();
 
-  set limit(double limit) => _tracker.limit = limit;
+  void configure(double limit, Duration pictureInterval) => _tracker
+    ..limit = limit
+    ..pictureInterval = pictureInterval;
 
   MotionLevel? get level => _lastMinute.isEmpty
       ? null

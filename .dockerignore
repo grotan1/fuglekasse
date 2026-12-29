@@ -1,0 +1,16 @@
+# Only what is listed here gets into the image, so that passwords and pictures
+# on this machine never do.
+*
+!pubspec.yaml
+!pubspec.lock
+!tool/build_web.sh
+!fuglekasse_client/pubspec.yaml
+!fuglekasse_client/lib
+!fuglekasse_web/pubspec.yaml
+!fuglekasse_web/lib
+!fuglekasse_web/web
+!fuglekasse_server/pubspec.yaml
+!fuglekasse_server/bin
+!fuglekasse_server/lib
+!fuglekasse_server/migrations
+!fuglekasse_server/config/production.yaml

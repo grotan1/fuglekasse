@@ -3,10 +3,19 @@ import 'dart:convert';
 import 'package:fuglekasse_client/fuglekasse_client.dart';
 import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
+import 'package:universal_web/web.dart' as web;
 
 import '../api.dart';
 import '../format.dart';
 import 'field.dart';
+
+/// How much of the picture must change before it counts as movement, in percent.
+final _sensitivities = {
+  0.25: 'Svært høy: også små bevegelser, men kan slå ut uten grunn',
+  0.5: 'Høy: passer for de fleste (anbefalt)',
+  1.0: 'Middels: bare tydelige bevegelser',
+  3.0: 'Lav: bare store bevegelser',
+};
 
 /// Adds a camera to a box, or changes [camera].
 class CameraForm extends StatefulComponent {
@@ -20,6 +29,8 @@ class CameraForm extends StatefulComponent {
 
   final int birdhouseId;
   final AdminCamera? camera;
+
+  /// Called when the camera has been saved or removed.
   final void Function() onSaved;
   final void Function() onCancel;
 
@@ -34,11 +45,14 @@ class _CameraFormState extends State<CameraForm> {
   var _password = '';
   late var _enabled = component.camera?.enabled ?? true;
   late var _motionEnabled = component.camera?.motionEnabled ?? true;
-  late var _motionLimit = '${component.camera?.motionLimit ?? 0.5}';
+  late var _motionLimit = component.camera?.motionLimit ?? 0.5;
 
   /// What is going on, shown on the button.
   String? _busy;
   String? _error;
+
+  /// Whether [_busy] and [_error] are about the test, and belong at its button.
+  var _testing = false;
   CameraTestResult? _result;
 
   CameraInput get _input => CameraInput(
@@ -50,8 +64,7 @@ class _CameraFormState extends State<CameraForm> {
     username: _username,
     password: _password.isEmpty ? null : _password,
     motionEnabled: _motionEnabled,
-    // The server explains what is allowed if this is not a number.
-    motionLimit: double.tryParse(_motionLimit.trim().replaceAll(',', '.')) ?? 0,
+    motionLimit: _motionLimit,
   );
 
   Future<bool> _run(String what, Future<void> Function() work) async {
@@ -67,7 +80,7 @@ class _CameraFormState extends State<CameraForm> {
     } on InvalidInputException catch (exception) {
       error = exception.message;
     } catch (_) {
-      error = 'Something went wrong. Try again.';
+      error = 'Noe gikk galt. Prøv igjen.';
     }
     if (!mounted) return false;
     setState(() {
@@ -77,15 +90,33 @@ class _CameraFormState extends State<CameraForm> {
     return error == null;
   }
 
-  Future<void> _test() => _run('Testing…', () async => _result = await api.admin.testCamera(_input));
+  Future<void> _test() async {
+    _testing = true;
+    await _run('Tester…', () async => _result = await api.admin.testCamera(_input));
+  }
 
-  Future<void> _save() async {
-    if (await _run('Saving…', () => api.admin.saveCamera(_input))) component.onSaved();
+  Future<void> _save() => _finish('Lagrer…', () => api.admin.saveCamera(_input));
+
+  Future<void> _remove(AdminCamera camera) async {
+    if (!web.window.confirm('Vil du slette kameraet «${camera.name}» og alle bildene fra det? Det kan ikke angres.')) {
+      return;
+    }
+    await _finish('Sletter…', () => api.admin.deleteCamera(camera.id));
+  }
+
+  Future<void> _finish(String what, Future<void> Function() work) async {
+    _testing = false;
+    if (await _run(what, work)) component.onSaved();
   }
 
   @override
   Component build(BuildContext context) {
     final camera = component.camera;
+    final busy = _busy != null;
+    final error = switch (_error) {
+      final error? => p(classes: 'error', attributes: {'role': 'alert'}, [.text(error)]),
+      null => null,
+    };
     return form(
       classes: 'camera-form',
       events: {
@@ -95,66 +126,96 @@ class _CameraFormState extends State<CameraForm> {
         },
       },
       [
-        h3([.text(camera == null ? 'New camera' : 'Edit camera')]),
+        h4([.text(camera == null ? 'Nytt kamera' : 'Rediger kameraet')]),
         Field(
-          name: 'Name',
-          placeholder: 'Lid',
+          name: 'Navn på kameraet',
+          placeholder: 'For eksempel Taket',
           required: true,
           value: _name,
           onInput: (value) => _name = value,
         ),
-        Field(
-          name: 'Address',
-          hint: 'The RTSP address from the camera’s manual, without username and password.',
-          placeholder: 'rtsp://192.168.1.20:554/stream1',
-          required: true,
-          value: _sourceUrl,
-          onInput: (value) => _sourceUrl = value,
-        ),
-        Field(name: 'Username', value: _username, onInput: (value) => _username = value),
-        Field(
-          name: 'Password',
-          type: InputType.password,
-          // Stops the browser from filling in the admin's own password.
-          autocomplete: 'new-password',
-          hint: camera?.hasPassword ?? false ? 'Leave empty to keep the saved password.' : null,
-          value: _password,
-          onInput: (value) => _password = value,
-        ),
         CheckField(
-          name: 'In use. Clear this to pause the camera.',
+          name: 'Kameraet er i bruk',
+          hint: 'Uten dette er kameraet satt på pause: ingen video og ingen nye bilder.',
           value: _enabled,
           onChange: (value) => setState(() => _enabled = value),
         ),
-        CheckField(
-          name: 'Look for movement',
-          value: _motionEnabled,
-          onChange: (value) => setState(() => _motionEnabled = value),
-        ),
-        if (_motionEnabled)
+        fieldset([
+          legend([.text('Tilkobling')]),
           Field(
-            name: 'Movement limit, in percent of the picture',
-            hint: [
-              'A lower number finds smaller movements, but also gives more false alarms.',
-              if (camera?.motionPeak case final peak?)
-                'The most in the last minute was ${formatPercent(peak)}. '
-                    'With nothing moving, the limit should be about three times that.',
-            ].join(' '),
-            value: _motionLimit,
-            onInput: (value) => _motionLimit = value,
+            name: 'Kameraets adresse',
+            hint: 'RTSP-adressen står i bruksanvisningen til kameraet. Ikke ta med brukernavn og passord her.',
+            placeholder: 'rtsp://192.168.1.20:554/stream1',
+            required: true,
+            value: _sourceUrl,
+            onInput: (value) => _sourceUrl = value,
           ),
-        if (_error case final error?) p(classes: 'error', attributes: {'role': 'alert'}, [.text(error)]),
-        if (_result case final result?) _testResult(result),
+          div(classes: 'fields', [
+            Field(name: 'Brukernavn', value: _username, onInput: (value) => _username = value),
+            Field(
+              name: 'Passord',
+              type: InputType.password,
+              // Stops the browser from filling in the admin's own password.
+              autocomplete: 'new-password',
+              hint: camera?.hasPassword ?? false ? 'Passordet er lagret. La feltet stå tomt for å beholde det.' : null,
+              value: _password,
+              onInput: (value) => _password = value,
+            ),
+          ]),
+          div([
+            button(
+              type: ButtonType.button,
+              classes: 'plain',
+              disabled: busy,
+              onClick: _test,
+              [.text(busy && _testing ? _busy! : 'Test tilkoblingen')],
+            ),
+          ]),
+          if (_testing) ?error,
+          if (_result case final result?) _testResult(result),
+        ]),
+        fieldset([
+          legend([.text('Bevegelse')]),
+          CheckField(
+            name: 'Ta bilder når noe beveger seg',
+            hint: 'Bildene får merket «bevegelse» på siden til kassen.',
+            value: _motionEnabled,
+            onChange: (value) => setState(() => _motionEnabled = value),
+          ),
+          if (_motionEnabled)
+            ChoiceField(
+              name: 'Følsomhet',
+              value: _motionLimit,
+              choices: {
+                ..._sensitivities,
+                // A limit that was set in another way.
+                if (component.camera?.motionLimit case final saved? when !_sensitivities.containsKey(saved))
+                  saved: 'Egen: ${formatNumber(saved)} % av bildet',
+              },
+              onChange: (value) => setState(() => _motionLimit = value),
+              hint: switch (camera?.motionPeak) {
+                null => null,
+                final peak when peak >= _motionLimit =>
+                  'Det siste minuttet var det nok bevegelse til å ta bilde. '
+                      'Skjedde det ingenting foran kameraet, bør du velge lavere følsomhet.',
+                _ =>
+                  'Det siste minuttet var det for lite bevegelse til å ta bilde. '
+                      'Var det en fugl der, bør du velge høyere følsomhet.',
+              },
+            ),
+        ]),
+        if (!_testing) ?error,
         div(classes: 'choices', [
-          button(type: ButtonType.submit, disabled: _busy != null, [.text('Save')]),
-          button(
-            type: ButtonType.button,
-            classes: 'plain',
-            disabled: _busy != null,
-            onClick: _test,
-            [.text(_busy ?? 'Test')],
-          ),
-          button(type: ButtonType.button, classes: 'plain', onClick: component.onCancel, [.text('Cancel')]),
+          button(type: ButtonType.submit, disabled: busy, [.text(busy && !_testing ? _busy! : 'Lagre kameraet')]),
+          button(type: ButtonType.button, classes: 'plain', onClick: component.onCancel, [.text('Avbryt')]),
+          if (camera != null)
+            button(
+              type: ButtonType.button,
+              classes: 'plain danger',
+              disabled: busy,
+              onClick: () => _remove(camera),
+              [.text('Slett kameraet')],
+            ),
         ]),
       ],
     );
@@ -167,11 +228,10 @@ class _CameraFormState extends State<CameraForm> {
         attributes: {'role': 'alert'},
         [
           .text(switch (problem) {
-            CameraProblem.unreachable =>
-              'Nothing answers at this address. Check the address and that the camera is on.',
-            CameraProblem.unauthorized => 'The camera did not accept the username and password.',
-            CameraProblem.notFound => 'The camera answers, but has no video here. Check the last part of the address.',
-            CameraProblem.noVideo => 'The camera answers, but no picture came. Try again.',
+            CameraProblem.unreachable => 'Ingen svarer på denne adressen. Sjekk adressen, og at kameraet er slått på.',
+            CameraProblem.unauthorized => 'Kameraet godtok ikke brukernavnet og passordet.',
+            CameraProblem.notFound => 'Kameraet svarer, men har ingen video her. Sjekk den siste delen av adressen.',
+            CameraProblem.noVideo => 'Kameraet svarer, men det kom ikke noe bilde. Prøv igjen.',
           }),
         ],
       );
@@ -182,17 +242,17 @@ class _CameraFormState extends State<CameraForm> {
       classes: 'test-result',
       attributes: {'role': 'status'},
       [
-        img(src: 'data:image/jpeg;base64,${base64Encode(bytes)}', alt: 'Test picture from the camera'),
-        p([.text('The camera works: ${result.width}×${result.height}, ${result.codec}.')]),
+        img(src: 'data:image/jpeg;base64,${base64Encode(bytes)}', alt: 'Testbilde fra kameraet'),
+        p([.text('Kameraet virker. Bildet er ${result.width}×${result.height}, videoformatet er ${result.codec}.')]),
         if (result.codec != 'h264')
           p(classes: 'error', [
-            .text('Many browsers cannot play ${result.codec}. Choose H.264 in the camera’s own settings.'),
+            .text('Mange nettlesere kan ikke spille av ${result.codec}. Velg H.264 i kameraets egne innstillinger.'),
           ]),
         if (result.hasAudio)
           p(classes: 'error', [
             .text(
-              'The camera also sends sound, and visitors can hear it. '
-              'It can pick up people talking nearby, so turn it off in the camera’s own settings.',
+              'Kameraet sender også lyd, og besøkende kan høre den. '
+              'Den kan fange opp folk som snakker i nærheten, så slå av lyden i kameraets egne innstillinger.',
             ),
           ]),
       ],

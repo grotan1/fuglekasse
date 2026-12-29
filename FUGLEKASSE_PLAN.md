@@ -177,14 +177,14 @@ The pictures are at most 1920 pixels wide.
 - The page loads thumbnails only, and full pictures when opened. The server returns at most 100 pictures at a time, with "Show more" for older ones.
 - Pictures from private boxes go through the same access check as the video.
 
-**Storage:** keep every picture for 14 days, then one per hour. With the Reolink, a picture was about 350 KB. Timed pictures then take about 100 MB per camera per day, and motion pictures at most 500 MB more. The interval and the number of days are settings.
+**Storage:** keep every picture for 14 days, then one per hour. The admin page has settings for this, for how long the hourly ones are kept and for how often pictures are taken, or whether only movement gives pictures. It also shows how much space the pictures use. With the Reolink, a picture was about 350 KB. Timed pictures then take about 100 MB per camera per day, and motion pictures at most 500 MB more.
 
 ### Motion detection
 A small detector per camera uses `ffmpeg` to look at two frames per second in low resolution, and measures how much of the picture changed since the previous one.
 
 1. **Start:** more than 0.5 % of the picture changed in two frames in a row. The limit is set per camera.
 2. **Ignored:** more than 60 % changed at once, and the 5 seconds after it. That is the light switching or the sun, not a bird.
-3. **During:** save one still at the start, then at most one per minute. The still comes from the same video, so it shows what moved.
+3. **During:** save one still at the start, then at most one per minute (a setting). The still comes from the same video, so it shows what moved.
 4. **End:** no movement for 30 seconds. Start, end and amount of movement are saved as one event.
 5. The web page shows "Movement now" through the same live channel as the online status.
 
@@ -259,7 +259,7 @@ Production runs in the k3s cluster. Docker Compose is only for local development
 | Serverpod | Deployment, 1 replica | Also serves the Jaspr app. More replicas would need Redis, and care so that jobs do not run twice |
 | MediaMTX | Deployment, 1 replica, `Recreate` | Holds viewer sessions in memory, so two copies behind one address would break playback |
 | PostgreSQL | StatefulSet with a persistent volume, or an operator if the cluster already has one | Back up outside the cluster |
-| Snapshots, and recordings later | Persistent volume | Recordings need about 21.6 GB per camera per day |
+| Snapshots, and recordings later | Persistent volume, mounted at `/bilder` or another path chosen on the admin page | Recordings need about 21.6 GB per camera per day |
 
 - **Images:** GitHub Actions builds the Serverpod image and pushes it to GitHub's registry. The repo is private, so the cluster needs a pull secret. Images must match the CPU type of the nodes (amd64 or arm64).
 - **Secrets:** never in git as plain Kubernetes Secrets, since those are only base64-encoded. Create them by hand in the cluster, or use SOPS or Sealed Secrets.
@@ -350,7 +350,8 @@ docker compose -f deploy/compose.yaml down      # stop
 - [x] Picture gallery under the player: last 20 and last 5 hours
 - [x] Try it with a real camera: a Reolink works. Its main stream measured about 8.5 Mbit/s (2560×1920, with sound), so lower that before going online
 - [ ] Camera tokens, if any box is elsewhere
-- [ ] Image build in GitHub Actions, manifests in `deploy/k8s`, HTTPS, database backup, alert when a camera is offline for more than 10 minutes
+- [x] Image build in GitHub Actions, for amd64
+- [ ] Manifests in `deploy/k8s`, HTTPS, database backup, alert when a camera is offline for more than 10 minutes
 
 **Done when:** a camera added on the admin page is live without editing any file and is still there after MediaMTX restarts, the admin functions refuse anyone who is not an admin, a public box is live on a real address, the stream of a box marked private is refused, and pulling the camera's power shows "offline" within 30 seconds and recovers by itself.
 

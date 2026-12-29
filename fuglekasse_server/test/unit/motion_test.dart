@@ -13,7 +13,11 @@ void main() {
     double seconds,
     double Function(double second) changedAt,
   ) {
-    final tracker = MotionTracker(limit: 0.5, start: start);
+    final tracker = MotionTracker(
+      limit: 0.5,
+      pictureInterval: const Duration(minutes: 1),
+      start: start,
+    );
     final result = <(double, String)>[];
     for (var t = 0.0; t < seconds; t += 0.5) {
       final time = start.add(Duration(milliseconds: (t * 1000).round()));
