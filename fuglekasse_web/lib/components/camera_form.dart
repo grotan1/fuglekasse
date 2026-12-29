@@ -44,6 +44,7 @@ class _CameraFormState extends State<CameraForm> {
   late var _username = component.camera?.username ?? '';
   var _password = '';
   late var _enabled = component.camera?.enabled ?? true;
+  late var _soundEnabled = component.camera?.soundEnabled ?? false;
   late var _motionEnabled = component.camera?.motionEnabled ?? true;
   late var _motionLimit = component.camera?.motionLimit ?? 0.5;
 
@@ -63,6 +64,7 @@ class _CameraFormState extends State<CameraForm> {
     sourceUrl: _sourceUrl,
     username: _username,
     password: _password.isEmpty ? null : _password,
+    soundEnabled: _soundEnabled,
     motionEnabled: _motionEnabled,
     motionLimit: _motionLimit,
   );
@@ -175,6 +177,17 @@ class _CameraFormState extends State<CameraForm> {
           if (_result case final result?) _testResult(result),
         ]),
         fieldset([
+          legend([.text('Lyd')]),
+          CheckField(
+            name: 'Send lyd til besøkende',
+            hint:
+                'Uten dette henter serveren bare bildet, og ingen kan høre kameraet. '
+                'Husk at det kan fange opp folk som snakker i nærheten.',
+            value: _soundEnabled,
+            onChange: (value) => setState(() => _soundEnabled = value),
+          ),
+        ]),
+        fieldset([
           legend([.text('Bevegelse')]),
           CheckField(
             name: 'Ta bilder når noe beveger seg',
@@ -249,12 +262,17 @@ class _CameraFormState extends State<CameraForm> {
             .text('Mange nettlesere kan ikke spille av ${result.codec}. Velg H.264 i kameraets egne innstillinger.'),
           ]),
         if (result.hasAudio)
-          p(classes: 'error', [
-            .text(
-              'Kameraet sender også lyd, og besøkende kan høre den. '
-              'Den kan fange opp folk som snakker i nærheten, så slå av lyden i kameraets egne innstillinger.',
-            ),
-          ]),
+          if (_soundEnabled)
+            p(classes: 'error', [
+              .text(
+                'Kameraet sender lyd, og besøkende kan høre den. '
+                'Den kan fange opp folk som snakker i nærheten.',
+              ),
+            ])
+          else
+            p([.text('Kameraet har lyd, men den blir ikke sendt til besøkende.')])
+        else if (_soundEnabled)
+          p([.text('Kameraet sender ikke lyd. Den kan være slått av i kameraets egne innstillinger.')]),
       ],
     );
   }

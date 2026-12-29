@@ -67,7 +67,7 @@ abstract class CameraTestResult
 
   int? height;
 
-  /// Whether the camera also sends sound, which viewers would hear.
+  /// Whether the camera also sends sound.
   bool hasAudio;
 
   /// Returns a shallow copy of this [CameraTestResult]

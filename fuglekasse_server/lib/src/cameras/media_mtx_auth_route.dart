@@ -26,10 +26,10 @@ class MediaMtxAuthRoute extends Route {
     }
     if (question is! Map) return Response.badRequest();
 
-    // Nobody sends video to MediaMTX. It fetches it from the cameras.
+    // Only the server itself sends video to MediaMTX, see SilentVideo.
     final allowed = switch (question['action']) {
       'read' => _isServer(question) || await _isVisitor(session, question),
-      'api' => _isServer(question),
+      'publish' || 'api' => _isServer(question),
       _ => false,
     };
     // MediaMTX wants 401 here, so that players are asked to sign in.

@@ -6,13 +6,19 @@ import '../generated/protocol.dart';
 import 'camera_passwords.dart';
 import 'camera_source.dart';
 import 'media_mtx.dart';
+import 'silent_video.dart';
 
-/// Makes MediaMTX read the cameras that are in the database, and keeps track
-/// of which of them are sending video.
+/// Makes MediaMTX get video from the cameras that are in the database, and keeps
+/// track of which of them are sending it.
 ///
 /// MediaMTX forgets cameras when it restarts, so this must run regularly.
 class CameraMonitor {
-  CameraMonitor(this._mediaMtx, this._passwords, this._statusHub);
+  CameraMonitor(
+    this._mediaMtx,
+    this._passwords,
+    this._statusHub,
+    this._silentVideo,
+  );
 
   /// A camera that has sent nothing for this long is offline. A check every
   /// 10 seconds then finds a camera without power within 20 seconds.
@@ -21,6 +27,7 @@ class CameraMonitor {
   final MediaMtx _mediaMtx;
   final CameraPasswords _passwords;
   final StatusHub _statusHub;
+  final SilentVideo _silentVideo;
 
   /// Whether MediaMTX answered at the last check.
   bool get videoServerOnline => _videoServerOnline;
@@ -88,9 +95,16 @@ class CameraMonitor {
   /// The database decides. Paths that are not there are removed.
   Future<void> _syncPaths(Session session, Iterable<Camera> cameras) async {
     final wanted = <String, String>{};
+    final silent = <String, String>{};
     for (final camera in cameras) {
       try {
-        wanted[camera.streamPath] = sourceWithLogin(camera, _passwords);
+        final source = sourceWithLogin(camera, _passwords);
+        if (camera.soundEnabled) {
+          wanted[camera.streamPath] = source;
+        } else {
+          wanted[camera.streamPath] = MediaMtx.sentByServer;
+          silent[camera.streamPath] = source;
+        }
       } catch (_) {
         // One unreadable password must not stop the other cameras.
         session.log(
@@ -112,5 +126,7 @@ class CameraMonitor {
       }
       _sent[path] = source;
     }
+    // Last, since MediaMTX must know the paths first.
+    _silentVideo.sync(silent);
   }
 }

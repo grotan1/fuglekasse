@@ -28,11 +28,13 @@ abstract class Camera implements _is.TableRow<int?>, _is.ProtocolSerialization {
     required this.sourceUrl,
     this.sourceUsername,
     this.sourcePassword,
+    bool? soundEnabled,
     bool? online,
     this.lastSeenAt,
     bool? motionEnabled,
     double? motionLimit,
   }) : enabled = enabled ?? true,
+       soundEnabled = soundEnabled ?? false,
        online = online ?? false,
        motionEnabled = motionEnabled ?? true,
        motionLimit = motionLimit ?? 0.5;
@@ -47,6 +49,7 @@ abstract class Camera implements _is.TableRow<int?>, _is.ProtocolSerialization {
     required String sourceUrl,
     String? sourceUsername,
     String? sourcePassword,
+    bool? soundEnabled,
     bool? online,
     DateTime? lastSeenAt,
     bool? motionEnabled,
@@ -70,6 +73,9 @@ abstract class Camera implements _is.TableRow<int?>, _is.ProtocolSerialization {
       sourceUrl: jsonSerialization['sourceUrl'] as String,
       sourceUsername: jsonSerialization['sourceUsername'] as String?,
       sourcePassword: jsonSerialization['sourcePassword'] as String?,
+      soundEnabled: jsonSerialization['soundEnabled'] == null
+          ? null
+          : _is.BoolJsonExtension.fromJson(jsonSerialization['soundEnabled']),
       online: jsonSerialization['online'] == null
           ? null
           : _is.BoolJsonExtension.fromJson(jsonSerialization['online']),
@@ -109,6 +115,9 @@ abstract class Camera implements _is.TableRow<int?>, _is.ProtocolSerialization {
   /// Encrypted, see CameraPasswords.
   String? sourcePassword;
 
+  /// Whether visitors can hear the camera. Otherwise the sound is left out.
+  bool soundEnabled;
+
   /// Whether MediaMTX received video at the last check.
   bool online;
 
@@ -136,6 +145,7 @@ abstract class Camera implements _is.TableRow<int?>, _is.ProtocolSerialization {
     String? sourceUrl,
     String? sourceUsername,
     String? sourcePassword,
+    bool? soundEnabled,
     bool? online,
     DateTime? lastSeenAt = const _is.$UndefinedDateTime(),
     bool? motionEnabled,
@@ -154,6 +164,7 @@ abstract class Camera implements _is.TableRow<int?>, _is.ProtocolSerialization {
       'sourceUrl': sourceUrl,
       if (sourceUsername != null) 'sourceUsername': sourceUsername,
       if (sourcePassword != null) 'sourcePassword': sourcePassword,
+      'soundEnabled': soundEnabled,
       'online': online,
       if (lastSeenAt != null) 'lastSeenAt': lastSeenAt?.toJson(),
       'motionEnabled': motionEnabled,
@@ -212,6 +223,7 @@ class _CameraImpl extends Camera {
     required String sourceUrl,
     String? sourceUsername,
     String? sourcePassword,
+    bool? soundEnabled,
     bool? online,
     DateTime? lastSeenAt,
     bool? motionEnabled,
@@ -226,6 +238,7 @@ class _CameraImpl extends Camera {
          sourceUrl: sourceUrl,
          sourceUsername: sourceUsername,
          sourcePassword: sourcePassword,
+         soundEnabled: soundEnabled,
          online: online,
          lastSeenAt: lastSeenAt,
          motionEnabled: motionEnabled,
@@ -246,6 +259,7 @@ class _CameraImpl extends Camera {
     String? sourceUrl,
     Object? sourceUsername = _Undefined,
     Object? sourcePassword = _Undefined,
+    bool? soundEnabled,
     bool? online,
     DateTime? lastSeenAt = const _is.$UndefinedDateTime(),
     bool? motionEnabled,
@@ -267,6 +281,7 @@ class _CameraImpl extends Camera {
       sourcePassword: sourcePassword is String?
           ? sourcePassword
           : this.sourcePassword,
+      soundEnabled: soundEnabled ?? this.soundEnabled,
       online: online ?? this.online,
       lastSeenAt: lastSeenAt is _is.UndefinedSentinel
           ? this.lastSeenAt
@@ -316,6 +331,11 @@ class CameraUpdateTable extends _is.UpdateTable<CameraTable> {
         table.sourcePassword,
         value,
       );
+
+  _is.ColumnValue<bool, bool> soundEnabled(bool value) => _is.ColumnValue(
+    table.soundEnabled,
+    value,
+  );
 
   _is.ColumnValue<bool, bool> online(bool value) => _is.ColumnValue(
     table.online,
@@ -371,6 +391,11 @@ class CameraTable extends _is.Table<int?> {
       'sourcePassword',
       this,
     );
+    soundEnabled = _is.ColumnBool(
+      'soundEnabled',
+      this,
+      hasDefault: true,
+    );
     online = _is.ColumnBool(
       'online',
       this,
@@ -413,6 +438,9 @@ class CameraTable extends _is.Table<int?> {
   /// Encrypted, see CameraPasswords.
   late final _is.ColumnString sourcePassword;
 
+  /// Whether visitors can hear the camera. Otherwise the sound is left out.
+  late final _is.ColumnBool soundEnabled;
+
   /// Whether MediaMTX received video at the last check.
   late final _is.ColumnBool online;
 
@@ -447,6 +475,7 @@ class CameraTable extends _is.Table<int?> {
     sourceUrl,
     sourceUsername,
     sourcePassword,
+    soundEnabled,
     online,
     lastSeenAt,
     motionEnabled,

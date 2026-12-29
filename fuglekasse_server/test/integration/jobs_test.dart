@@ -7,6 +7,7 @@ import 'package:fuglekasse_server/src/birdhouses/status_hub.dart';
 import 'package:fuglekasse_server/src/cameras/camera_monitor.dart';
 import 'package:fuglekasse_server/src/cameras/camera_passwords.dart';
 import 'package:fuglekasse_server/src/cameras/media_mtx.dart';
+import 'package:fuglekasse_server/src/cameras/silent_video.dart';
 import 'package:fuglekasse_server/src/generated/protocol.dart';
 import 'package:fuglekasse_server/src/pictures/picture_job.dart';
 import 'package:fuglekasse_server/src/pictures/picture_store.dart';
@@ -21,6 +22,7 @@ void main() {
   withServerpod('Given the camera check', (sessionBuilder, _) {
     late FakeMediaMtx fake;
     late CameraMonitor monitor;
+    late FakeSilentVideo silent;
     late Birdhouse box;
 
     setUp(() async {
@@ -29,6 +31,7 @@ void main() {
         MediaMtx(fake.url, password: 'secret'),
         CameraPasswords('ab' * 32),
         StatusHub(),
+        silent = FakeSilentVideo(),
       );
       box = await addBox(sessionBuilder.build(), 'garden', public: true);
     });
@@ -69,6 +72,25 @@ void main() {
       fake.sources.clear();
       await monitor.check(session);
       expect(fake.sources.keys, unorderedEquals(['new', 'moved']));
+    });
+
+    test('MediaMTX never gets the address of a camera without sound', () async {
+      final session = sessionBuilder.build();
+      final camera = await addCamera(session, box, 'lid', sound: false);
+      const source = 'rtsp://192.0.2.1/lid';
+      await monitor.check(session);
+      expect(fake.sources, {'lid': 'publisher'});
+      expect(silent.sources, {'lid': source});
+
+      await Camera.db.updateRow(session, camera.copyWith(soundEnabled: true));
+      await monitor.check(session);
+      expect(fake.sources, {'lid': source});
+      expect(silent.sources, isEmpty);
+
+      await Camera.db.updateRow(session, camera.copyWith(enabled: false));
+      await monitor.check(session);
+      expect(fake.sources, isEmpty);
+      expect(silent.sources, isEmpty);
     });
 
     test('a camera with an unreadable password does not stop others', () async {
@@ -413,4 +435,16 @@ class FakeMediaMtx {
     );
     await request.response.close();
   }
+}
+
+/// Remembers what it was asked for, instead of starting ffmpeg.
+class FakeSilentVideo implements SilentVideo {
+  var sources = <String, String>{};
+
+  @override
+  void sync(Map<String, String> sources) => this.sources = sources;
+
+  @override
+  String Function(String streamPath) get publishUrl =>
+      throw UnimplementedError();
 }

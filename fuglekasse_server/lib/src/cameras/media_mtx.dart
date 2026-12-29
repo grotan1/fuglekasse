@@ -7,6 +7,10 @@ import '../video_config.dart';
 /// Talks to MediaMTX's control API.
 /// See https://github.com/bluenviron/mediamtx/blob/v1.23.0/api/openapi.yaml
 class MediaMtx {
+  /// The source of a path that MediaMTX does not fetch itself, because the
+  /// server sends video to it.
+  static const sentByServer = 'publisher';
+
   MediaMtx(this._baseUrl, {required String password})
     : _login = base64.encode(utf8.encode('$mediaMtxUser:$password'));
 

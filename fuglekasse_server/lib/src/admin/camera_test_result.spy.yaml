@@ -9,5 +9,5 @@ fields:
   codec: String?
   width: int?
   height: int?
-  ### Whether the camera also sends sound, which viewers would hear.
+  ### Whether the camera also sends sound.
   hasAudio: bool, default=false

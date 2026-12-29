@@ -1,0 +1,64 @@
+# Fuglekasse with everything it needs. The values come from the file .env next
+# to this one, see README.md.
+name: fuglekasse-server
+
+services:
+  server:
+    image: ghcr.io/grotan1/fuglekasse:${VERSION:-latest}
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "8082:8082" # Web app
+      - "8080:8080" # API
+    volumes:
+      - ${PICTURE_FOLDER:?}:/bilder
+    environment:
+      SERVERPOD_WEB_SERVER_PUBLIC_HOST: ${WEB_HOST:?}
+      SERVERPOD_API_SERVER_PUBLIC_HOST: ${API_HOST:?}
+      SERVERPOD_ALLOWED_ORIGINS: https://${WEB_HOST}
+      VIDEO_BASE_URL: https://${VIDEO_HOST:?}
+      MEDIAMTX_API_URL: http://mediamtx:9997
+      MEDIAMTX_RTSP_URL: rtsp://mediamtx:8554
+      SERVERPOD_DATABASE_HOST: postgres
+      SERVERPOD_DATABASE_PASSWORD: ${DATABASE_PASSWORD:?}
+      SERVERPOD_SERVICE_SECRET: ${SERVICE_SECRET:?}
+      SERVERPOD_PASSWORD_adminEmail: ${ADMIN_EMAIL:?}
+      SERVERPOD_PASSWORD_adminPassword: ${ADMIN_PASSWORD:?}
+      SERVERPOD_PASSWORD_cameraPasswordKey: ${CAMERA_PASSWORD_KEY:?}
+      SERVERPOD_PASSWORD_mediaMtxPassword: ${MEDIAMTX_PASSWORD:?}
+      SERVERPOD_PASSWORD_emailSecretHashPepper: ${EMAIL_PEPPER:?}
+      SERVERPOD_PASSWORD_jwtHmacSha512PrivateKey: ${JWT_KEY:?}
+      SERVERPOD_PASSWORD_jwtRefreshTokenHashPepper: ${JWT_PEPPER:?}
+
+  mediamtx:
+    image: bluenviron/mediamtx:1.23.0
+    restart: unless-stopped
+    ports:
+      - "8888:8888" # Video
+    volumes:
+      - ./mediamtx.yml:/mediamtx.yml:ro
+    # In a container it must listen to the others, not only to itself.
+    environment:
+      MTX_RTSPADDRESS: ":8554"
+      MTX_HLSADDRESS: ":8888"
+      MTX_APIADDRESS: ":9997"
+      MTX_AUTHHTTPADDRESS: http://server:8082/internal/mediamtx/auth
+
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    volumes:
+      - database:/var/lib/postgresql/data
+    environment:
+      POSTGRES_USER: fuglekasse
+      POSTGRES_DB: fuglekasse
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD:?}
+    healthcheck:
+      test: pg_isready -U fuglekasse
+      interval: 5s
+      start_period: 30s
+
+volumes:
+  database:

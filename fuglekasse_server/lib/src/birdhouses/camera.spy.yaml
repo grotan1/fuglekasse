@@ -13,6 +13,8 @@ fields:
   sourceUsername: String?
   ### Encrypted, see CameraPasswords.
   sourcePassword: String?
+  ### Whether visitors can hear the camera. Otherwise the sound is left out.
+  soundEnabled: bool, default=false
   ### Whether MediaMTX received video at the last check.
   online: bool, default=false
   lastSeenAt: DateTime?

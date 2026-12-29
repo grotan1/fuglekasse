@@ -1,8 +1,9 @@
-# The media server, for local development.
+# The media server. In containers, compose.container.yaml replaces the addresses.
 
 logLevel: info
 
-# HLS goes to viewers. RTSP is only for the still pictures that Serverpod takes.
+# HLS goes to viewers. RTSP is only for Serverpod, which takes still pictures and
+# sends video here from cameras without sound.
 rtsp: true
 rtspTransports: [tcp]
 rtspAddress: 127.0.0.1:8554

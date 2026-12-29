@@ -215,14 +215,15 @@ class _AdminPageState extends State<AdminPage> {
   }
 
   Component _camera(Birdhouse box, AdminCamera camera) {
+    final sends = camera.soundEnabled ? 'Sender video med lyd' : 'Sender video';
     final (state, text) = switch (camera) {
       AdminCamera(enabled: false) => ('paused', 'Satt på pause'),
-      AdminCamera(online: true, motionEnabled: false) => ('on', 'Sender video, ser ikke etter bevegelse'),
+      AdminCamera(online: true, motionEnabled: false) => ('on', '$sends, ser ikke etter bevegelse'),
       AdminCamera(online: true, :final motionNow?, :final motionLimit) when motionNow >= motionLimit => (
         'on',
-        'Sender video, noe beveger seg',
+        '$sends, noe beveger seg',
       ),
-      AdminCamera(online: true) => ('on', 'Sender video'),
+      AdminCamera(online: true) => ('on', sends),
       AdminCamera(:final lastSeenAt?) => ('off', 'Frakoblet, sist sett ${formatWhen(lastSeenAt)}'),
       _ => ('off', 'Ingen video ennå'),
     };

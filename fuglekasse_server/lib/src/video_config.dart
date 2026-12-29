@@ -22,7 +22,7 @@ const mediaMtxUser = 'fuglekasse';
 /// The address of the HLS playlist for a path in MediaMTX.
 String hlsUrlFor(String streamPath) => '$_videoBaseUrl/$streamPath/index.m3u8';
 
-/// The address the server uses to read a path in MediaMTX.
+/// The address the server uses to read a path in MediaMTX, or to send to it.
 String rtspUrlFor(String streamPath, String password) =>
     '${_rtspBaseUrl.replaceFirst('://', '://$mediaMtxUser:$password@')}'
     '/$streamPath';

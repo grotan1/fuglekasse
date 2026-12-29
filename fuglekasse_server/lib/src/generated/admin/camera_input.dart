@@ -23,9 +23,11 @@ abstract class CameraInput
     required this.sourceUrl,
     this.username,
     this.password,
+    bool? soundEnabled,
     bool? motionEnabled,
     double? motionLimit,
-  }) : motionEnabled = motionEnabled ?? true,
+  }) : soundEnabled = soundEnabled ?? false,
+       motionEnabled = motionEnabled ?? true,
        motionLimit = motionLimit ?? 0.5;
 
   factory CameraInput({
@@ -36,6 +38,7 @@ abstract class CameraInput
     required String sourceUrl,
     String? username,
     String? password,
+    bool? soundEnabled,
     bool? motionEnabled,
     double? motionLimit,
   }) = _CameraInputImpl;
@@ -49,6 +52,9 @@ abstract class CameraInput
       sourceUrl: jsonSerialization['sourceUrl'] as String,
       username: jsonSerialization['username'] as String?,
       password: jsonSerialization['password'] as String?,
+      soundEnabled: jsonSerialization['soundEnabled'] == null
+          ? null
+          : _is.BoolJsonExtension.fromJson(jsonSerialization['soundEnabled']),
       motionEnabled: jsonSerialization['motionEnabled'] == null
           ? null
           : _is.BoolJsonExtension.fromJson(jsonSerialization['motionEnabled']),
@@ -73,6 +79,9 @@ abstract class CameraInput
   /// Null keeps the password that is already saved.
   String? password;
 
+  /// Whether visitors can hear the camera.
+  bool soundEnabled;
+
   bool motionEnabled;
 
   /// In percent.
@@ -89,6 +98,7 @@ abstract class CameraInput
     String? sourceUrl,
     String? username,
     String? password,
+    bool? soundEnabled,
     bool? motionEnabled,
     double? motionLimit,
   });
@@ -103,6 +113,7 @@ abstract class CameraInput
       'sourceUrl': sourceUrl,
       if (username != null) 'username': username,
       if (password != null) 'password': password,
+      'soundEnabled': soundEnabled,
       'motionEnabled': motionEnabled,
       'motionLimit': motionLimit,
     };
@@ -119,6 +130,7 @@ abstract class CameraInput
       'sourceUrl': sourceUrl,
       if (username != null) 'username': username,
       if (password != null) 'password': password,
+      'soundEnabled': soundEnabled,
       'motionEnabled': motionEnabled,
       'motionLimit': motionLimit,
     };
@@ -141,6 +153,7 @@ class _CameraInputImpl extends CameraInput {
     required String sourceUrl,
     String? username,
     String? password,
+    bool? soundEnabled,
     bool? motionEnabled,
     double? motionLimit,
   }) : super._(
@@ -151,6 +164,7 @@ class _CameraInputImpl extends CameraInput {
          sourceUrl: sourceUrl,
          username: username,
          password: password,
+         soundEnabled: soundEnabled,
          motionEnabled: motionEnabled,
          motionLimit: motionLimit,
        );
@@ -167,6 +181,7 @@ class _CameraInputImpl extends CameraInput {
     String? sourceUrl,
     Object? username = _Undefined,
     Object? password = _Undefined,
+    bool? soundEnabled,
     bool? motionEnabled,
     double? motionLimit,
   }) {
@@ -178,6 +193,7 @@ class _CameraInputImpl extends CameraInput {
       sourceUrl: sourceUrl ?? this.sourceUrl,
       username: username is String? ? username : this.username,
       password: password is String? ? password : this.password,
+      soundEnabled: soundEnabled ?? this.soundEnabled,
       motionEnabled: motionEnabled ?? this.motionEnabled,
       motionLimit: motionLimit ?? this.motionLimit,
     );

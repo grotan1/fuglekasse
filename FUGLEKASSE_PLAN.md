@@ -294,7 +294,7 @@ If port 8189 is used, it needs its own `LoadBalancer` service, because it bypass
 - Sign-in is kept in a cookie that scripts cannot read. Production needs `authCookie` and `allowedOrigins` in `config/production.yaml`.
 - Do not route `/internal/*` in Traefik. Keep secrets out of git.
 - Never publish exact box locations. Show a rough area only.
-- Audio should be off, since a microphone outdoors can pick up neighbours' conversations. MediaMTX cannot remove it, so it must be turned off in the camera. The test on the admin page warns about it.
+- Audio should be off, since a microphone outdoors can pick up neighbours' conversations. MediaMTX cannot remove it. The server therefore gets only the picture from each camera with `ffmpeg` and passes it on, unless sound is turned on for that camera. That uses about 1 % of a CPU core and 55 MB per camera. It also means that the video stops for some seconds when the server restarts.
 - Point cameras into the box. A camera that also covers people, a path or a neighbour's property brings in privacy rules; check Datatilsynet's guidance first.
 - Do not open the box or adjust the camera during nesting. Everything must be fixable remotely, including restart and lighting.
 

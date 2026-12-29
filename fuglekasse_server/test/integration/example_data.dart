@@ -22,6 +22,7 @@ Future<Camera> addCamera(
   String streamPath, {
   bool enabled = true,
   bool online = false,
+  bool sound = true,
 }) => Camera.db.insertRow(
   session,
   Camera(
@@ -29,6 +30,7 @@ Future<Camera> addCamera(
     name: streamPath,
     enabled: enabled,
     online: online,
+    soundEnabled: sound,
     streamPath: streamPath,
     sourceUrl: 'rtsp://192.0.2.1/$streamPath',
   ),

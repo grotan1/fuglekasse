@@ -9,6 +9,7 @@ fields:
   hasPassword: bool
   online: bool
   lastSeenAt: DateTime?
+  soundEnabled: bool
   motionEnabled: bool
   motionLimit: double
   ### How much of the picture changes now, in percent. Null when the camera is

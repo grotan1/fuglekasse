@@ -11,6 +11,8 @@ fields:
   username: String?
   ### Null keeps the password that is already saved.
   password: String?
+  ### Whether visitors can hear the camera.
+  soundEnabled: bool, default=false
   motionEnabled: bool, default=true
   ### In percent.
   motionLimit: double, default=0.5

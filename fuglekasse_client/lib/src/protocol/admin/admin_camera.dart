@@ -24,6 +24,7 @@ abstract class AdminCamera
     required this.hasPassword,
     required this.online,
     this.lastSeenAt,
+    required this.soundEnabled,
     required this.motionEnabled,
     required this.motionLimit,
     this.motionNow,
@@ -39,6 +40,7 @@ abstract class AdminCamera
     required bool hasPassword,
     required bool online,
     DateTime? lastSeenAt,
+    required bool soundEnabled,
     required bool motionEnabled,
     required double motionLimit,
     double? motionNow,
@@ -61,6 +63,9 @@ abstract class AdminCamera
           : _isc.DateTimeJsonExtension.fromJson(
               jsonSerialization['lastSeenAt'],
             ),
+      soundEnabled: _isc.BoolJsonExtension.fromJson(
+        jsonSerialization['soundEnabled'],
+      ),
       motionEnabled: _isc.BoolJsonExtension.fromJson(
         jsonSerialization['motionEnabled'],
       ),
@@ -86,6 +91,8 @@ abstract class AdminCamera
 
   DateTime? lastSeenAt;
 
+  bool soundEnabled;
+
   bool motionEnabled;
 
   double motionLimit;
@@ -109,6 +116,7 @@ abstract class AdminCamera
     bool? hasPassword,
     bool? online,
     DateTime? lastSeenAt = const _isc.$UndefinedDateTime(),
+    bool? soundEnabled,
     bool? motionEnabled,
     double? motionLimit,
     double? motionNow,
@@ -126,6 +134,7 @@ abstract class AdminCamera
       'hasPassword': hasPassword,
       'online': online,
       if (lastSeenAt != null) 'lastSeenAt': lastSeenAt?.toJson(),
+      'soundEnabled': soundEnabled,
       'motionEnabled': motionEnabled,
       'motionLimit': motionLimit,
       if (motionNow != null) 'motionNow': motionNow,
@@ -145,6 +154,7 @@ abstract class AdminCamera
       'hasPassword': hasPassword,
       'online': online,
       if (lastSeenAt != null) 'lastSeenAt': lastSeenAt?.toJson(),
+      'soundEnabled': soundEnabled,
       'motionEnabled': motionEnabled,
       'motionLimit': motionLimit,
       if (motionNow != null) 'motionNow': motionNow,
@@ -170,6 +180,7 @@ class _AdminCameraImpl extends AdminCamera {
     required bool hasPassword,
     required bool online,
     DateTime? lastSeenAt,
+    required bool soundEnabled,
     required bool motionEnabled,
     required double motionLimit,
     double? motionNow,
@@ -183,6 +194,7 @@ class _AdminCameraImpl extends AdminCamera {
          hasPassword: hasPassword,
          online: online,
          lastSeenAt: lastSeenAt,
+         soundEnabled: soundEnabled,
          motionEnabled: motionEnabled,
          motionLimit: motionLimit,
          motionNow: motionNow,
@@ -202,6 +214,7 @@ class _AdminCameraImpl extends AdminCamera {
     bool? hasPassword,
     bool? online,
     DateTime? lastSeenAt = const _isc.$UndefinedDateTime(),
+    bool? soundEnabled,
     bool? motionEnabled,
     double? motionLimit,
     Object? motionNow = _Undefined,
@@ -218,6 +231,7 @@ class _AdminCameraImpl extends AdminCamera {
       lastSeenAt: lastSeenAt is _isc.UndefinedSentinel
           ? this.lastSeenAt
           : lastSeenAt,
+      soundEnabled: soundEnabled ?? this.soundEnabled,
       motionEnabled: motionEnabled ?? this.motionEnabled,
       motionLimit: motionLimit ?? this.motionLimit,
       motionNow: motionNow is double? ? motionNow : this.motionNow,

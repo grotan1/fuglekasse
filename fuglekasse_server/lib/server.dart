@@ -8,6 +8,7 @@ import 'src/accounts/admin_account.dart';
 import 'src/cameras/camera_monitor.dart';
 import 'src/cameras/camera_passwords.dart';
 import 'src/cameras/media_mtx_auth_route.dart';
+import 'src/cameras/silent_video.dart';
 import 'src/development_data.dart';
 import 'src/generated/serverpod.dart' as generated;
 import 'src/motion/motion_monitor.dart';
@@ -73,12 +74,13 @@ void run(List<String> args) async {
 }
 
 void _startJobs(Serverpod pod, String serverPassword) {
+  String streamUrl(String streamPath) => rtspUrlFor(streamPath, serverPassword);
   final monitor = cameraMonitor = CameraMonitor(
     mediaMtx,
     CameraPasswords(pod.requiredPassword('cameraPasswordKey')),
     statusHub,
+    SilentVideo(publishUrl: streamUrl),
   );
-  String streamUrl(String streamPath) => rtspUrlFor(streamPath, serverPassword);
   final motion = motionMonitor = MotionMonitor(
     pod,
     pictureStore,
