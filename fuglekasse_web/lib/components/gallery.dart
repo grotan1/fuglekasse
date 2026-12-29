@@ -44,6 +44,10 @@ class _GalleryState extends State<Gallery> {
   List<Picture>? _pictures;
   var _mayHaveMore = false;
   var _failed = false;
+
+  /// True while [_pictures] still belong to the choice made before. They stay
+  /// until the new ones are here, so that the page does not jump.
+  var _changing = false;
   int? _open;
   late final Timer _refresh;
 
@@ -78,16 +82,28 @@ class _GalleryState extends State<Gallery> {
         _pictures = [...earlier, ...loaded];
         _mayHaveMore = loaded.length == choice.limit;
         _failed = false;
+        _endChange();
       });
     } catch (_) {
-      if (mounted && load == _loads) setState(() => _failed = true);
+      if (!mounted || load != _loads) return;
+      setState(() {
+        _failed = true;
+        if (_changing) _pictures = null;
+        _endChange();
+      });
     }
+  }
+
+  void _endChange() {
+    if (_changing) _open = null;
+    _changing = false;
   }
 
   void _choose(_Choice choice) {
     setState(() {
       _choice = choice;
-      _pictures = null;
+      if (_pictures?.isEmpty ?? false) _pictures = null;
+      _changing = true;
       _open = null;
     });
     _load();
@@ -124,7 +140,7 @@ class _GalleryState extends State<Gallery> {
           .text(_choice.empty),
         ])
       else ...[
-        ul(classes: 'thumbnails', [
+        ul(classes: _changing ? 'thumbnails changing' : 'thumbnails', [
           for (final (index, picture) in pictures.indexed)
             li(key: ValueKey(picture.url), [
               button(
@@ -136,13 +152,13 @@ class _GalleryState extends State<Gallery> {
               ),
             ]),
         ]),
-        if (_mayHaveMore) button(classes: 'plain', onClick: () => _load(more: true), [.text('Vis flere')]),
+        if (_mayHaveMore)
+          button(classes: 'plain', disabled: _changing, onClick: () => _load(more: true), [.text('Vis flere')]),
         if (_open case final open?)
           _Viewer(
-            picture: pictures[open],
-            // The list goes from new to old.
-            onNewer: open > 0 ? () => setState(() => _open = open - 1) : null,
-            onOlder: open < pictures.length - 1 ? () => setState(() => _open = open + 1) : null,
+            pictures: pictures,
+            index: open,
+            onChoose: (index) => setState(() => _open = index),
             onClose: () => setState(() => _open = null),
           ),
       ],
@@ -150,13 +166,16 @@ class _GalleryState extends State<Gallery> {
   }
 }
 
-/// A full-size picture on top of the page.
+/// A picture that fills the window, with a strip of the others below. The arrows
+/// follow the order of the list, and a tap on the picture closes it.
 class _Viewer extends StatefulComponent {
-  const _Viewer({required this.picture, required this.onNewer, required this.onOlder, required this.onClose});
+  const _Viewer({required this.pictures, required this.index, required this.onChoose, required this.onClose});
 
-  final Picture picture;
-  final void Function()? onNewer;
-  final void Function()? onOlder;
+  final List<Picture> pictures;
+
+  /// The picture that is shown.
+  final int index;
+  final void Function(int index) onChoose;
   final void Function() onClose;
 
   @override
@@ -165,6 +184,7 @@ class _Viewer extends StatefulComponent {
 
 class _ViewerState extends State<_Viewer> {
   final _dialogKey = GlobalNodeKey<web.HTMLDialogElement>();
+  final _stripKey = GlobalNodeKey<web.HTMLDivElement>();
 
   /// The browser marks the dialog as open. Jaspr must know, or it removes the
   /// mark again the next time it builds this.
@@ -176,39 +196,122 @@ class _ViewerState extends State<_Viewer> {
     context.binding.addPostFrameCallback(() {
       if (!mounted) return;
       _dialogKey.currentNode?.showModal();
+      _centerInStrip('instant');
       setState(() => _shown = true);
     });
   }
 
+  @override
+  void didUpdateComponent(_Viewer oldComponent) {
+    super.didUpdateComponent(oldComponent);
+    if (component.index == oldComponent.index) return;
+    context.binding.addPostFrameCallback(() => _centerInStrip('smooth'));
+  }
+
+  /// Scrolls only the strip, never the page behind.
+  void _centerInStrip(String behavior) {
+    final strip = _stripKey.currentNode;
+    final current = strip?.children.item(component.index) as web.HTMLElement?;
+    if (strip == null || current == null) return;
+    strip.scrollTo(
+      web.ScrollToOptions(
+        left: current.offsetLeft - (strip.clientWidth - current.offsetWidth) / 2,
+        behavior: behavior,
+      ),
+    );
+  }
+
+  /// Does nothing past the ends of the list.
+  void _go(int index) {
+    if (index >= 0 && index < component.pictures.length) component.onChoose(index);
+  }
+
   void _onKey(web.Event event) {
-    switch ((event as web.KeyboardEvent).key) {
-      case 'ArrowLeft':
-        component.onOlder?.call();
-      case 'ArrowRight':
-        component.onNewer?.call();
-    }
+    final step = switch ((event as web.KeyboardEvent).key) {
+      'ArrowLeft' => -1,
+      'ArrowRight' => 1,
+      _ => 0,
+    };
+    if (step == 0) return;
+    // Otherwise the browser also scrolls the strip.
+    event.preventDefault();
+    _go(component.index + step);
   }
 
   @override
   Component build(BuildContext context) {
-    final takenAt = component.picture.takenAt;
+    final _Viewer(:pictures, :index) = component;
+    final Picture(:url, :takenAt, :isMotion) = pictures[index];
     return dialog(
       key: _dialogKey,
       open: _shown,
       classes: 'viewer',
       attributes: {'aria-label': 'Bilde fra ${formatWhen(takenAt)}'},
-      events: {'close': (_) => component.onClose(), 'keydown': _onKey},
+      events: {
+        'close': (_) => component.onClose(),
+        'click': (_) => _dialogKey.currentNode?.close(),
+        'keydown': _onKey,
+      },
       [
-        img(src: component.picture.url, alt: 'Bilde tatt ${formatWhen(takenAt)}'),
-        div(classes: 'row', [
-          span([.text(formatTime(takenAt))]),
-          div(classes: 'choices', [
-            button(disabled: component.onOlder == null, onClick: component.onOlder, [.text('Eldre')]),
-            button(disabled: component.onNewer == null, onClick: component.onNewer, [.text('Nyere')]),
-            button(onClick: () => _dialogKey.currentNode?.close(), [.text('Lukk')]),
-          ]),
+        div(classes: 'stage', [
+          img(src: url, alt: 'Bilde tatt ${formatWhen(takenAt)}'),
+          // A click on this one also reaches the dialog, which closes.
+          _button('close', 'Lukk', 'M6 6l12 12M18 6L6 18'),
+          _arrow('previous', 'Forrige bilde', 'M15 5l-7 7 7 7', index - 1),
+          _arrow('next', 'Neste bilde', 'M9 5l7 7-7 7', index + 1),
         ]),
+        p([.text('${formatTime(takenAt)}${isMotion ? ' · bevegelse' : ''}')]),
+        div(
+          key: _stripKey,
+          classes: 'strip',
+          // A tap between two pictures must not close the viewer.
+          events: {'click': (event) => event.stopPropagation()},
+          [
+            for (final (place, picture) in pictures.indexed)
+              button(
+                key: ValueKey(picture.url),
+                attributes: {
+                  'aria-label': 'Vis bilde fra ${formatWhen(picture.takenAt)}',
+                  if (place == index) 'aria-current': 'true',
+                },
+                onClick: () => _go(place),
+                [img(src: picture.thumbnailUrl, alt: '', loading: MediaLoading.lazy)],
+              ),
+          ],
+        ),
       ],
     );
   }
+
+  /// Not disabled at the ends of the list, since the browser would then stop
+  /// listening to the arrow keys.
+  Component _arrow(String classes, String name, String shape, int target) => _button(
+    classes,
+    name,
+    shape,
+    attributes: {'aria-disabled': '${target < 0 || target >= component.pictures.length}'},
+    onClick: (event) {
+      event.stopPropagation();
+      _go(target);
+    },
+  );
+
+  Component _button(
+    String classes,
+    String name,
+    String shape, {
+    Map<String, String> attributes = const {},
+    void Function(web.Event event)? onClick,
+  }) => button(
+    classes: classes,
+    attributes: {'aria-label': name, ...attributes},
+    events: {'click': ?onClick},
+    [
+      svg(
+        viewBox: '0 0 24 24',
+        attributes: {'aria-hidden': 'true'},
+        [path(d: shape, [])],
+      ),
+    ],
+  );
 }

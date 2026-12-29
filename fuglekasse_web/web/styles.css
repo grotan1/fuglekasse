@@ -165,7 +165,9 @@ button.tab[aria-pressed=true] { border-color: var(--accent); color: var(--accent
 
 .badge.live { background: #b3261e; }
 
-.gallery { margin: 2rem 0; }
+/* At least as tall as the window, and not followed by the browser when pictures
+   change place. Otherwise the page jumps when a shorter list is chosen. */
+.gallery { min-height: 100vh; margin: 2rem 0; overflow-anchor: none; }
 
 .thumbnails {
   display: grid;
@@ -176,9 +178,32 @@ button.tab[aria-pressed=true] { border-color: var(--accent); color: var(--accent
   list-style: none;
 }
 
+.thumbnails.changing { opacity: .5; pointer-events: none; }
 .thumbnails button { display: block; width: 100%; padding: 0; background: none; color: var(--muted); }
 .thumbnails img { display: block; width: 100%; border-radius: .5rem; background: #000; aspect-ratio: 16 / 9; object-fit: cover; }
 
-.viewer { width: min(80rem, 96vw); max-width: none; padding: .75rem; border: 0; border-radius: .75rem; background: var(--surface); color: var(--text); }
-.viewer::backdrop { background: #000c; }
-.viewer img { display: block; width: 100%; max-height: 80vh; margin-bottom: .75rem; object-fit: contain; }
+.viewer { width: 100%; height: 100dvh; max-width: none; max-height: none; padding: 0; border: 0; background: #000; color: #fff; cursor: pointer; }
+.viewer:focus-visible { outline: none; }
+.viewer[open] { display: grid; grid-template: minmax(0, 1fr) auto auto / minmax(0, 1fr); }
+.stage { position: relative; min-height: 0; }
+.stage img { width: 100%; height: 100%; object-fit: contain; }
+.viewer p { margin: 0; padding: .5rem; text-align: center; }
+.stage button { position: absolute; display: grid; place-items: center; width: 3rem; height: 3rem; padding: 0; border-radius: 50%; background: #0009; color: #fff; }
+.stage button:hover { background: #333c; }
+.viewer button:focus-visible { outline-color: #fff; }
+.stage button[aria-disabled=true] { opacity: .25; cursor: default; }
+.viewer svg { width: 1.5rem; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.viewer .close { top: .75rem; right: .75rem; }
+.viewer .previous, .viewer .next { top: calc(50% - 1.5rem); }
+.viewer .previous { left: .75rem; }
+.viewer .next { right: .75rem; }
+
+/* All the pictures in a row. The automatic margins center a short row. */
+.strip { position: relative; display: flex; gap: .25rem; padding: .25rem .5rem .75rem; overflow-x: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #666 transparent; cursor: default; }
+.strip button { flex: none; padding: 0; border: 2px solid transparent; border-radius: .4rem; background: none; opacity: .55; }
+.strip button:first-child { margin-left: auto; }
+.strip button:last-child { margin-right: auto; }
+.strip button:hover { opacity: 1; }
+.strip button[aria-current] { border-color: #fff; opacity: 1; }
+.strip img { display: block; height: 3.5rem; border-radius: .25rem; background: #222; aspect-ratio: 16 / 9; object-fit: cover; }
+@media (max-height: 30rem) { .strip img { height: 2.25rem; } }
