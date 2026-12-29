@@ -1,0 +1,15 @@
+### A still picture from a camera. The files are on disk, see PictureStore.
+class: Snapshot
+table: snapshot
+serverOnly: true
+fields:
+  camera: Camera?, relation(onDelete=Cascade)
+  takenAt: DateTime
+  ### Name of the files, and used in the address of the picture.
+  fileKey: UuidValue
+indexes:
+  snapshot_camera_taken_idx:
+    fields: cameraId, takenAt
+  snapshot_file_key_idx:
+    fields: fileKey
+    unique: true

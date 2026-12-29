@@ -1,6 +1,7 @@
 import 'package:fuglekasse_server/src/generated/protocol.dart';
 import 'package:test/test.dart';
 
+import 'example_data.dart';
 import 'test_tools/serverpod_test_tools.dart';
 
 void main() {
@@ -9,51 +10,45 @@ void main() {
     endpoints,
   ) {
     late Birdhouse garden;
+    late Camera lid;
+    late Camera hidden;
 
     setUp(() async {
       final session = sessionBuilder.build();
-      garden = await Birdhouse.db.insertRow(
-        session,
-        Birdhouse(
-          name: 'Garden',
-          slug: 'garden',
-          visibility: BirdhouseVisibility.public,
-        ),
-      );
-      final secret = await Birdhouse.db.insertRow(
-        session,
-        // Visibility is left out on purpose: boxes are private by default.
-        Birdhouse(name: 'Secret', slug: 'secret'),
-      );
-      await Camera.db.insert(session, [
-        Camera(
-          birdhouseId: garden.id!,
-          name: 'Old',
-          streamPath: 'old',
-          enabled: false,
-        ),
-        Camera(birdhouseId: garden.id!, name: 'Lid', streamPath: 'lid'),
-        Camera(birdhouseId: secret.id!, name: 'Hidden', streamPath: 'hidden'),
-      ]);
+      garden = await addBox(session, 'garden', public: true);
+      final secret = await addBox(session, 'secret');
+      await addCamera(session, garden, 'old', enabled: false);
+      lid = await addCamera(session, garden, 'lid');
+      hidden = await addCamera(session, secret, 'hidden');
     });
 
     test('visitors only see public boxes in the list', () async {
       final boxes = await endpoints.birdhouse.list(sessionBuilder);
-      expect(boxes.map((b) => b.slug), ['garden']);
+      expect(boxes.map((b) => b.birdhouse.slug), ['garden']);
+      expect(boxes.single.hasCamera, isTrue);
     });
 
     test('visitors can open a public box', () async {
       final box = await endpoints.birdhouse.getBySlug(sessionBuilder, 'garden');
-      expect(box?.name, 'Garden');
+      expect(box?.name, 'garden');
     });
 
     test('a private box looks the same as one that does not exist', () async {
+      await addSnapshot(sessionBuilder.build(), hidden, DateTime.now());
       for (final slug in ['secret', 'missing']) {
         expect(
           await endpoints.birdhouse.getBySlug(sessionBuilder, slug),
           isNull,
         );
         expect(await endpoints.stream.open(sessionBuilder, slug), isNull);
+        expect(
+          await endpoints.snapshot.list(sessionBuilder, slug, limit: 20),
+          isEmpty,
+        );
+        expect(
+          await endpoints.stream.watchStatus(sessionBuilder, slug).toList(),
+          isEmpty,
+        );
       }
     });
 
@@ -64,11 +59,38 @@ void main() {
 
     test('a box without a camera in use has no stream', () async {
       final session = sessionBuilder.build();
-      await Camera.db.deleteWhere(
-        session,
-        where: (t) => t.birdhouseId.equals(garden.id!) & t.enabled.equals(true),
-      );
+      await Camera.db.deleteRow(session, lid);
       expect(await endpoints.stream.open(sessionBuilder, 'garden'), isNull);
+    });
+
+    test('pictures come newest first, and can be limited in time', () async {
+      final session = sessionBuilder.build();
+      final now = DateTime.now().toUtc();
+      for (final hours in [1, 7, 3]) {
+        await addSnapshot(session, lid, now.subtract(Duration(hours: hours)));
+      }
+      Future<List<int>> ages({
+        int limit = 20,
+        Duration? within,
+        DateTime? before,
+      }) async => [
+        for (final picture in await endpoints.snapshot.list(
+          sessionBuilder,
+          'garden',
+          limit: limit,
+          within: within,
+          before: before,
+        ))
+          now.difference(picture.takenAt).inHours,
+      ];
+
+      expect(await ages(), [1, 3, 7]);
+      expect(await ages(limit: 2), [1, 3]);
+      expect(await ages(within: const Duration(hours: 5)), [1, 3]);
+      expect(
+        await ages(before: now.subtract(const Duration(hours: 2))),
+        [3, 7],
+      );
     });
   });
 }

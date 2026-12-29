@@ -1,0 +1,5 @@
+### A bird box with its cameras, for the admin page.
+class: AdminBirdhouse
+fields:
+  birdhouse: Birdhouse
+  cameras: List<AdminCamera>

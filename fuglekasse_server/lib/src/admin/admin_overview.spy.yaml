@@ -1,0 +1,6 @@
+### Everything on the admin page.
+class: AdminOverview
+fields:
+  boxes: List<AdminBirdhouse>
+  ### False when the server cannot reach MediaMTX.
+  videoServerOnline: bool

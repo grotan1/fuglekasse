@@ -1,0 +1,13 @@
+### The result of trying a camera before it is saved.
+class: CameraTestResult
+fields:
+  ### Null when it works.
+  problem: CameraProblem?
+  ### A JPEG picture from the camera.
+  picture: ByteData?
+  ### The video format, for example h264.
+  codec: String?
+  width: int?
+  height: int?
+  ### Whether the camera also sends sound, which viewers would hear.
+  hasAudio: bool, default=false

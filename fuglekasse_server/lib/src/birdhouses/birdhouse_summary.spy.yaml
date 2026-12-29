@@ -1,0 +1,8 @@
+### A bird box in the list of boxes.
+class: BirdhouseSummary
+fields:
+  birdhouse: Birdhouse
+  hasCamera: bool
+  online: bool
+  ### The newest picture, if there is one.
+  picture: Picture?

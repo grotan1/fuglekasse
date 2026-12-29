@@ -1,0 +1,6 @@
+### A still picture, as visitors see it.
+class: Picture
+fields:
+  takenAt: DateTime
+  url: String
+  thumbnailUrl: String

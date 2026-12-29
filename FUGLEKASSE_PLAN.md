@@ -55,7 +55,7 @@ Two rules shape the design:
 |---|---|---|
 | Backend | Serverpod 4.2.0 | Your choice. Typed client, auth, streaming methods and scheduled jobs are built in |
 | Web | Jaspr 0.23.5, client mode | Your choice. See section 3 |
-| Media server | MediaMTX 1.23.0 | One binary. Reads Pi cameras and RTSP cameras, and can ask Serverpod for permission |
+| Media server | MediaMTX 1.23.0 | One binary. Reads Pi cameras and RTSP cameras, and asks Serverpod for permission |
 | Live protocol | HLS, low-latency variant (MediaMTX default) | Ordinary HTTPS, so no extra ports and no firewall problems for viewers. A CDN can be added later without a new player |
 | Database | PostgreSQL 16+ | Minimum version for Serverpod 4 |
 | Hosting | k3s with Traefik and cert-manager | Already in the homelab. Traefik routes traffic, cert-manager handles the certificates |
@@ -149,12 +149,14 @@ The database is the master list of cameras. MediaMTX only gets a copy.
 1. The admin enters a name, the box it belongs to, and the camera's RTSP address, username and password.
 2. "Test" makes Serverpod fetch one picture with `ffmpeg` and show it, before anything is saved.
 3. Serverpod saves the camera, with the password encrypted, and adds it to MediaMTX through the control API. Other streams are not interrupted.
-4. A sync job runs at startup and every 30 seconds. It compares the database with MediaMTX and adds, changes or removes cameras until they match.
+4. A sync job runs at startup, after each change and every 10 seconds. It adds, changes or removes cameras in MediaMTX until they match the database. Paths that are not in the database are removed.
 
 The sync job is required: tested with MediaMTX 1.23.0, a camera added through the API worked at once but was gone after a restart.
 
 ### Online status
-A Serverpod job polls the MediaMTX control API every 10 seconds, updates `lastSeenAt`, and pushes changes to browsers through a Serverpod streaming method.
+The sync job also reads from MediaMTX how much video each camera has sent. A camera is online while that number grows. Changes are pushed to browsers through a Serverpod streaming method.
+
+MediaMTX's own online status is not enough: tested with a frozen camera, it still said online after 40 seconds.
 
 The viewer count is the number of open status connections in Serverpod.
 
@@ -198,9 +200,9 @@ Alternative considered: Frigate can recognise that something is a bird, but it i
 
 | Table | Main fields |
 |---|---|
-| `Birdhouse` | name, slug, description, visibility (`public` / `private`), approximate area, ownerId |
-| `Camera` | birdhouseId, streamPath (random), name, enabled, source address, username and encrypted password (same network) or publishTokenHash (elsewhere), status, lastSeenAt |
-| `Snapshot` | cameraId, takenAt, kind (`timed` / `motion`), storageKey, thumbnailKey, motionEventId |
+| `Birdhouse` | name, slug, description, visibility (`public` / `private`), approximate area. An owner is added in phase 4 |
+| `Camera` | birdhouseId, streamPath (random), name, enabled, source address, username and encrypted password, online, lastSeenAt. Cameras elsewhere will also need a publishTokenHash |
+| `Snapshot` | cameraId, takenAt, fileKey. Phase 3 adds kind (`timed` / `motion`) and motionEventId |
 | `MotionEvent` _(phase 3)_ | cameraId, startedAt, endedAt, peakChange |
 | `BirdhouseViewer` _(phase 4)_ | birdhouseId, userId |
 | `Sighting` _(phase 5)_ | birdhouseId, species, kind (egg, hatched, fledged, visit), note, observedAt, snapshotId |
@@ -210,12 +212,14 @@ Alternative considered: Frigate can recognise that something is a bird, but it i
 |---|---|---|
 | `birdhouse` | `list`, `getBySlug` | Public boxes for everyone, private boxes for owner and viewers |
 | `stream` | `open`, `watchStatus` (live updates) | Same rule |
-| `snapshot` | `latest`, `list` (newest N, or since a time, optionally only motion) | Same rule |
+| `snapshot` | `list` (newest N, optionally within a time, or before a picture) | Same rule |
+| `GET /pictures/<key>.jpg` | Web server route with the picture files | Same rule |
+| `account` | `signIn` | Everyone. There is no sign-up |
 | `motion` _(phase 3)_ | `listEvents` | Same rule |
-| `admin` | create, edit and remove boxes and cameras, `testCamera`, pause a camera, replace a camera token | Signed-in users with `Scope.admin` |
+| `admin` | `overview`, save and remove boxes and cameras (pausing is part of saving), `testCamera` | Signed-in users with `Scope.admin` |
 | `POST /internal/mediamtx/auth` | Web server route, not an endpoint | Inside the cluster only |
 
-Put the viewing rule in **one** function and use it everywhere, including in the MediaMTX route. That route also accepts cameras with a valid token and lets the snapshot job read. It refuses everything else.
+The viewing rule is in **one** place, `BirdhouseAccess`, and is used everywhere, including in the MediaMTX route. That route also lets Serverpod itself read video and use the control API, with a password of its own. It refuses everything else. MediaMTX asks once per viewer, so Serverpod disconnects the viewers when a box is made private.
 
 ### Web pages
 `/` grid of boxes · `/box/:slug` live player, status, still pictures · `/login` · `/admin`
@@ -278,9 +282,11 @@ If port 8189 is used, it needs its own `LoadBalancer` service, because it bypass
 - Only accept `rtsp://` and `rtsps://` camera addresses, so the form cannot be used to reach other services in the homelab.
 - MediaMTX's control API can show camera addresses with passwords. Allow only Serverpod to reach it.
 - Limit login attempts, since the admin page is reachable from the internet.
+- The admin login is set with the secrets `adminEmail` and `adminPassword`. Changing them and restarting replaces the login and signs the old one out.
+- Sign-in is kept in a cookie that scripts cannot read. Production needs `authCookie` and `allowedOrigins` in `config/production.yaml`.
 - Do not route `/internal/*` in Traefik. Keep secrets out of git.
 - Never publish exact box locations. Show a rough area only.
-- Audio stays off by default, since a microphone outdoors can pick up neighbours' conversations.
+- Audio should be off, since a microphone outdoors can pick up neighbours' conversations. MediaMTX cannot remove it, so it must be turned off in the camera. The test on the admin page warns about it.
 - Point cameras into the box. A camera that also covers people, a path or a neighbour's property brings in privacy rules; check Datatilsynet's guidance first.
 - Do not open the box or adjust the camera during nesting. Everything must be fixable remotely, including restart and lighting.
 
@@ -326,17 +332,21 @@ docker compose -f deploy/compose.yaml down      # stop
 **Done when:** one command starts the stack, and clicking a box plays video. Checked in Chrome with `tool/dev.sh`. Safari and iPhone are not tested yet.
 
 ### Phase 2: first release, with admin page
-- [ ] Close public sign-up: the template lets anyone register an account
-- [ ] One admin account, created on the server without an email service, and a sign-in page in Jaspr
-- [ ] Admin page: add, edit, pause and remove boxes and cameras, with a test picture before saving
-- [ ] Encrypted camera passwords, and the job that keeps MediaMTX in sync with the database
-- [ ] The MediaMTX permission route, and camera tokens if any box is elsewhere
-- [ ] Online status with live updates, automatic reconnect, clear "offline" state with last picture
-- [ ] Still picture job with thumbnails and automatic clean-up
-- [ ] Picture gallery under the player: last 20 and last 5 hours
+- [x] Close public sign-up: the template lets anyone register an account
+- [x] One admin account, created on the server without an email service, and a sign-in page in Jaspr
+- [x] Admin page: add, edit, pause and remove boxes and cameras, with a test picture before saving
+- [x] Encrypted camera passwords, and the job that keeps MediaMTX in sync with the database
+- [x] The MediaMTX permission route
+- [x] Online status with live updates, automatic reconnect, clear "offline" state with last picture
+- [x] Still picture job with thumbnails and automatic clean-up
+- [x] Picture gallery under the player: last 20 and last 5 hours
+- [ ] Try it with a real camera (a Reolink camera on the home network is available)
+- [ ] Camera tokens, if any box is elsewhere
 - [ ] Image build in GitHub Actions, manifests in `deploy/k8s`, HTTPS, database backup, alert when a camera is offline for more than 10 minutes
 
 **Done when:** a camera added on the admin page is live without editing any file and is still there after MediaMTX restarts, the admin functions refuse anyone who is not an admin, a public box is live on a real address, the stream of a box marked private is refused, and pulling the camera's power shows "offline" within 30 seconds and recovers by itself.
+
+**Checked 2026-12-29** in Chrome on the development machine, with a test camera that has a login: everything above except the real address. A frozen camera showed as offline after 19 seconds, and the video came back by itself.
 
 ### Phase 3: motion detection
 - [ ] Detector with start, end and light-change rules, tested on recorded clips from the real box

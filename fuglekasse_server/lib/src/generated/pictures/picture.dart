@@ -1,0 +1,104 @@
+/* AUTOMATICALLY GENERATED CODE DO NOT MODIFY */
+/*   To generate run: "serverpod generate"    */
+
+// ignore_for_file: implementation_imports
+// ignore_for_file: library_private_types_in_public_api
+// ignore_for_file: non_constant_identifier_names
+// ignore_for_file: public_member_api_docs
+// ignore_for_file: type_literal_in_constant_pattern
+// ignore_for_file: use_super_parameters
+// ignore_for_file: invalid_use_of_internal_member
+
+// ignore_for_file: no_leading_underscores_for_library_prefixes
+import 'package:serverpod/serverpod.dart' as _is;
+
+/// A still picture, as visitors see it.
+abstract class Picture
+    implements _is.SerializableModel, _is.ProtocolSerialization {
+  Picture._({
+    required this.takenAt,
+    required this.url,
+    required this.thumbnailUrl,
+  });
+
+  factory Picture({
+    required DateTime takenAt,
+    required String url,
+    required String thumbnailUrl,
+  }) = _PictureImpl;
+
+  factory Picture.fromJson(Map<String, dynamic> jsonSerialization) {
+    return Picture(
+      takenAt: _is.DateTimeJsonExtension.fromJson(jsonSerialization['takenAt']),
+      url: jsonSerialization['url'] as String,
+      thumbnailUrl: jsonSerialization['thumbnailUrl'] as String,
+    );
+  }
+
+  DateTime takenAt;
+
+  String url;
+
+  String thumbnailUrl;
+
+  /// Returns a shallow copy of this [Picture]
+  /// with some or all fields replaced by the given arguments.
+  @_is.useResult
+  Picture copyWith({
+    DateTime? takenAt,
+    String? url,
+    String? thumbnailUrl,
+  });
+  @override
+  Map<String, dynamic> toJson() {
+    return {
+      '__className__': 'Picture',
+      'takenAt': takenAt.toJson(),
+      'url': url,
+      'thumbnailUrl': thumbnailUrl,
+    };
+  }
+
+  @override
+  Map<String, dynamic> toJsonForProtocol() {
+    return {
+      '__className__': 'Picture',
+      'takenAt': takenAt.toJson(),
+      'url': url,
+      'thumbnailUrl': thumbnailUrl,
+    };
+  }
+
+  @override
+  String toString() {
+    return _is.SerializationManager.encode(this);
+  }
+}
+
+class _PictureImpl extends Picture {
+  _PictureImpl({
+    required DateTime takenAt,
+    required String url,
+    required String thumbnailUrl,
+  }) : super._(
+         takenAt: takenAt,
+         url: url,
+         thumbnailUrl: thumbnailUrl,
+       );
+
+  /// Returns a shallow copy of this [Picture]
+  /// with some or all fields replaced by the given arguments.
+  @_is.useResult
+  @override
+  Picture copyWith({
+    DateTime? takenAt,
+    String? url,
+    String? thumbnailUrl,
+  }) {
+    return Picture(
+      takenAt: takenAt ?? this.takenAt,
+      url: url ?? this.url,
+      thumbnailUrl: thumbnailUrl ?? this.thumbnailUrl,
+    );
+  }
+}

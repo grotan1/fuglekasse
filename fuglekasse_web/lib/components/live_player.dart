@@ -5,13 +5,14 @@ import 'package:jaspr/jaspr.dart';
 import 'package:universal_web/js_interop.dart';
 import 'package:universal_web/web.dart' as web;
 
+import '../api.dart';
 import 'hls.dart';
 
-/// Plays a live HLS stream and keeps trying to reconnect when it is lost.
+/// Plays the live video of a box and keeps trying to reconnect when it is lost.
 class LivePlayer extends StatefulComponent {
-  const LivePlayer({required this.hlsUrl, super.key});
+  const LivePlayer({required this.slug, super.key});
 
-  final String hlsUrl;
+  final String slug;
 
   @override
   State<LivePlayer> createState() => _LivePlayerState();
@@ -35,7 +36,17 @@ class _LivePlayerState extends State<LivePlayer> {
     context.binding.addPostFrameCallback(_connect);
   }
 
-  void _connect() {
+  /// Asks for the address each time, since the camera may have been replaced.
+  Future<void> _connect() async {
+    final String url;
+    try {
+      final stream = await api.stream.open(component.slug);
+      if (stream == null) return _onLost();
+      url = stream.hlsUrl;
+    } catch (_) {
+      return _onLost();
+    }
+
     final video = _videoKey.currentNode;
     if (!mounted || video == null) return;
 
@@ -46,10 +57,10 @@ class _LivePlayerState extends State<LivePlayer> {
     if (Hls.isSupported()) {
       final hls = _hls = Hls();
       hls.on('hlsError', _onHlsError.toJS);
-      hls.loadSource(component.hlsUrl);
+      hls.loadSource(url);
       hls.attachMedia(video);
     } else {
-      video.src = component.hlsUrl;
+      video.src = url;
     }
   }
 

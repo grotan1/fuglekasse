@@ -13,14 +13,45 @@ dart install serverpod_cli
 dart install jaspr_cli
 ```
 
-Then start everything with a test video:
+`ffmpeg` must be installed too, since the server uses it to take still pictures.
+
+Then start everything with a test camera:
 
 ```bash
 tool/dev.sh
 ```
 
-Open <http://localhost:8082>. Press Ctrl+C to stop Serverpod, and stop the media
+Open <http://localhost:8082>. The admin page is at <http://localhost:8082/admin>.
+The login is `adminEmail` and `adminPassword` under `development` in
+`fuglekasse_server/config/passwords.yaml`, which is created the first time and is
+not in git.
+
+Press Ctrl+C to stop Serverpod, and stop the media
 server with `docker compose -f deploy/compose.yaml down`.
+
+To see what happens when a camera loses power, use
+`docker compose -f deploy/compose.yaml pause testcamera` and `unpause`.
+
+## Settings
+
+Passwords are in `config/passwords.yaml`, or in environment variables named
+`SERVERPOD_PASSWORD_<name>`:
+
+| Name | Use |
+|---|---|
+| `adminEmail`, `adminPassword` | The admin login. Change them and restart to replace it |
+| `cameraPasswordKey` | Encrypts the camera passwords. They cannot be read without it, so back it up. `openssl rand -hex 32` |
+| `mediaMtxPassword` | Serverpod's own login to MediaMTX. `openssl rand -hex 32` |
+
+Other settings are environment variables:
+
+| Name | Default |
+|---|---|
+| `VIDEO_BASE_URL`, where browsers get video | `http://localhost:8888` |
+| `MEDIAMTX_API_URL` | `http://127.0.0.1:9997` |
+| `MEDIAMTX_RTSP_URL` | `rtsp://127.0.0.1:8554` |
+| `PICTURE_DIR` | `snapshots` |
+| `PICTURE_INTERVAL_SECONDS` | `300` |
 
 ## Working on it
 

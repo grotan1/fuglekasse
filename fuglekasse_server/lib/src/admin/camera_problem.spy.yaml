@@ -1,0 +1,12 @@
+### Why a camera could not be used.
+enum: CameraProblem
+serialized: byName
+values:
+  ### Nothing answers at the address.
+  - unreachable
+  ### Wrong username or password.
+  - unauthorized
+  ### The camera answers, but has no stream at this address.
+  - notFound
+  ### The camera answers, but no picture came.
+  - noVideo

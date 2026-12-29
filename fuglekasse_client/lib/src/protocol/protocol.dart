@@ -11,19 +11,41 @@
 // ignore_for_file: dead_code, unnecessary_type_check
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
-import 'package:fuglekasse_client/src/protocol/birdhouses/birdhouse.dart'
-    as _iz1x6wam;
+import 'package:fuglekasse_client/src/protocol/birdhouses/birdhouse_summary.dart'
+    as _iyvmq20k;
+import 'package:fuglekasse_client/src/protocol/pictures/picture.dart'
+    as _ibo6nshf;
 import 'package:serverpod_auth_core_client/serverpod_auth_core_client.dart'
     as _iacc;
 import 'package:serverpod_auth_idp_client/serverpod_auth_idp_client.dart'
     as _iaic;
 import 'package:serverpod_client/serverpod_client.dart' as _isc;
+import 'admin/admin_birdhouse.dart' as _i7y7j1e9;
+import 'admin/admin_camera.dart' as _iftjah0s;
+import 'admin/admin_overview.dart' as _ihz32ruq;
+import 'admin/camera_input.dart' as _iqib83da;
+import 'admin/camera_problem.dart' as _i7kcksqi;
+import 'admin/camera_test_result.dart' as _ideyg80i;
+import 'admin/invalid_input_exception.dart' as _igltg4pm;
 import 'birdhouses/birdhouse.dart' as _icncvgiz;
+import 'birdhouses/birdhouse_summary.dart' as _igf6ed61;
 import 'birdhouses/birdhouse_visibility.dart' as _ie6poxz0;
+import 'birdhouses/box_status.dart' as _i6t77kub;
 import 'birdhouses/stream_info.dart' as _icq6bnw1;
+import 'pictures/picture.dart' as _i2pmd1zt;
+export 'admin/admin_birdhouse.dart';
+export 'admin/admin_camera.dart';
+export 'admin/admin_overview.dart';
+export 'admin/camera_input.dart';
+export 'admin/camera_problem.dart';
+export 'admin/camera_test_result.dart';
+export 'admin/invalid_input_exception.dart';
 export 'birdhouses/birdhouse.dart';
+export 'birdhouses/birdhouse_summary.dart';
 export 'birdhouses/birdhouse_visibility.dart';
+export 'birdhouses/box_status.dart';
 export 'birdhouses/stream_info.dart';
+export 'pictures/picture.dart';
 export 'client.dart';
 
 class Protocol extends _isc.SerializationManager
@@ -39,22 +61,55 @@ class Protocol extends _isc.SerializationManager
       _isc.ProtocolDeserialization.cached(
         this,
         types: const [
+          _isc.getType<_i7y7j1e9.AdminBirdhouse>,
+          _isc.getType<_iftjah0s.AdminCamera>,
+          _isc.getType<_ihz32ruq.AdminOverview>,
+          _isc.getType<_iqib83da.CameraInput>,
+          _isc.getType<_i7kcksqi.CameraProblem>,
+          _isc.getType<_ideyg80i.CameraTestResult>,
+          _isc.getType<_igltg4pm.InvalidInputException>,
           _isc.getType<_icncvgiz.Birdhouse>,
+          _isc.getType<_igf6ed61.BirdhouseSummary>,
           _isc.getType<_ie6poxz0.BirdhouseVisibility>,
+          _isc.getType<_i6t77kub.BoxStatus>,
           _isc.getType<_icq6bnw1.StreamInfo>,
+          _isc.getType<_i2pmd1zt.Picture>,
+          _isc.getType<_i7y7j1e9.AdminBirdhouse?>,
+          _isc.getType<_iftjah0s.AdminCamera?>,
+          _isc.getType<_ihz32ruq.AdminOverview?>,
+          _isc.getType<_iqib83da.CameraInput?>,
+          _isc.getType<_i7kcksqi.CameraProblem?>,
+          _isc.getType<_ideyg80i.CameraTestResult?>,
+          _isc.getType<_igltg4pm.InvalidInputException?>,
           _isc.getType<_icncvgiz.Birdhouse?>,
+          _isc.getType<_igf6ed61.BirdhouseSummary?>,
           _isc.getType<_ie6poxz0.BirdhouseVisibility?>,
+          _isc.getType<_i6t77kub.BoxStatus?>,
           _isc.getType<_icq6bnw1.StreamInfo?>,
-          _isc.getType<List<_iz1x6wam.Birdhouse>>,
+          _isc.getType<_i2pmd1zt.Picture?>,
+          _isc.getType<List<_iftjah0s.AdminCamera>>,
+          _isc.getType<List<_i7y7j1e9.AdminBirdhouse>>,
+          _isc.getType<List<_iyvmq20k.BirdhouseSummary>>,
+          _isc.getType<List<_ibo6nshf.Picture>>,
         ],
         modules: const [
           _iaic.Protocol.new,
           _iacc.Protocol.new,
         ],
         classNames: const [
+          'AdminBirdhouse',
+          'AdminCamera',
+          'AdminOverview',
+          'CameraInput',
+          'CameraProblem',
+          'CameraTestResult',
+          'InvalidInputException',
           'Birdhouse',
+          'BirdhouseSummary',
           'BirdhouseVisibility',
+          'BoxStatus',
           'StreamInfo',
+          'Picture',
         ],
       );
 
@@ -82,17 +137,79 @@ class Protocol extends _isc.SerializationManager
       }
     }
 
+    if (t == _i7y7j1e9.AdminBirdhouse) {
+      return _i7y7j1e9.AdminBirdhouse.fromJson(data) as T;
+    }
+    if (t == _iftjah0s.AdminCamera) {
+      return _iftjah0s.AdminCamera.fromJson(data) as T;
+    }
+    if (t == _ihz32ruq.AdminOverview) {
+      return _ihz32ruq.AdminOverview.fromJson(data) as T;
+    }
+    if (t == _iqib83da.CameraInput) {
+      return _iqib83da.CameraInput.fromJson(data) as T;
+    }
+    if (t == _i7kcksqi.CameraProblem) {
+      return _i7kcksqi.CameraProblem.fromJson(data) as T;
+    }
+    if (t == _ideyg80i.CameraTestResult) {
+      return _ideyg80i.CameraTestResult.fromJson(data) as T;
+    }
+    if (t == _igltg4pm.InvalidInputException) {
+      return _igltg4pm.InvalidInputException.fromJson(data) as T;
+    }
     if (t == _icncvgiz.Birdhouse) {
       return _icncvgiz.Birdhouse.fromJson(data) as T;
+    }
+    if (t == _igf6ed61.BirdhouseSummary) {
+      return _igf6ed61.BirdhouseSummary.fromJson(data) as T;
     }
     if (t == _ie6poxz0.BirdhouseVisibility) {
       return _ie6poxz0.BirdhouseVisibility.fromJson(data) as T;
     }
+    if (t == _i6t77kub.BoxStatus) {
+      return _i6t77kub.BoxStatus.fromJson(data) as T;
+    }
     if (t == _icq6bnw1.StreamInfo) {
       return _icq6bnw1.StreamInfo.fromJson(data) as T;
     }
+    if (t == _i2pmd1zt.Picture) {
+      return _i2pmd1zt.Picture.fromJson(data) as T;
+    }
+    if (t == _isc.getType<_i7y7j1e9.AdminBirdhouse?>()) {
+      return (data != null ? _i7y7j1e9.AdminBirdhouse.fromJson(data) : null)
+          as T;
+    }
+    if (t == _isc.getType<_iftjah0s.AdminCamera?>()) {
+      return (data != null ? _iftjah0s.AdminCamera.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_ihz32ruq.AdminOverview?>()) {
+      return (data != null ? _ihz32ruq.AdminOverview.fromJson(data) : null)
+          as T;
+    }
+    if (t == _isc.getType<_iqib83da.CameraInput?>()) {
+      return (data != null ? _iqib83da.CameraInput.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_i7kcksqi.CameraProblem?>()) {
+      return (data != null ? _i7kcksqi.CameraProblem.fromJson(data) : null)
+          as T;
+    }
+    if (t == _isc.getType<_ideyg80i.CameraTestResult?>()) {
+      return (data != null ? _ideyg80i.CameraTestResult.fromJson(data) : null)
+          as T;
+    }
+    if (t == _isc.getType<_igltg4pm.InvalidInputException?>()) {
+      return (data != null
+              ? _igltg4pm.InvalidInputException.fromJson(data)
+              : null)
+          as T;
+    }
     if (t == _isc.getType<_icncvgiz.Birdhouse?>()) {
       return (data != null ? _icncvgiz.Birdhouse.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_igf6ed61.BirdhouseSummary?>()) {
+      return (data != null ? _igf6ed61.BirdhouseSummary.fromJson(data) : null)
+          as T;
     }
     if (t == _isc.getType<_ie6poxz0.BirdhouseVisibility?>()) {
       return (data != null
@@ -100,12 +217,36 @@ class Protocol extends _isc.SerializationManager
               : null)
           as T;
     }
+    if (t == _isc.getType<_i6t77kub.BoxStatus?>()) {
+      return (data != null ? _i6t77kub.BoxStatus.fromJson(data) : null) as T;
+    }
     if (t == _isc.getType<_icq6bnw1.StreamInfo?>()) {
       return (data != null ? _icq6bnw1.StreamInfo.fromJson(data) : null) as T;
     }
-    if (t == List<_iz1x6wam.Birdhouse>) {
+    if (t == _isc.getType<_i2pmd1zt.Picture?>()) {
+      return (data != null ? _i2pmd1zt.Picture.fromJson(data) : null) as T;
+    }
+    if (t == List<_iftjah0s.AdminCamera>) {
       return (data as List)
-              .map((e) => deserialize<_iz1x6wam.Birdhouse>(e))
+              .map((e) => deserialize<_iftjah0s.AdminCamera>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_i7y7j1e9.AdminBirdhouse>) {
+      return (data as List)
+              .map((e) => deserialize<_i7y7j1e9.AdminBirdhouse>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_iyvmq20k.BirdhouseSummary>) {
+      return (data as List)
+              .map((e) => deserialize<_iyvmq20k.BirdhouseSummary>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_ibo6nshf.Picture>) {
+      return (data as List)
+              .map((e) => deserialize<_ibo6nshf.Picture>(e))
               .toList()
           as T;
     }
@@ -124,9 +265,19 @@ class Protocol extends _isc.SerializationManager
 
   static String? getClassNameForType(Type type) {
     return switch (type) {
+      _i7y7j1e9.AdminBirdhouse => 'AdminBirdhouse',
+      _iftjah0s.AdminCamera => 'AdminCamera',
+      _ihz32ruq.AdminOverview => 'AdminOverview',
+      _iqib83da.CameraInput => 'CameraInput',
+      _i7kcksqi.CameraProblem => 'CameraProblem',
+      _ideyg80i.CameraTestResult => 'CameraTestResult',
+      _igltg4pm.InvalidInputException => 'InvalidInputException',
       _icncvgiz.Birdhouse => 'Birdhouse',
+      _igf6ed61.BirdhouseSummary => 'BirdhouseSummary',
       _ie6poxz0.BirdhouseVisibility => 'BirdhouseVisibility',
+      _i6t77kub.BoxStatus => 'BoxStatus',
       _icq6bnw1.StreamInfo => 'StreamInfo',
+      _i2pmd1zt.Picture => 'Picture',
       _ => null,
     };
   }
@@ -141,12 +292,32 @@ class Protocol extends _isc.SerializationManager
     }
 
     switch (data) {
+      case _i7y7j1e9.AdminBirdhouse():
+        return 'AdminBirdhouse';
+      case _iftjah0s.AdminCamera():
+        return 'AdminCamera';
+      case _ihz32ruq.AdminOverview():
+        return 'AdminOverview';
+      case _iqib83da.CameraInput():
+        return 'CameraInput';
+      case _i7kcksqi.CameraProblem():
+        return 'CameraProblem';
+      case _ideyg80i.CameraTestResult():
+        return 'CameraTestResult';
+      case _igltg4pm.InvalidInputException():
+        return 'InvalidInputException';
       case _icncvgiz.Birdhouse():
         return 'Birdhouse';
+      case _igf6ed61.BirdhouseSummary():
+        return 'BirdhouseSummary';
       case _ie6poxz0.BirdhouseVisibility():
         return 'BirdhouseVisibility';
+      case _i6t77kub.BoxStatus():
+        return 'BoxStatus';
       case _icq6bnw1.StreamInfo():
         return 'StreamInfo';
+      case _i2pmd1zt.Picture():
+        return 'Picture';
     }
     className = _iaic.Protocol().getClassNameForObject(data);
     if (className != null) {
@@ -169,14 +340,44 @@ class Protocol extends _isc.SerializationManager
     if (dataClassName is! String) {
       return super.deserializeByClassName(data);
     }
+    if (dataClassName == 'AdminBirdhouse') {
+      return deserialize<_i7y7j1e9.AdminBirdhouse>(data['data']);
+    }
+    if (dataClassName == 'AdminCamera') {
+      return deserialize<_iftjah0s.AdminCamera>(data['data']);
+    }
+    if (dataClassName == 'AdminOverview') {
+      return deserialize<_ihz32ruq.AdminOverview>(data['data']);
+    }
+    if (dataClassName == 'CameraInput') {
+      return deserialize<_iqib83da.CameraInput>(data['data']);
+    }
+    if (dataClassName == 'CameraProblem') {
+      return deserialize<_i7kcksqi.CameraProblem>(data['data']);
+    }
+    if (dataClassName == 'CameraTestResult') {
+      return deserialize<_ideyg80i.CameraTestResult>(data['data']);
+    }
+    if (dataClassName == 'InvalidInputException') {
+      return deserialize<_igltg4pm.InvalidInputException>(data['data']);
+    }
     if (dataClassName == 'Birdhouse') {
       return deserialize<_icncvgiz.Birdhouse>(data['data']);
+    }
+    if (dataClassName == 'BirdhouseSummary') {
+      return deserialize<_igf6ed61.BirdhouseSummary>(data['data']);
     }
     if (dataClassName == 'BirdhouseVisibility') {
       return deserialize<_ie6poxz0.BirdhouseVisibility>(data['data']);
     }
+    if (dataClassName == 'BoxStatus') {
+      return deserialize<_i6t77kub.BoxStatus>(data['data']);
+    }
     if (dataClassName == 'StreamInfo') {
       return deserialize<_icq6bnw1.StreamInfo>(data['data']);
+    }
+    if (dataClassName == 'Picture') {
+      return deserialize<_i2pmd1zt.Picture>(data['data']);
     }
     if (dataClassName.startsWith('serverpod_auth_idp.')) {
       return _iaic.Protocol().deserializeByClassName({

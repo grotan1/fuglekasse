@@ -1,0 +1,13 @@
+### What the admin fills in for a camera.
+class: CameraInput
+fields:
+  ### Null for a new camera.
+  id: int?
+  birdhouseId: int
+  name: String
+  enabled: bool
+  ### RTSP address without username and password.
+  sourceUrl: String
+  username: String?
+  ### Null keeps the password that is already saved.
+  password: String?

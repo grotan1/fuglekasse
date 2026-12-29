@@ -1,0 +1,35 @@
+# A pretend IP camera for local development: rtsp://127.0.0.1:8654/nest
+
+logLevel: warn
+
+rtsp: true
+rtspTransports: [tcp]
+hls: false
+rtmp: false
+srt: false
+webrtc: false
+moq: false
+
+authMethod: internal
+authInternalUsers:
+  # The login of the camera. Not a secret, since it only shows a test picture.
+  - user: viewer
+    pass: test-camera
+    permissions:
+      - action: read
+  # The test video itself, from inside the container.
+  - user: any
+    ips: [127.0.0.1, "::1"]
+    permissions:
+      - action: publish
+
+paths:
+  # Moving test picture with a clock, same settings as planned for the cameras.
+  nest:
+    runOnInit: >
+      ffmpeg -hide_banner -loglevel warning -re
+      -f lavfi -i testsrc2=size=1280x720:rate=20
+      -c:v libx264 -preset veryfast -tune zerolatency -pix_fmt yuv420p
+      -b:v 2M -minrate 2M -maxrate 2M -bufsize 2M -g 40 -keyint_min 40 -sc_threshold 0
+      -f rtsp -rtsp_transport tcp rtsp://127.0.0.1:8554/nest
+    runOnInitRestart: true

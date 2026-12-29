@@ -1,0 +1,5 @@
+### The admin filled in something that cannot be saved.
+exception: InvalidInputException
+fields:
+  ### Can be shown as it is.
+  message: String

@@ -1,0 +1,11 @@
+### A camera as the admin sees it. The password is never included.
+class: AdminCamera
+fields:
+  id: int
+  name: String
+  enabled: bool
+  sourceUrl: String
+  username: String?
+  hasPassword: bool
+  online: bool
+  lastSeenAt: DateTime?

@@ -1,6 +1,7 @@
 import 'package:serverpod/serverpod.dart';
 
 import '../generated/protocol.dart';
+import '../services.dart';
 import '../video_config.dart';
 import 'birdhouse_access.dart';
 
@@ -12,14 +13,19 @@ class StreamEndpoint extends Endpoint {
     final birdhouse = await BirdhouseAccess.findVisible(session, slug);
     if (birdhouse == null) return null;
 
-    final camera = await Camera.db.findFirstRow(
-      session,
-      where: (t) =>
-          t.birdhouseId.equals(birdhouse.id!) & t.enabled.equals(true),
-      orderBy: (t) => t.id,
-    );
+    final camera = await cameraInUse(session, birdhouse.id!);
     if (camera == null) return null;
-
     return StreamInfo(hlsUrl: hlsUrlFor(camera.streamPath));
+  }
+
+  /// The status of a box now and each time it changes.
+  ///
+  /// Ends when the caller may not see the box, also if that happens later.
+  Stream<BoxStatus> watchStatus(Session session, String slug) async* {
+    final birdhouse = await BirdhouseAccess.findVisible(session, slug);
+    if (birdhouse == null) return;
+
+    final camera = await cameraInUse(session, birdhouse.id!);
+    yield* statusHub.watch(birdhouse.id!, camera);
   }
 }

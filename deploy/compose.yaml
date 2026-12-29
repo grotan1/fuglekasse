@@ -1,14 +1,24 @@
-# Local development. All ports are bound to 127.0.0.1, so nothing is reachable
-# from the network.
+# Local development. Everything listens on 127.0.0.1 only, so nothing is
+# reachable from the network.
 name: fuglekasse
 
 services:
   mediamtx:
+    image: bluenviron/mediamtx:1.23.0
+    # Shares the network of this machine, so that it reaches cameras and
+    # Serverpod at the same addresses as Serverpod itself does. The addresses
+    # it listens on are set in mediamtx.yml.
+    network_mode: host
+    volumes:
+      - ./mediamtx.yml:/mediamtx.yml:ro
+
+  # Plays the part of an IP camera, with a moving test picture and a login.
+  # Stop it to see what happens when a camera loses power:
+  # docker compose -f deploy/compose.yaml stop testcamera
+  testcamera:
     # The -ffmpeg variant is needed for the test video.
     image: bluenviron/mediamtx:1.23.0-ffmpeg
     volumes:
-      - ./mediamtx.yml:/mediamtx.yml:ro
+      - ./testcamera.yml:/mediamtx.yml:ro
     ports:
-      - "127.0.0.1:8554:8554" # RTSP
-      - "127.0.0.1:8888:8888" # HLS
-      - "127.0.0.1:9997:9997" # API
+      - "127.0.0.1:8654:8554" # RTSP

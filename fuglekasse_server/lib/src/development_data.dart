@@ -1,9 +1,10 @@
 import 'package:serverpod/serverpod.dart';
 
+import 'cameras/camera_source.dart';
 import 'generated/protocol.dart';
 
-/// Adds two example boxes to an empty development database: one that shows the
-/// test video from deploy/mediamtx.yml, and one without a camera.
+/// Adds two example boxes to an empty development database: one with the test
+/// camera from deploy/compose.yaml, and one without a camera.
 Future<void> addDevelopmentData(Session session) async {
   if (await Birdhouse.db.count(session) > 0) return;
 
@@ -21,7 +22,15 @@ Future<void> addDevelopmentData(Session session) async {
     );
     await Camera.db.insertRow(
       session,
-      Camera(birdhouseId: testBox.id!, name: 'Test video', streamPath: 'test'),
+      Camera(
+        birdhouseId: testBox.id!,
+        name: 'Test camera',
+        streamPath: 'test',
+        sourceUrl: 'rtsp://127.0.0.1:8654/nest',
+        // The test camera's own login, see deploy/testcamera.yml.
+        sourceUsername: 'viewer',
+        sourcePassword: cameraPasswords(session).encrypt('test-camera'),
+      ),
       transaction: transaction,
     );
     await Birdhouse.db.insertRow(

@@ -1,8 +1,33 @@
 import 'dart:io';
 
+final _environment = Platform.environment;
+
 /// Where browsers reach MediaMTX. Set `VIDEO_BASE_URL` outside development.
-final _videoBaseUrl =
-    Platform.environment['VIDEO_BASE_URL'] ?? 'http://localhost:8888';
+final _videoBaseUrl = _environment['VIDEO_BASE_URL'] ?? 'http://localhost:8888';
+
+/// Where the server itself reads video from MediaMTX.
+final _rtspBaseUrl =
+    _environment['MEDIAMTX_RTSP_URL'] ?? 'rtsp://127.0.0.1:8554';
+
+/// Where MediaMTX's control API is. Only the server may reach it.
+final mediaMtxApiUrl =
+    _environment['MEDIAMTX_API_URL'] ?? 'http://127.0.0.1:9997';
+
+/// Where still pictures are stored.
+final pictureDirectory = Directory(_environment['PICTURE_DIR'] ?? 'snapshots');
+
+/// The time between two still pictures.
+final pictureInterval = Duration(
+  seconds: int.parse(_environment['PICTURE_INTERVAL_SECONDS'] ?? '300'),
+);
+
+/// The user name the server itself uses in MediaMTX.
+const mediaMtxUser = 'fuglekasse';
 
 /// The address of the HLS playlist for a path in MediaMTX.
 String hlsUrlFor(String streamPath) => '$_videoBaseUrl/$streamPath/index.m3u8';
+
+/// The address the server uses to read a path in MediaMTX.
+String rtspUrlFor(String streamPath, String password) =>
+    '${_rtspBaseUrl.replaceFirst('://', '://$mediaMtxUser:$password@')}'
+    '/$streamPath';

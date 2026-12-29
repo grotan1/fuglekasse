@@ -25,7 +25,13 @@ abstract class Camera implements _is.TableRow<int?>, _is.ProtocolSerialization {
     required this.name,
     bool? enabled,
     required this.streamPath,
-  }) : enabled = enabled ?? true;
+    required this.sourceUrl,
+    this.sourceUsername,
+    this.sourcePassword,
+    bool? online,
+    this.lastSeenAt,
+  }) : enabled = enabled ?? true,
+       online = online ?? false;
 
   factory Camera({
     int? id,
@@ -34,6 +40,11 @@ abstract class Camera implements _is.TableRow<int?>, _is.ProtocolSerialization {
     required String name,
     bool? enabled,
     required String streamPath,
+    required String sourceUrl,
+    String? sourceUsername,
+    String? sourcePassword,
+    bool? online,
+    DateTime? lastSeenAt,
   }) = _CameraImpl;
 
   factory Camera.fromJson(Map<String, dynamic> jsonSerialization) {
@@ -50,6 +61,15 @@ abstract class Camera implements _is.TableRow<int?>, _is.ProtocolSerialization {
           ? null
           : _is.BoolJsonExtension.fromJson(jsonSerialization['enabled']),
       streamPath: jsonSerialization['streamPath'] as String,
+      sourceUrl: jsonSerialization['sourceUrl'] as String,
+      sourceUsername: jsonSerialization['sourceUsername'] as String?,
+      sourcePassword: jsonSerialization['sourcePassword'] as String?,
+      online: jsonSerialization['online'] == null
+          ? null
+          : _is.BoolJsonExtension.fromJson(jsonSerialization['online']),
+      lastSeenAt: jsonSerialization['lastSeenAt'] == null
+          ? null
+          : _is.DateTimeJsonExtension.fromJson(jsonSerialization['lastSeenAt']),
     );
   }
 
@@ -71,6 +91,19 @@ abstract class Camera implements _is.TableRow<int?>, _is.ProtocolSerialization {
   /// The path of the stream in MediaMTX.
   String streamPath;
 
+  /// The camera's own RTSP address, without username and password.
+  String sourceUrl;
+
+  String? sourceUsername;
+
+  /// Encrypted, see CameraPasswords.
+  String? sourcePassword;
+
+  /// Whether MediaMTX received video at the last check.
+  bool online;
+
+  DateTime? lastSeenAt;
+
   @override
   _is.Table<int?> get table => t;
 
@@ -84,6 +117,11 @@ abstract class Camera implements _is.TableRow<int?>, _is.ProtocolSerialization {
     String? name,
     bool? enabled,
     String? streamPath,
+    String? sourceUrl,
+    String? sourceUsername,
+    String? sourcePassword,
+    bool? online,
+    DateTime? lastSeenAt = const _is.$UndefinedDateTime(),
   });
   @override
   Map<String, dynamic> toJson() {
@@ -95,6 +133,11 @@ abstract class Camera implements _is.TableRow<int?>, _is.ProtocolSerialization {
       'name': name,
       'enabled': enabled,
       'streamPath': streamPath,
+      'sourceUrl': sourceUrl,
+      if (sourceUsername != null) 'sourceUsername': sourceUsername,
+      if (sourcePassword != null) 'sourcePassword': sourcePassword,
+      'online': online,
+      if (lastSeenAt != null) 'lastSeenAt': lastSeenAt?.toJson(),
     };
   }
 
@@ -146,6 +189,11 @@ class _CameraImpl extends Camera {
     required String name,
     bool? enabled,
     required String streamPath,
+    required String sourceUrl,
+    String? sourceUsername,
+    String? sourcePassword,
+    bool? online,
+    DateTime? lastSeenAt,
   }) : super._(
          id: id,
          birdhouseId: birdhouseId,
@@ -153,6 +201,11 @@ class _CameraImpl extends Camera {
          name: name,
          enabled: enabled,
          streamPath: streamPath,
+         sourceUrl: sourceUrl,
+         sourceUsername: sourceUsername,
+         sourcePassword: sourcePassword,
+         online: online,
+         lastSeenAt: lastSeenAt,
        );
 
   /// Returns a shallow copy of this [Camera]
@@ -166,6 +219,11 @@ class _CameraImpl extends Camera {
     String? name,
     bool? enabled,
     String? streamPath,
+    String? sourceUrl,
+    Object? sourceUsername = _Undefined,
+    Object? sourcePassword = _Undefined,
+    bool? online,
+    DateTime? lastSeenAt = const _is.$UndefinedDateTime(),
   }) {
     return Camera(
       id: id is int? ? id : this.id,
@@ -176,6 +234,17 @@ class _CameraImpl extends Camera {
       name: name ?? this.name,
       enabled: enabled ?? this.enabled,
       streamPath: streamPath ?? this.streamPath,
+      sourceUrl: sourceUrl ?? this.sourceUrl,
+      sourceUsername: sourceUsername is String?
+          ? sourceUsername
+          : this.sourceUsername,
+      sourcePassword: sourcePassword is String?
+          ? sourcePassword
+          : this.sourcePassword,
+      online: online ?? this.online,
+      lastSeenAt: lastSeenAt is _is.UndefinedSentinel
+          ? this.lastSeenAt
+          : lastSeenAt,
     );
   }
 }
@@ -202,6 +271,34 @@ class CameraUpdateTable extends _is.UpdateTable<CameraTable> {
     table.streamPath,
     value,
   );
+
+  _is.ColumnValue<String, String> sourceUrl(String value) => _is.ColumnValue(
+    table.sourceUrl,
+    value,
+  );
+
+  _is.ColumnValue<String, String> sourceUsername(String? value) =>
+      _is.ColumnValue(
+        table.sourceUsername,
+        value,
+      );
+
+  _is.ColumnValue<String, String> sourcePassword(String? value) =>
+      _is.ColumnValue(
+        table.sourcePassword,
+        value,
+      );
+
+  _is.ColumnValue<bool, bool> online(bool value) => _is.ColumnValue(
+    table.online,
+    value,
+  );
+
+  _is.ColumnValue<DateTime, DateTime> lastSeenAt(DateTime? value) =>
+      _is.ColumnValue(
+        table.lastSeenAt,
+        value,
+      );
 }
 
 class CameraTable extends _is.Table<int?> {
@@ -224,6 +321,27 @@ class CameraTable extends _is.Table<int?> {
       'streamPath',
       this,
     );
+    sourceUrl = _is.ColumnString(
+      'sourceUrl',
+      this,
+    );
+    sourceUsername = _is.ColumnString(
+      'sourceUsername',
+      this,
+    );
+    sourcePassword = _is.ColumnString(
+      'sourcePassword',
+      this,
+    );
+    online = _is.ColumnBool(
+      'online',
+      this,
+      hasDefault: true,
+    );
+    lastSeenAt = _is.ColumnDateTime(
+      'lastSeenAt',
+      this,
+    );
   }
 
   late final CameraUpdateTable updateTable;
@@ -238,6 +356,19 @@ class CameraTable extends _is.Table<int?> {
 
   /// The path of the stream in MediaMTX.
   late final _is.ColumnString streamPath;
+
+  /// The camera's own RTSP address, without username and password.
+  late final _is.ColumnString sourceUrl;
+
+  late final _is.ColumnString sourceUsername;
+
+  /// Encrypted, see CameraPasswords.
+  late final _is.ColumnString sourcePassword;
+
+  /// Whether MediaMTX received video at the last check.
+  late final _is.ColumnBool online;
+
+  late final _is.ColumnDateTime lastSeenAt;
 
   _ixysaedd.BirdhouseTable get birdhouse {
     if (_birdhouse != null) return _birdhouse!;
@@ -259,6 +390,11 @@ class CameraTable extends _is.Table<int?> {
     name,
     enabled,
     streamPath,
+    sourceUrl,
+    sourceUsername,
+    sourcePassword,
+    online,
+    lastSeenAt,
   ];
 
   @override

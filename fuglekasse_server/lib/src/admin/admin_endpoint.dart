@@ -1,0 +1,247 @@
+import 'dart:typed_data';
+
+import 'package:serverpod/serverpod.dart';
+
+import '../cameras/camera_source.dart';
+import '../cameras/frame_grabber.dart';
+import '../generated/protocol.dart';
+import '../services.dart';
+
+/// Everything on the admin page. Refuses everyone who is not an admin.
+class AdminEndpoint extends Endpoint {
+  static final _slug = RegExp(r'^[a-z0-9]+(-[a-z0-9]+)*$');
+
+  @override
+  bool get requireLogin => true;
+
+  @override
+  Set<Scope> get requiredScopes => {Scope.admin};
+
+  Future<AdminOverview> overview(Session session) async {
+    final boxes = await Birdhouse.db.find(session, orderBy: (t) => t.name);
+    final cameras = await Camera.db.find(session, orderBy: (t) => t.id);
+    return AdminOverview(
+      videoServerOnline: cameraMonitor?.videoServerOnline ?? false,
+      boxes: [
+        for (final box in boxes)
+          AdminBirdhouse(
+            birdhouse: box,
+            cameras: [
+              for (final camera in cameras)
+                if (camera.birdhouseId == box.id) _forAdmin(camera),
+            ],
+          ),
+      ],
+    );
+  }
+
+  /// Adds a box, or changes it if it has an id.
+  Future<Birdhouse> saveBirdhouse(Session session, Birdhouse birdhouse) async {
+    final box = birdhouse.copyWith(
+      name: _required(birdhouse.name, 'name'),
+      slug: birdhouse.slug.trim(),
+      description: _optional(birdhouse.description),
+      area: _optional(birdhouse.area),
+    );
+    if (!_slug.hasMatch(box.slug) || box.slug.length > 60) {
+      throw InvalidInputException(
+        message:
+            'The web address can only have the letters a–z, digits, '
+            'and single hyphens between them.',
+      );
+    }
+    final sameSlug = await Birdhouse.db.findFirstRow(
+      session,
+      where: (t) => t.slug.equals(box.slug),
+    );
+    if (sameSlug != null && sameSlug.id != box.id) {
+      throw InvalidInputException(
+        message: 'Another box already uses the web address "${box.slug}".',
+      );
+    }
+    if (box.id == null) return Birdhouse.db.insertRow(session, box);
+
+    await _existingBox(session, box.id!);
+    final saved = await Birdhouse.db.updateRow(session, box);
+    if (saved.visibility != BirdhouseVisibility.public) {
+      await _stopWatching(session, saved.id!);
+    }
+    return saved;
+  }
+
+  /// Removes a box with its cameras and pictures.
+  Future<void> deleteBirdhouse(Session session, int id) async {
+    final box = await _existingBox(session, id);
+    final cameras = await _camerasOf(session, id);
+    await Birdhouse.db.deleteRow(session, box);
+    statusHub.close(id);
+    await cameraMonitorJob?.runNow();
+    for (final camera in cameras) {
+      await pictureStore.deleteCamera(camera.id!);
+    }
+  }
+
+  /// Adds a camera, or changes it if it has an id.
+  Future<AdminCamera> saveCamera(Session session, CameraInput input) async {
+    await _existingBox(session, input.birdhouseId);
+    final name = _required(input.name, 'name');
+    final (:url, :username, :password, :existing) = await _source(
+      session,
+      input,
+    );
+    final encrypted = password == null
+        ? null
+        : cameraPasswords(session).encrypt(password);
+
+    final Camera saved;
+    if (existing == null) {
+      saved = await Camera.db.insertRow(
+        session,
+        Camera(
+          birdhouseId: input.birdhouseId,
+          name: name,
+          enabled: input.enabled,
+          // Not guessable, and says nothing about the box.
+          streamPath: const Uuid().v4().replaceAll('-', ''),
+          sourceUrl: url,
+          sourceUsername: username,
+          sourcePassword: encrypted,
+        ),
+      );
+    } else {
+      saved = await Camera.db.updateRow(
+        session,
+        Camera(
+          id: existing.id,
+          birdhouseId: existing.birdhouseId,
+          name: name,
+          enabled: input.enabled,
+          streamPath: existing.streamPath,
+          sourceUrl: url,
+          sourceUsername: username,
+          sourcePassword: encrypted,
+        ),
+        columns: (t) => [
+          t.name,
+          t.enabled,
+          t.sourceUrl,
+          t.sourceUsername,
+          t.sourcePassword,
+        ],
+      );
+    }
+    await cameraMonitorJob?.runNow();
+    return _forAdmin((await Camera.db.findById(session, saved.id!))!);
+  }
+
+  /// Removes a camera and its pictures.
+  Future<void> deleteCamera(Session session, int id) async {
+    final camera = await _existingCamera(session, id);
+    await Camera.db.deleteRow(session, camera);
+    await cameraMonitorJob?.runNow();
+    await pictureStore.deleteCamera(id);
+  }
+
+  /// Fetches a picture straight from the camera, without saving anything.
+  Future<CameraTestResult> testCamera(
+    Session session,
+    CameraInput input,
+  ) async {
+    final (:url, :username, :password, existing: _) = await _source(
+      session,
+      input,
+    );
+    try {
+      final frame = await grabFrame(addLogin(url, username, password));
+      return CameraTestResult(
+        picture: ByteData.sublistView(frame.jpeg),
+        codec: frame.codec,
+        width: frame.width,
+        height: frame.height,
+        hasAudio: frame.hasAudio,
+      );
+    } on FrameException catch (error) {
+      return CameraTestResult(problem: error.problem);
+    }
+  }
+
+  /// The address and login to use for [input], with the saved password if no
+  /// new one was entered.
+  Future<({String url, String? username, String? password, Camera? existing})>
+  _source(Session session, CameraInput input) async {
+    final url = validSourceUrl(input.sourceUrl);
+    final username = _optional(input.username);
+    final existing = input.id == null
+        ? null
+        : await _existingCamera(session, input.id!);
+
+    var password = input.password;
+    if (password != null && password.isEmpty) password = null;
+    if (username == null) {
+      password = null;
+    } else if (password == null && existing?.sourcePassword != null) {
+      // Otherwise the saved password could be sent to any machine by changing
+      // the address.
+      if (Uri.parse(url).host != Uri.parse(existing!.sourceUrl).host) {
+        throw InvalidInputException(
+          message:
+              'Enter the camera password again, since the address has changed.',
+        );
+      }
+      password = cameraPasswords(session).decrypt(existing.sourcePassword!);
+    }
+    return (
+      url: url,
+      username: username,
+      password: password,
+      existing: existing,
+    );
+  }
+
+  /// Ends the live streams of everyone who has the box open.
+  Future<void> _stopWatching(Session session, int birdhouseId) async {
+    statusHub.close(birdhouseId);
+    final cameras = await _camerasOf(session, birdhouseId);
+    try {
+      await mediaMtx.disconnectViewers({for (final c in cameras) c.streamPath});
+    } catch (error) {
+      // New viewers are refused in any case.
+      session.log(
+        'Could not disconnect the viewers of box $birdhouseId',
+        level: LogLevel.warning,
+        exception: error,
+      );
+    }
+  }
+
+  Future<List<Camera>> _camerasOf(Session session, int birdhouseId) =>
+      Camera.db.find(session, where: (t) => t.birdhouseId.equals(birdhouseId));
+
+  Future<Birdhouse> _existingBox(Session session, int id) async =>
+      await Birdhouse.db.findById(session, id) ??
+      (throw InvalidInputException(message: 'This box no longer exists.'));
+
+  Future<Camera> _existingCamera(Session session, int id) async =>
+      await Camera.db.findById(session, id) ??
+      (throw InvalidInputException(message: 'This camera no longer exists.'));
+
+  static AdminCamera _forAdmin(Camera camera) => AdminCamera(
+    id: camera.id!,
+    name: camera.name,
+    enabled: camera.enabled,
+    sourceUrl: camera.sourceUrl,
+    username: camera.sourceUsername,
+    hasPassword: camera.sourcePassword != null,
+    online: camera.online,
+    lastSeenAt: camera.lastSeenAt,
+  );
+
+  static String _required(String text, String what) =>
+      _optional(text) ??
+      (throw InvalidInputException(message: 'The $what is missing.'));
+
+  static String? _optional(String? text) {
+    final trimmed = text?.trim() ?? '';
+    return trimmed.isEmpty ? null : trimmed;
+  }
+}
