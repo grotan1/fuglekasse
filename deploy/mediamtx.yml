@@ -1,0 +1,44 @@
+# MediaMTX for local development (phase 0).
+# Phase 2 replaces the internal users with authMethod: http, answered by Serverpod.
+
+logLevel: info
+
+# Only HLS and RTSP are used. RTSP is how cameras and the test video come in.
+rtsp: true
+rtspTransports: [tcp]
+hls: true
+hlsVariant: lowLatency
+rtmp: false
+srt: false
+webrtc: false
+moq: false
+
+api: true
+
+authMethod: internal
+authInternalUsers:
+  # Anyone may watch.
+  - user: any
+    permissions:
+      - action: read
+  # Only processes inside this container may publish.
+  - user: any
+    ips: [127.0.0.1, "::1"]
+    permissions:
+      - action: publish
+  # The API is reachable from the host through Docker's bridge network.
+  - user: any
+    ips: [127.0.0.1, "::1", 172.16.0.0/12]
+    permissions:
+      - action: api
+
+paths:
+  # Moving test picture with a clock, same settings as planned for the cameras.
+  test:
+    runOnInit: >
+      ffmpeg -hide_banner -loglevel warning -re
+      -f lavfi -i testsrc2=size=1280x720:rate=20
+      -c:v libx264 -preset veryfast -tune zerolatency -pix_fmt yuv420p
+      -b:v 2M -minrate 2M -maxrate 2M -bufsize 2M -g 40 -keyint_min 40 -sc_threshold 0
+      -f rtsp -rtsp_transport tcp rtsp://127.0.0.1:8554/test
+    runOnInitRestart: true

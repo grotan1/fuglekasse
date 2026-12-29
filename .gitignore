@@ -1,0 +1,13 @@
+# Dart / Jaspr / Flutter
+.dart_tool/
+build/
+
+# Secrets and local settings
+.env
+*.key
+*.pem
+**/config/passwords.yaml
+
+# Video and runtime data
+recordings/
+snapshots/

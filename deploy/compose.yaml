@@ -1,0 +1,14 @@
+# Local development. All ports are bound to 127.0.0.1, so nothing is reachable
+# from the network.
+name: fuglekasse
+
+services:
+  mediamtx:
+    # The -ffmpeg variant is needed for the test video.
+    image: bluenviron/mediamtx:1.23.0-ffmpeg
+    volumes:
+      - ./mediamtx.yml:/mediamtx.yml:ro
+    ports:
+      - "127.0.0.1:8554:8554" # RTSP
+      - "127.0.0.1:8888:8888" # HLS
+      - "127.0.0.1:9997:9997" # API

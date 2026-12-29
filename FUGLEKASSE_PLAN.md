@@ -1,0 +1,317 @@
+# Fuglekasse: plan
+
+Live video from bird boxes, watchable in a browser. Serverpod backend, Jaspr web app, optional Flutter apps later.
+
+_Written 2026-12-29. Versions and compatibility notes were checked on that date._
+
+## 1. Goal
+
+**First usable version:** open a web page, see a list of boxes with a recent picture of each, click one, and watch it live, a few seconds behind. The box sends one stream however many people watch.
+
+**Later:** private boxes, snapshot history and time-lapse, recordings, sighting notes, mobile apps.
+
+**Not planned:** two-way audio, pan/tilt control, social features, payments.
+
+### Assumptions to confirm
+
+| # | Assumption | If it is wrong |
+|---|---|---|
+| 1 | "Bird cages" means outdoor nest boxes (*fuglekasser*) with wild birds | Indoor cages are easier: no weatherproofing, simpler power and lighting. The software is unchanged. |
+| 2 | 1–5 cameras, up to about 150 viewers at once in total | Add a CDN, see section 2 |
+| 3 | Boxes have power and Wi-Fi or Ethernet | Battery/solar/4G means on-demand streaming or snapshots only, so decide before buying hardware |
+| 4 | Boxes can be public or private; only you add boxes | Letting others register their own boxes needs onboarding, quotas and moderation |
+| 5 | Hosted at home on the 500/500 Mbit/s fibre line, on one Linux machine with Docker | See section 8 |
+| 6 | The boxes are on the same home network as the server | A box elsewhere pushes its stream in over the internet, see section 5 |
+
+motionEye is in use today. Which hardware and camera it runs on decides how much can be reused, see section 4.
+
+## 2. Architecture
+
+Two rules shape the design:
+
+1. **One stream from each box.** The media server copies it to the viewers, so the box and its Wi-Fi never notice how many are watching.
+2. **Video never passes through Serverpod.** Serverpod decides who may watch what, and stores everything else.
+
+```
+ BIRD BOX                HOME SERVER (Docker Compose)               VIEWERS
+
+ Pi or IP camera         ┌──────────────────┐
+ + IR light     ─ RTSP ► │ MediaMTX         │ ── HLS over HTTPS ──►  <video> in browser
+               1 stream  │ media server     │    1 stream per viewer
+                         └───┬────────▲─────┘
+                  "allowed?" │        │ status, snapshots
+                         ┌───▼────────┴─────┐
+                         │ Serverpod        │ ◄─ API + WebSocket ─►  Jaspr web app
+                         │ API, auth, jobs, │                        (Flutter later)
+                         │ serves Jaspr app │
+                         └───┬──────────────┘
+                             ▼
+                         PostgreSQL + file storage
+
+ Caddy sits in front of all HTTP traffic to the server and handles TLS.
+```
+
+| Part | Choice | Why |
+|---|---|---|
+| Backend | Serverpod 4.2.0 | Your choice. Typed client, auth, streaming methods and scheduled jobs are built in |
+| Web | Jaspr 0.23.5, client mode | Your choice. See section 3 |
+| Media server | MediaMTX 1.23.0 | One binary. Reads Pi cameras and RTSP cameras, and can ask Serverpod for permission |
+| Live protocol | HLS, low-latency variant (MediaMTX default) | Ordinary HTTPS, so no extra ports and no firewall problems for viewers. A CDN can be added later without a new player |
+| Database | PostgreSQL 16+ | Minimum version for Serverpod 4 |
+| Proxy | Caddy | Automatic HTTPS |
+| Mobile (optional) | Flutter with `video_player` | Plays HLS, and reuses the same generated client |
+
+Redis is not needed while there is a single Serverpod instance.
+
+### Bandwidth
+
+Every viewer uses about 2 Mbit/s of upload from the home line.
+
+| Viewers at once | Upload | Share of 500 Mbit/s |
+|---|---|---|
+| 5 | 10 Mbit/s | 2 % |
+| 50 | 100 Mbit/s | 20 % |
+| 150 | 300 Mbit/s | 60 % |
+| 250 | 500 Mbit/s | Full |
+
+Treat **about 150 simultaneous viewers** as the practical limit, which leaves room for everything else in the house.
+
+### If it outgrows the fibre line
+
+Put a CDN (a network of caching servers) in front of the video. The server then sends a few copies, and the CDN delivers to everyone. The player stays the same. What changes:
+
+- Set `hlsVariant: fmp4`, because low-latency playlists cannot be cached. By estimate, the delay grows to roughly 6–12 seconds.
+- MediaMTX can no longer check each viewer. Private boxes need signed CDN addresses issued by Serverpod.
+- At bunny.net's listed $0.01/GB for Europe, it costs about $0.01 per viewer-hour.
+
+Another option for a public box is to forward the stream to YouTube Live, which is free but brings their player, ads and rules.
+
+## 3. Using Jaspr with Serverpod 4
+
+**Do not use the `jaspr_serverpod` package.** Its latest version (0.6.1) requires Serverpod below 3.0, so it cannot be installed with 4.2.0.
+
+Instead, build Jaspr as a **client-side app** that talks to Serverpod through the generated `fuglekasse_client` package, just as a Flutter app would. Serverpod serves the built files with its `SpaRoute`, so there is no separate web process to run.
+
+Verified with a small test app: `jaspr` 0.23.5, `jaspr_router` 0.9.0, `serverpod_client` 4.2.0 and `serverpod_auth_idp_client` 4.2.0 resolve together, analyze cleanly and compile to JavaScript (566 kB unminified). It was not run in a browser or against a live server; phase 1 covers that.
+
+What this costs:
+
+- **No server-rendered HTML.** Search engines and link previews see an almost empty page. If shared links to public boxes matter, add a small Serverpod route that returns preview tags for `/box/:slug`, or move Jaspr to server mode later. The components can mostly stay as they are.
+- **Sign-in UI is ours to build.** Serverpod's ready-made sign-in widgets are Flutter-only. The auth client itself is plain Dart: we supply a browser storage class and a sign-in form.
+
+## 4. Camera hardware
+
+Start with **one** box and prove it before buying more.
+
+| Item | Suggestion | Note |
+|---|---|---|
+| Computer | Raspberry Pi Zero 2 W or Pi 4 | Both have a hardware H.264 encoder. The Pi 5 does not, so it encodes on the CPU |
+| Camera | Camera Module 3 **Wide NoIR** | It must focus at 10–25 cm. Many fixed-focus modules are blurry that close |
+| Light | 940 nm infrared LEDs, dimmed | Much less visible glow than 850 nm. Never use white light in an active nest |
+| Power | Wired 5 V, or PoE with a splitter | Wi-Fi inside a wooden box is fine if the signal is good, so measure it on site first |
+| Mounting | In the lid, behind a clear panel | Keep electronics and cables away from the birds, and leave ventilation |
+
+**Reusing the motionEye setup.** Only one program can use a Pi or USB camera at a time, so MediaMTX takes over the camera and motionEye reads the stream from MediaMTX as a network camera. That keeps today's motion detection and recordings running while the new system is built. An IP camera can often be read by both at once.
+
+An ordinary IP camera with RTSP also works: MediaMTX can pull from it. Choose H.264 without B-frames and avoid H.265, which many browsers cannot play.
+
+**Timing matters more than software here.** Tits inspect boxes in late winter and nest in spring. Aim to have the camera mounted by the end of February 2027, then leave the box alone. If the software is late, the Pi can record locally in the meantime.
+
+### Stream settings
+
+Start at 1280×720, 15–20 fps, 2 Mbit/s, one keyframe every 2 seconds, no audio.
+
+- One camera at 2 Mbit/s produces about **21.6 GB per day**. That is the disk space needed to record it around the clock.
+
+## 5. How the main flows work
+
+### Camera to server
+**Same network:** the server's MediaMTX reads the camera over RTSP. For a Pi, that means a small MediaMTX on the Pi with `source: rpiCamera`. Nothing from the camera is exposed to the internet.
+
+**Box somewhere else:** the Pi pushes its stream to the server over WHIP (`whips://…`) with a secret token per camera. Nothing needs to be opened on the router at the box, but the server needs UDP 8189 open. If the link is unreliable, switch to SRT, which handles packet loss better.
+
+### Watching
+1. The browser calls `stream.open(boxId)` on Serverpod.
+2. Serverpod checks access and returns the HLS address. Private boxes also get a short-lived token.
+3. The player loads the stream from MediaMTX through Caddy. Safari plays HLS directly, other browsers use `hls.js`.
+4. MediaMTX asks Serverpod (`authMethod: http`) whether to allow the viewer.
+5. On an error, the player asks for a new address and retries with increasing delay.
+
+If Serverpod is down, new viewers are refused. That is the correct way to fail.
+
+To check before phase 3: Safari's own HLS player cannot send an `Authorization` header, so find out how MediaMTX accepts the token there. Public boxes are not affected.
+
+### Online status
+A Serverpod job polls the MediaMTX control API every 10 seconds, updates `lastSeenAt`, and pushes changes to browsers through a Serverpod streaming method.
+
+The viewer count is the number of open status connections in Serverpod.
+
+### Snapshots
+A Serverpod job runs `ffmpeg` against each online camera, every 5 minutes to begin with, and stores one JPEG plus a database row. These become the thumbnails, the "last seen" picture for offline boxes, and the source for time-lapses.
+
+## 6. Data model and API
+
+| Table | Main fields |
+|---|---|
+| `Birdhouse` | name, slug, description, visibility (`public` / `private`), approximate area, ownerId |
+| `Camera` | birdhouseId, streamPath (random), sourceUrl (same network) or publishTokenHash (elsewhere), status, lastSeenAt |
+| `Snapshot` | cameraId, takenAt, storageKey |
+| `BirdhouseViewer` _(phase 3)_ | birdhouseId, userId |
+| `Sighting` _(phase 4)_ | birdhouseId, species, kind (egg, hatched, fledged, visit), note, observedAt, snapshotId |
+| `Clip` _(phase 4)_ | cameraId, startedAt, duration, storageKey, title |
+
+| Endpoint | Methods | Access |
+|---|---|---|
+| `birdhouse` | `list`, `getBySlug` | Public boxes for everyone, private boxes for owner and viewers |
+| `stream` | `open`, `watchStatus` (live updates) | Same rule |
+| `snapshot` | `latest`, `list` | Same rule |
+| `admin` | create/edit boxes and cameras, rotate camera token | Owner/admin |
+| `POST /internal/mediamtx/auth` | Web server route, not an endpoint | Internal Docker network only |
+
+Put the viewing rule in **one** function and use it everywhere, including in the MediaMTX route. That route also accepts cameras with a valid token and lets the snapshot job read. It refuses everything else.
+
+### Web pages
+`/` grid of boxes · `/box/:slug` live player, status, recent snapshots · `/login` · `/admin`
+
+The player is a Jaspr component around a `<video>` element, with `hls.js` called through Dart's JavaScript interop. The video must be `muted` and `playsinline`, otherwise it will not start automatically on iPhones.
+
+## 7. Project layout
+
+```
+fuglekasse/
+├── fuglekasse_server/     Serverpod: endpoints, models, jobs, serves the web build
+├── fuglekasse_client/     Generated, do not edit
+├── fuglekasse_web/        Jaspr app
+├── fuglekasse_flutter/    Created by the template, untouched until phase 5
+├── deploy/                compose.yaml, Caddyfile, mediamtx.yml
+├── device/                Pi setup script and its mediamtx.yml
+└── pubspec.yaml           Dart workspace
+```
+
+Local development needs no camera: `ffmpeg` loops a test video into a local MediaMTX. Run Jaspr on another port than Serverpod's API, since both default to 8080.
+
+## 8. Hosting
+
+One small Linux machine at home running Docker Compose with Caddy, Serverpod, PostgreSQL and MediaMTX. MediaMTX passes the video on without re-encoding, so it does not need a powerful CPU.
+
+**Check first:** the line needs a public IP address. If the provider shares one address between customers (CGNAT), ports cannot be forwarded. Ask for a public address, or use a small VPS as the entry point. If the address changes from time to time, use dynamic DNS.
+
+| Port | Use | Open to the internet |
+|---|---|---|
+| 443 TCP | Web, API and video | Yes |
+| 80 TCP | Certificates and redirect | Yes |
+| 8189 UDP | Incoming video from boxes elsewhere | Only if there are such boxes. Does **not** go through Caddy |
+| 8554, 8888 | RTSP and direct HLS in MediaMTX | **No** |
+| 5432, 9997, Serverpod Insights | Database, MediaMTX API, admin | **No** |
+
+If port 8189 is used, set `webrtcAdditionalHosts` to the server's public address. Otherwise the camera connects but no video arrives.
+
+## 9. Security, privacy and the birds
+
+- The server is on the home network and reachable from the internet. Open only the ports above, keep it updated, and put it on a separate network segment if the router supports it.
+- Do not expose motionEye or the cameras directly to the internet.
+- Tokens for boxes elsewhere are unique per box, stored hashed, and replaceable.
+- Keep the camera's RTSP password on the server. Never send `sourceUrl` to a browser.
+- Block `/internal/*` in Caddy. Keep secrets out of git.
+- Never publish exact box locations. Show a rough area only.
+- Audio stays off by default, since a microphone outdoors can pick up neighbours' conversations.
+- Point cameras into the box. A camera that also covers people, a path or a neighbour's property brings in privacy rules; check Datatilsynet's guidance first.
+- Do not open the box or adjust the camera during nesting. Everything must be fixable remotely, including restart and lighting.
+
+## 10. Phases
+
+Each phase ends with something that can be checked.
+
+### Phase 0: prove the video path
+- [x] `git init`
+- [x] Run MediaMTX locally with a test video and watch it in a browser
+- [ ] Stream from the real camera, indoors, at 15 cm in the dark
+- [ ] Connect motionEye to the MediaMTX stream, if it is to keep running
+- [ ] Confirm a public IP address (compare the router's WAN address with a "what is my IP" site)
+- [ ] Forward 80 and 443, and watch over mobile data
+- [x] Simulate 50 viewers locally and check CPU
+- [ ] Simulate 50 viewers over the internet line and check upload
+
+**Done when:** the real camera is sharp in the dark, has run for 24 hours, and plays on a phone outside your network while 50 simulated viewers are watching.
+
+**Results 2026-12-29**, on the development machine with the test video:
+
+| Viewers | Traffic | Stalls |
+|---|---|---|
+| 1 | 2.2 Mbit/s | 0 |
+| 50 | 108 Mbit/s | 0 |
+| 150 | 325 Mbit/s | 0 |
+
+MediaMTX and the test video encoder together used under half a CPU core and about 135 MB of memory. Each run measured 20 seconds and did not leave the machine, so the fibre line and router are not tested yet.
+
+```bash
+docker compose -f deploy/compose.yaml up -d     # start, then open http://127.0.0.1:8888/test/
+dart tool/hls_load_test.dart http://127.0.0.1:8888/test/index.m3u8 50 20
+docker compose -f deploy/compose.yaml down      # stop
+```
+
+### Phase 1: walking skeleton
+- [ ] Scaffold: `serverpod create fuglekasse --auth --website --no-webapp` (creates its own `fuglekasse/` folder, so move the contents up)
+- [ ] Add `fuglekasse_web` with `jaspr create --mode client --routing single-page`, and add it to the workspace
+- [ ] `Birdhouse` and `Camera` models, first migration, test data
+- [ ] `birdhouse.list` shown in Jaspr, served by Serverpod through `SpaRoute`
+- [ ] HLS player component playing the test video
+
+**Done when:** one command starts the stack, and clicking a box plays video.
+
+### Phase 2: first release
+- [ ] The MediaMTX permission route, and camera tokens if any box is elsewhere
+- [ ] Online status with live updates, automatic reconnect, clear "offline" state with last picture
+- [ ] Snapshot job and thumbnails
+- [ ] Deploy with Caddy and HTTPS, database backup, alert when a camera is offline for more than 10 minutes
+
+**Done when:** a public box is live on a real address, the stream of a box marked private is refused, and pulling the camera's power shows "offline" within 30 seconds and recovers by itself.
+
+### Phase 3: accounts and private boxes
+- [ ] Email sign-in in Jaspr (needs an email provider for codes)
+- [ ] Private boxes and invited viewers, with short-lived viewing tokens
+- [ ] Admin pages for boxes and cameras, including token replacement
+
+**Done when:** tests confirm that a stranger cannot reach a private box through the API, the snapshots or the stream.
+
+### Phase 4: history
+- [ ] Snapshot timeline and daily time-lapse
+- [ ] Recording in MediaMTX with automatic deletion (its default is 1 day), and saved clips
+- [ ] Sightings: first egg, hatching, fledging
+- [ ] Optional: motion detection to mark interesting moments
+
+### Phase 5 (optional): Flutter apps
+- [ ] Box list and player for Android and iOS, using the existing client
+- [ ] Push notifications ("box is active", "camera offline")
+
+Worth doing mainly for notifications. The web app already works on phones and can be added to the home screen.
+
+## 11. Main risks
+
+| Risk | What to do |
+|---|---|
+| Hardware is not ready before nesting season | Do phase 0 first, order parts now, record locally if needed |
+| Blurry or overexposed picture at close range | Test at the real distance in the dark, and dim the LEDs |
+| No public IP address on the fibre line | Check in phase 0. Ask the provider, or use a small VPS as entry point |
+| More viewers than the line can carry | Alert on outgoing traffic, then lower the bitrate or add a CDN |
+| Home power or internet outage takes the site down | Accept it for a hobby project, or move the server parts to a VPS |
+| Weak Wi-Fi at the box | Measure before mounting, lower the bitrate, use Ethernet/PoE or SRT |
+| Jaspr is pre-1.0 and may have breaking changes | Pin exact versions, and keep API and player logic out of the UI components |
+| Disk fills with recordings and snapshots | Automatic deletion from day one, plus a disk space alert |
+
+## 12. Decide first
+
+1. Nest boxes or indoor cages? (assumption 1)
+2. Is there power and network at the box? This decides the hardware.
+3. Public, private, or both in the first release? The plan assumes one public box first.
+4. What does motionEye run on, and is the camera a Pi, USB or IP camera?
+5. Is the box on the same network as the server? (assumption 6)
+
+**Next step:** phase 0. It needs almost no code and answers the questions most likely to change this plan.
+
+## References
+
+- [Serverpod: single-page apps](https://docs.serverpod.dev/concepts/web-server/single-page-apps) · [streaming](https://docs.serverpod.dev/concepts/endpoints-and-apis/streaming) · [authentication](https://docs.serverpod.dev/concepts/authentication/setup)
+- [Jaspr docs](https://docs.jaspr.site) · [jaspr_serverpod](https://pub.dev/packages/jaspr_serverpod) (not compatible, see section 3)
+- MediaMTX: [authentication](https://github.com/bluenviron/mediamtx/blob/v1.23.0/docs/2-features/05-authentication.md) · [Raspberry Pi cameras](https://github.com/bluenviron/mediamtx/blob/v1.23.0/docs/3-publish/14-raspberry-pi-cameras.md) · [scaling with a CDN](https://github.com/bluenviron/mediamtx/blob/v1.23.0/docs/2-features/18-scalability.md#cdn) · [WebRTC connectivity](https://github.com/bluenviron/mediamtx/blob/v1.23.0/docs/2-features/25-webrtc-specific-features.md)
+- Price: [bunny.net CDN](https://bunny.net/pricing/cdn/)
