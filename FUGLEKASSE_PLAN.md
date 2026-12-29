@@ -229,7 +229,7 @@ fuglekasse/
 ├── fuglekasse_server/     Serverpod: endpoints, models, jobs, serves the web build
 ├── fuglekasse_client/     Generated, do not edit
 ├── fuglekasse_web/        Jaspr app
-├── fuglekasse_flutter/    Created by the template, untouched until phase 6
+├── tool/                  Start script, web build and load test
 ├── deploy/                compose.yaml and mediamtx.yml for local development
 │   └── k8s/               Kubernetes manifests (Kustomize)
 ├── device/                Pi setup script and its mediamtx.yml
@@ -317,16 +317,16 @@ dart tool/hls_load_test.dart http://127.0.0.1:8888/test/index.m3u8 50 20
 docker compose -f deploy/compose.yaml down      # stop
 ```
 
-### Phase 1: walking skeleton
-- [ ] Scaffold: `serverpod create fuglekasse --auth --website --no-webapp` (creates its own `fuglekasse/` folder, so move the contents up)
-- [ ] Add `fuglekasse_web` with `jaspr create --mode client --routing single-page`, and add it to the workspace
-- [ ] `Birdhouse` and `Camera` models, first migration, test data
-- [ ] `birdhouse.list` shown in Jaspr, served by Serverpod through `SpaRoute`
-- [ ] HLS player component playing the test video
+### Phase 1: walking skeleton (done 2026-12-29)
+- [x] Serverpod and Jaspr projects in one Dart workspace
+- [x] `Birdhouse` and `Camera` models, first migration, test data
+- [x] `birdhouse.list` shown in Jaspr, served by Serverpod through `SpaRoute`
+- [x] HLS player component playing the test video, which reconnects by itself
 
-**Done when:** one command starts the stack, and clicking a box plays video.
+**Done when:** one command starts the stack, and clicking a box plays video. Checked in Chrome with `tool/dev.sh`. Safari and iPhone are not tested yet.
 
 ### Phase 2: first release, with admin page
+- [ ] Close public sign-up: the template lets anyone register an account
 - [ ] One admin account, created on the server without an email service, and a sign-in page in Jaspr
 - [ ] Admin page: add, edit, pause and remove boxes and cameras, with a test picture before saving
 - [ ] Encrypted camera passwords, and the job that keeps MediaMTX in sync with the database
@@ -360,6 +360,7 @@ docker compose -f deploy/compose.yaml down      # stop
 - [ ] Optional: save a short video clip for each motion event
 
 ### Phase 6 (optional): Flutter apps
+- [ ] Create `fuglekasse_flutter` and add it to the workspace
 - [ ] Box list and player for Android and iOS, using the existing client
 - [ ] Push notifications ("box is active", "camera offline")
 
@@ -375,6 +376,7 @@ Worth doing mainly for notifications. The web app already works on phones and ca
 | More viewers than the line can carry | Alert on outgoing traffic, then lower the bitrate or add a CDN |
 | Home power or internet outage takes the site down | Accept it for a hobby project |
 | Weak Wi-Fi at the box | Measure before mounting, lower the bitrate, use Ethernet/PoE or SRT |
+| A new version of a dependency breaks Serverpod | Commit `pubspec.lock`. `postgres` is held below 3.9.0, because that version breaks migrations in Serverpod 4.2.0 |
 | Jaspr is pre-1.0 and may have breaking changes | Pin exact versions, and keep API and player logic out of the UI components |
 | Disk fills with recordings and pictures | Automatic deletion from day one, plus a disk space alert |
 | Too many false motion alarms in infrared light | Tune on real clips, adjust per camera, keep motionEye until it works well |

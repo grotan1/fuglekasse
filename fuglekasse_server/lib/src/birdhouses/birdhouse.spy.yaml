@@ -1,0 +1,16 @@
+### A bird box, as visitors see it.
+class: Birdhouse
+table: birdhouse
+fields:
+  ### Display name.
+  name: String
+  ### The name used in web addresses, for example /box/garden.
+  slug: String
+  description: String?
+  visibility: BirdhouseVisibility, default=private
+  ### A rough area. Never the exact location.
+  area: String?
+indexes:
+  birdhouse_slug_idx:
+    fields: slug
+    unique: true

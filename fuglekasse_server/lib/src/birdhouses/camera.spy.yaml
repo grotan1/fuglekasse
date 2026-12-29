@@ -1,0 +1,16 @@
+### A camera in a bird box. Never sent to clients.
+class: Camera
+table: camera
+serverOnly: true
+fields:
+  birdhouse: Birdhouse?, relation(onDelete=Cascade)
+  name: String
+  enabled: bool, default=true
+  ### The path of the stream in MediaMTX.
+  streamPath: String
+indexes:
+  camera_stream_path_idx:
+    fields: streamPath
+    unique: true
+  camera_birdhouse_idx:
+    fields: birdhouseId

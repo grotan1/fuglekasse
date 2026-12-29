@@ -1,0 +1,5 @@
+### What a player needs to show live video.
+class: StreamInfo
+fields:
+  ### Address of the HLS playlist.
+  hlsUrl: String

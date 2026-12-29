@@ -1,0 +1,8 @@
+### Who may see a bird box.
+enum: BirdhouseVisibility
+serialized: byName
+values:
+  ### Everyone.
+  - public
+  ### Only the owner and invited viewers.
+  - private

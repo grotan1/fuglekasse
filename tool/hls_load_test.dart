@@ -47,10 +47,12 @@ class Viewer {
   Future<void> run(bool Function() stopped) async {
     try {
       final master = await _getText(url);
-      final media = url.resolve(master
-          .split('\n')
-          .firstWhere((l) => l.isNotEmpty && !l.startsWith('#'))
-          .trim());
+      final media = url.resolve(
+        master
+            .split('\n')
+            .firstWhere((l) => l.isNotEmpty && !l.startsWith('#'))
+            .trim(),
+      );
 
       var playlist = await _getText(media);
       final seen = <String>{};
@@ -62,11 +64,15 @@ class Viewer {
       final sinceLastPart = Stopwatch()..start();
       while (!stopped()) {
         final (sequence, part) = _next(playlist);
-        playlist = await _getText(media.replace(queryParameters: {
-          ...media.queryParameters,
-          '_HLS_msn': '$sequence',
-          '_HLS_part': '$part',
-        }));
+        playlist = await _getText(
+          media.replace(
+            queryParameters: {
+              ...media.queryParameters,
+              '_HLS_msn': '$sequence',
+              '_HLS_part': '$part',
+            },
+          ),
+        );
         for (final m in partPattern.allMatches(playlist)) {
           if (!seen.add(m[1]!)) continue;
           await _get(media.resolve(m[1]!)).timeout(requestTimeout);
@@ -104,7 +110,8 @@ class Viewer {
 
 Future<void> main(List<String> args) async {
   final url = Uri.parse(
-      args.isNotEmpty ? args[0] : 'http://127.0.0.1:8888/test/index.m3u8');
+    args.isNotEmpty ? args[0] : 'http://127.0.0.1:8888/test/index.m3u8',
+  );
   final count = args.length > 1 ? int.parse(args[1]) : 50;
   final seconds = args.length > 2 ? int.parse(args[2]) : 30;
 
@@ -133,10 +140,12 @@ Future<void> main(List<String> args) async {
       .reduce((a, b) => a > b ? a : b);
   final mbit = bytes * 8 / elapsed / 1e6;
 
-  print('viewers: $count, failed: ${failed.length}, '
-      'total: ${mbit.toStringAsFixed(1)} Mbit/s, '
-      'per viewer: ${(mbit / count).toStringAsFixed(2)} Mbit/s, '
-      'stalls: $stalls, longest gap: $gap ms');
+  print(
+    'viewers: $count, failed: ${failed.length}, '
+    'total: ${mbit.toStringAsFixed(1)} Mbit/s, '
+    'per viewer: ${(mbit / count).toStringAsFixed(2)} Mbit/s, '
+    'stalls: $stalls, longest gap: $gap ms',
+  );
   if (failed.isNotEmpty) {
     print('first error: ${failed.first.error ?? 'no video received'}');
     exitCode = 1;

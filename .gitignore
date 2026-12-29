@@ -11,3 +11,6 @@ build/
 # Video and runtime data
 recordings/
 snapshots/
+
+# Serverpod's own local database
+.serverpod/
