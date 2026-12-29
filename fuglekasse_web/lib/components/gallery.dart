@@ -7,6 +7,7 @@ import 'package:universal_web/web.dart' as web;
 
 import '../api.dart';
 import '../format.dart';
+import 'icon_button.dart';
 
 enum _Choice {
   last20('Siste 20', empty: 'Det er ingen bilder ennå.', limit: 20),
@@ -28,6 +29,14 @@ enum _Choice {
   final Duration? within;
   final bool onlyMotion;
 }
+
+/// When a picture was taken and why, and by which camera if [all] are not from
+/// the same one.
+String _caption(Picture picture, List<Picture> all) => [
+  formatTime(picture.takenAt),
+  if (all.any((other) => other.cameraName != picture.cameraName)) picture.cameraName,
+  if (picture.isMotion) 'bevegelse',
+].join(' · ');
 
 /// Still pictures from a box, newest first.
 class Gallery extends StatefulComponent {
@@ -147,7 +156,7 @@ class _GalleryState extends State<Gallery> {
                 onClick: () => setState(() => _open = index),
                 [
                   img(src: picture.thumbnailUrl, alt: '', loading: MediaLoading.lazy),
-                  span([.text('${formatTime(picture.takenAt)}${picture.isMotion ? ' · bevegelse' : ''}')]),
+                  span([.text(_caption(picture, pictures))]),
                 ],
               ),
             ]),
@@ -241,7 +250,7 @@ class _ViewerState extends State<_Viewer> {
   @override
   Component build(BuildContext context) {
     final _Viewer(:pictures, :index) = component;
-    final Picture(:url, :takenAt, :isMotion) = pictures[index];
+    final Picture(:url, :takenAt) = pictures[index];
     return dialog(
       key: _dialogKey,
       open: _shown,
@@ -256,11 +265,11 @@ class _ViewerState extends State<_Viewer> {
         div(classes: 'stage', [
           img(src: url, alt: 'Bilde tatt ${formatWhen(takenAt)}'),
           // A click on this one also reaches the dialog, which closes.
-          _button('close', 'Lukk', 'M6 6l12 12M18 6L6 18'),
+          const IconButton(classes: 'close', name: 'Lukk', shape: 'M6 6l12 12M18 6L6 18'),
           _arrow('previous', 'Forrige bilde', 'M15 5l-7 7 7 7', index - 1),
           _arrow('next', 'Neste bilde', 'M9 5l7 7-7 7', index + 1),
         ]),
-        p([.text('${formatTime(takenAt)}${isMotion ? ' · bevegelse' : ''}')]),
+        p([.text(_caption(pictures[index], pictures))]),
         div(
           key: _stripKey,
           classes: 'strip',
@@ -285,33 +294,14 @@ class _ViewerState extends State<_Viewer> {
 
   /// Not disabled at the ends of the list, since the browser would then stop
   /// listening to the arrow keys.
-  Component _arrow(String classes, String name, String shape, int target) => _button(
-    classes,
-    name,
-    shape,
+  Component _arrow(String classes, String name, String shape, int target) => IconButton(
+    classes: classes,
+    name: name,
+    shape: shape,
     attributes: {'aria-disabled': '${target < 0 || target >= component.pictures.length}'},
     onClick: (event) {
       event.stopPropagation();
       _go(target);
     },
-  );
-
-  Component _button(
-    String classes,
-    String name,
-    String shape, {
-    Map<String, String> attributes = const {},
-    void Function(web.Event event)? onClick,
-  }) => button(
-    classes: classes,
-    attributes: {'aria-label': name, ...attributes},
-    events: {'click': ?onClick},
-    [
-      svg(
-        viewBox: '0 0 24 24',
-        attributes: {'aria-hidden': 'true'},
-        [path(d: shape, [])],
-      ),
-    ],
   );
 }

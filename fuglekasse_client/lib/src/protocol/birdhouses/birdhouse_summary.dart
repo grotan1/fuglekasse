@@ -53,6 +53,7 @@ abstract class BirdhouseSummary
 
   bool hasCamera;
 
+  /// Whether any of its cameras send video.
   bool online;
 
   /// The newest picture, if there is one.

@@ -322,6 +322,11 @@ class Endpoints extends _is.EndpointDispatch {
               type: _is.getType<String>(),
               nullable: false,
             ),
+            'cameraId': _is.ParameterDescription(
+              name: 'cameraId',
+              type: _is.getType<int?>(),
+              nullable: true,
+            ),
           },
           call:
               (
@@ -330,6 +335,7 @@ class Endpoints extends _is.EndpointDispatch {
               ) async => (endpoints['stream'] as _iakmr8vo.StreamEndpoint).open(
                 session,
                 params['slug'],
+                cameraId: params['cameraId'],
               ),
         ),
         'watchStatus': _is.MethodStreamConnector(
@@ -378,6 +384,11 @@ class Endpoints extends _is.EndpointDispatch {
               type: _is.getType<bool>(),
               nullable: false,
             ),
+            'cameraId': _is.ParameterDescription(
+              name: 'cameraId',
+              type: _is.getType<int?>(),
+              nullable: true,
+            ),
             'within': _is.ParameterDescription(
               name: 'within',
               type: _is.getType<Duration?>(),
@@ -399,6 +410,7 @@ class Endpoints extends _is.EndpointDispatch {
                     params['slug'],
                     limit: params['limit'],
                     onlyMotion: params['onlyMotion'],
+                    cameraId: params['cameraId'],
                     within: params['within'],
                     before: params['before'],
                   ),

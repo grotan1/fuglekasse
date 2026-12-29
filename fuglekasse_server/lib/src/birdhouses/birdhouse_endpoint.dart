@@ -17,16 +17,17 @@ class BirdhouseEndpoint extends Endpoint {
       BirdhouseAccess.findVisible(session, slug);
 
   Future<BirdhouseSummary> _summary(Session session, Birdhouse box) async {
-    final camera = await cameraInUse(session, box.id!);
+    final cameras = await camerasInUse(session, box.id!);
     final newest = await Snapshot.db.findFirstRow(
       session,
       where: (t) => t.camera.birdhouseId.equals(box.id!),
       orderBy: (t) => t.takenAt.desc(),
+      include: Snapshot.include(camera: Camera.include()),
     );
     return BirdhouseSummary(
       birdhouse: box,
-      hasCamera: camera != null,
-      online: camera?.online ?? false,
+      hasCamera: cameras.isNotEmpty,
+      online: cameras.any((camera) => camera.online),
       picture: newest == null ? null : pictureOf(session, newest),
     );
   }

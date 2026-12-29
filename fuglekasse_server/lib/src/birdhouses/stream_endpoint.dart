@@ -7,13 +7,21 @@ import 'birdhouse_access.dart';
 
 /// Gives players access to live video.
 class StreamEndpoint extends Endpoint {
-  /// The live stream of a box, or null if there is no box the caller may see
-  /// or it has no camera in use.
-  Future<StreamInfo?> open(Session session, String slug) async {
+  /// The live stream of a camera, or null if there is no box the caller may see
+  /// or no such camera in use. Without [cameraId], the first one that sends
+  /// video is chosen.
+  Future<StreamInfo?> open(
+    Session session,
+    String slug, {
+    int? cameraId,
+  }) async {
     final birdhouse = await BirdhouseAccess.findVisible(session, slug);
     if (birdhouse == null) return null;
 
-    final camera = await cameraInUse(session, birdhouse.id!);
+    final cameras = await camerasInUse(session, birdhouse.id!);
+    final camera = cameraId == null
+        ? cameras.where((c) => c.online).firstOrNull ?? cameras.firstOrNull
+        : cameras.where((c) => c.id == cameraId).firstOrNull;
     if (camera == null) return null;
     return StreamInfo(hlsUrl: hlsUrlFor(camera.streamPath));
   }
@@ -25,7 +33,7 @@ class StreamEndpoint extends Endpoint {
     final birdhouse = await BirdhouseAccess.findVisible(session, slug);
     if (birdhouse == null) return;
 
-    final camera = await cameraInUse(session, birdhouse.id!);
-    yield* statusHub.watch(birdhouse.id!, camera);
+    final cameras = await camerasInUse(session, birdhouse.id!);
+    yield* statusHub.watch(birdhouse.id!, cameras);
   }
 }

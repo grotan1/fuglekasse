@@ -6,3 +6,5 @@ fields:
   thumbnailUrl: String
   ### Whether it was taken because something moved.
   isMotion: bool
+  ### The name of the camera that took it.
+  cameraName: String

@@ -6,7 +6,7 @@ import 'picture_store.dart';
 /// Where [PictureRoute] is found on the web server.
 const picturePath = '/pictures';
 
-/// What visitors get to know about a snapshot.
+/// What visitors get to know about a snapshot, which must include its camera.
 Picture pictureOf(Session session, Snapshot snapshot) {
   final web = session.serverpod.config.webServer!;
   Uri address({bool thumbnail = false}) => Uri(
@@ -22,5 +22,6 @@ Picture pictureOf(Session session, Snapshot snapshot) {
     url: '${address()}',
     thumbnailUrl: '${address(thumbnail: true)}',
     isMotion: snapshot.motionEventId != null,
+    cameraName: snapshot.camera!.name,
   );
 }

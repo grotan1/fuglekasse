@@ -31,6 +31,7 @@ import 'birdhouses/birdhouse.dart' as _icncvgiz;
 import 'birdhouses/birdhouse_summary.dart' as _igf6ed61;
 import 'birdhouses/birdhouse_visibility.dart' as _ie6poxz0;
 import 'birdhouses/box_status.dart' as _i6t77kub;
+import 'birdhouses/camera_status.dart' as _iuf4f60h;
 import 'birdhouses/stream_info.dart' as _icq6bnw1;
 import 'pictures/picture.dart' as _i2pmd1zt;
 import 'settings/app_settings.dart' as _i55k27ja;
@@ -46,6 +47,7 @@ export 'birdhouses/birdhouse.dart';
 export 'birdhouses/birdhouse_summary.dart';
 export 'birdhouses/birdhouse_visibility.dart';
 export 'birdhouses/box_status.dart';
+export 'birdhouses/camera_status.dart';
 export 'birdhouses/stream_info.dart';
 export 'pictures/picture.dart';
 export 'settings/app_settings.dart';
@@ -76,6 +78,7 @@ class Protocol extends _isc.SerializationManager
           _isc.getType<_igf6ed61.BirdhouseSummary>,
           _isc.getType<_ie6poxz0.BirdhouseVisibility>,
           _isc.getType<_i6t77kub.BoxStatus>,
+          _isc.getType<_iuf4f60h.CameraStatus>,
           _isc.getType<_icq6bnw1.StreamInfo>,
           _isc.getType<_i2pmd1zt.Picture>,
           _isc.getType<_i55k27ja.AppSettings>,
@@ -91,12 +94,14 @@ class Protocol extends _isc.SerializationManager
           _isc.getType<_igf6ed61.BirdhouseSummary?>,
           _isc.getType<_ie6poxz0.BirdhouseVisibility?>,
           _isc.getType<_i6t77kub.BoxStatus?>,
+          _isc.getType<_iuf4f60h.CameraStatus?>,
           _isc.getType<_icq6bnw1.StreamInfo?>,
           _isc.getType<_i2pmd1zt.Picture?>,
           _isc.getType<_i55k27ja.AppSettings?>,
           _isc.getType<_ibq0t6a2.SettingsOverview?>,
           _isc.getType<List<_iftjah0s.AdminCamera>>,
           _isc.getType<List<_i7y7j1e9.AdminBirdhouse>>,
+          _isc.getType<List<_iuf4f60h.CameraStatus>>,
           _isc.getType<List<_iyvmq20k.BirdhouseSummary>>,
           _isc.getType<List<_ibo6nshf.Picture>>,
         ],
@@ -116,6 +121,7 @@ class Protocol extends _isc.SerializationManager
           'BirdhouseSummary',
           'BirdhouseVisibility',
           'BoxStatus',
+          'CameraStatus',
           'StreamInfo',
           'Picture',
           'AppSettings',
@@ -180,6 +186,9 @@ class Protocol extends _isc.SerializationManager
     if (t == _i6t77kub.BoxStatus) {
       return _i6t77kub.BoxStatus.fromJson(data) as T;
     }
+    if (t == _iuf4f60h.CameraStatus) {
+      return _iuf4f60h.CameraStatus.fromJson(data) as T;
+    }
     if (t == _icq6bnw1.StreamInfo) {
       return _icq6bnw1.StreamInfo.fromJson(data) as T;
     }
@@ -236,6 +245,9 @@ class Protocol extends _isc.SerializationManager
     if (t == _isc.getType<_i6t77kub.BoxStatus?>()) {
       return (data != null ? _i6t77kub.BoxStatus.fromJson(data) : null) as T;
     }
+    if (t == _isc.getType<_iuf4f60h.CameraStatus?>()) {
+      return (data != null ? _iuf4f60h.CameraStatus.fromJson(data) : null) as T;
+    }
     if (t == _isc.getType<_icq6bnw1.StreamInfo?>()) {
       return (data != null ? _icq6bnw1.StreamInfo.fromJson(data) : null) as T;
     }
@@ -258,6 +270,12 @@ class Protocol extends _isc.SerializationManager
     if (t == List<_i7y7j1e9.AdminBirdhouse>) {
       return (data as List)
               .map((e) => deserialize<_i7y7j1e9.AdminBirdhouse>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_iuf4f60h.CameraStatus>) {
+      return (data as List)
+              .map((e) => deserialize<_iuf4f60h.CameraStatus>(e))
               .toList()
           as T;
     }
@@ -299,6 +317,7 @@ class Protocol extends _isc.SerializationManager
       _igf6ed61.BirdhouseSummary => 'BirdhouseSummary',
       _ie6poxz0.BirdhouseVisibility => 'BirdhouseVisibility',
       _i6t77kub.BoxStatus => 'BoxStatus',
+      _iuf4f60h.CameraStatus => 'CameraStatus',
       _icq6bnw1.StreamInfo => 'StreamInfo',
       _i2pmd1zt.Picture => 'Picture',
       _i55k27ja.AppSettings => 'AppSettings',
@@ -339,6 +358,8 @@ class Protocol extends _isc.SerializationManager
         return 'BirdhouseVisibility';
       case _i6t77kub.BoxStatus():
         return 'BoxStatus';
+      case _iuf4f60h.CameraStatus():
+        return 'CameraStatus';
       case _icq6bnw1.StreamInfo():
         return 'StreamInfo';
       case _i2pmd1zt.Picture():
@@ -401,6 +422,9 @@ class Protocol extends _isc.SerializationManager
     }
     if (dataClassName == 'BoxStatus') {
       return deserialize<_i6t77kub.BoxStatus>(data['data']);
+    }
+    if (dataClassName == 'CameraStatus') {
+      return deserialize<_iuf4f60h.CameraStatus>(data['data']);
     }
     if (dataClassName == 'StreamInfo') {
       return deserialize<_icq6bnw1.StreamInfo>(data['data']);

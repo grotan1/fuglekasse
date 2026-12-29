@@ -20,6 +20,7 @@ abstract class Picture
     required this.url,
     required this.thumbnailUrl,
     required this.isMotion,
+    required this.cameraName,
   });
 
   factory Picture({
@@ -27,6 +28,7 @@ abstract class Picture
     required String url,
     required String thumbnailUrl,
     required bool isMotion,
+    required String cameraName,
   }) = _PictureImpl;
 
   factory Picture.fromJson(Map<String, dynamic> jsonSerialization) {
@@ -37,6 +39,7 @@ abstract class Picture
       url: jsonSerialization['url'] as String,
       thumbnailUrl: jsonSerialization['thumbnailUrl'] as String,
       isMotion: _isc.BoolJsonExtension.fromJson(jsonSerialization['isMotion']),
+      cameraName: jsonSerialization['cameraName'] as String,
     );
   }
 
@@ -49,6 +52,9 @@ abstract class Picture
   /// Whether it was taken because something moved.
   bool isMotion;
 
+  /// The name of the camera that took it.
+  String cameraName;
+
   /// Returns a shallow copy of this [Picture]
   /// with some or all fields replaced by the given arguments.
   @_isc.useResult
@@ -57,6 +63,7 @@ abstract class Picture
     String? url,
     String? thumbnailUrl,
     bool? isMotion,
+    String? cameraName,
   });
   @override
   Map<String, dynamic> toJson() {
@@ -66,6 +73,7 @@ abstract class Picture
       'url': url,
       'thumbnailUrl': thumbnailUrl,
       'isMotion': isMotion,
+      'cameraName': cameraName,
     };
   }
 
@@ -77,6 +85,7 @@ abstract class Picture
       'url': url,
       'thumbnailUrl': thumbnailUrl,
       'isMotion': isMotion,
+      'cameraName': cameraName,
     };
   }
 
@@ -92,11 +101,13 @@ class _PictureImpl extends Picture {
     required String url,
     required String thumbnailUrl,
     required bool isMotion,
+    required String cameraName,
   }) : super._(
          takenAt: takenAt,
          url: url,
          thumbnailUrl: thumbnailUrl,
          isMotion: isMotion,
+         cameraName: cameraName,
        );
 
   /// Returns a shallow copy of this [Picture]
@@ -108,12 +119,14 @@ class _PictureImpl extends Picture {
     String? url,
     String? thumbnailUrl,
     bool? isMotion,
+    String? cameraName,
   }) {
     return Picture(
       takenAt: takenAt ?? this.takenAt,
       url: url ?? this.url,
       thumbnailUrl: thumbnailUrl ?? this.thumbnailUrl,
       isMotion: isMotion ?? this.isMotion,
+      cameraName: cameraName ?? this.cameraName,
     );
   }
 }

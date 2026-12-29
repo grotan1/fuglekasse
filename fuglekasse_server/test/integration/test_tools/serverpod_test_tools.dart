@@ -648,8 +648,9 @@ class _StreamEndpoint {
 
   _ida.Future<_iwu8w2ub.StreamInfo?> open(
     _ist.TestSessionBuilder sessionBuilder,
-    String slug,
-  ) async {
+    String slug, {
+    int? cameraId,
+  }) async {
     return _ist.callAwaitableFunctionAndHandleExceptions(() async {
       var _localUniqueSession =
           (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
@@ -661,7 +662,10 @@ class _StreamEndpoint {
           createSessionCallback: (_) => _localUniqueSession,
           endpointPath: 'stream',
           methodName: 'open',
-          parameters: _ist.testObjectToJson({'slug': slug}),
+          parameters: _ist.testObjectToJson({
+            'slug': slug,
+            'cameraId': cameraId,
+          }),
           serializationManager: _serializationManager,
         );
         var _localReturnValue =
@@ -725,6 +729,7 @@ class _SnapshotEndpoint {
     String slug, {
     required int limit,
     required bool onlyMotion,
+    int? cameraId,
     Duration? within,
     DateTime? before,
   }) async {
@@ -743,6 +748,7 @@ class _SnapshotEndpoint {
             'slug': slug,
             'limit': limit,
             'onlyMotion': onlyMotion,
+            'cameraId': cameraId,
             'within': within,
             'before': before,
           }),

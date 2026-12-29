@@ -1,12 +1,7 @@
 ### What is happening with a bird box right now.
 class: BoxStatus
 fields:
-  ### False when the box has no camera in use.
-  hasCamera: bool
-  online: bool
-  ### When the camera last sent video. Null if it never has.
-  lastSeenAt: DateTime?
-  ### Whether something is moving in front of the camera.
-  moving: bool
+  ### The cameras in use. Empty when the box has none.
+  cameras: List<CameraStatus>
   ### How many people have the page of the box open.
   viewers: int

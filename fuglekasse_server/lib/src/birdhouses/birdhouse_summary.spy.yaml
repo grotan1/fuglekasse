@@ -3,6 +3,7 @@ class: BirdhouseSummary
 fields:
   birdhouse: Birdhouse
   hasCamera: bool
+  ### Whether any of its cameras send video.
   online: bool
   ### The newest picture, if there is one.
   picture: Picture?

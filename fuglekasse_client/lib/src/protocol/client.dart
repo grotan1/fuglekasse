@@ -215,14 +215,20 @@ class EndpointStream extends _isc.EndpointRef {
   @override
   String get name => 'stream';
 
-  /// The live stream of a box, or null if there is no box the caller may see
-  /// or it has no camera in use.
-  _ida.Future<_i5vm8qiu.StreamInfo?> open(String slug) =>
-      caller.callServerEndpoint<_i5vm8qiu.StreamInfo?>(
-        'stream',
-        'open',
-        {'slug': slug},
-      );
+  /// The live stream of a camera, or null if there is no box the caller may see
+  /// or no such camera in use. Without [cameraId], the first one that sends
+  /// video is chosen.
+  _ida.Future<_i5vm8qiu.StreamInfo?> open(
+    String slug, {
+    int? cameraId,
+  }) => caller.callServerEndpoint<_i5vm8qiu.StreamInfo?>(
+    'stream',
+    'open',
+    {
+      'slug': slug,
+      'cameraId': cameraId,
+    },
+  );
 
   /// The status of a box now and each time it changes.
   ///
@@ -249,13 +255,15 @@ class EndpointSnapshot extends _isc.EndpointRef {
 
   /// Pictures from a box, newest first.
   ///
-  /// [onlyMotion] gives those taken because something moved.
+  /// [cameraId] gives those from one camera, and [onlyMotion] those taken
+  /// because something moved.
   /// [within] leaves out pictures older than that. [before] gives the pictures
   /// taken earlier than one the caller already has.
   _ida.Future<List<_ibo6nshf.Picture>> list(
     String slug, {
     required int limit,
     required bool onlyMotion,
+    int? cameraId,
     Duration? within,
     DateTime? before,
   }) => caller.callServerEndpoint<List<_ibo6nshf.Picture>>(
@@ -265,6 +273,7 @@ class EndpointSnapshot extends _isc.EndpointRef {
       'slug': slug,
       'limit': limit,
       'onlyMotion': onlyMotion,
+      'cameraId': cameraId,
       'within': within,
       'before': before,
     },

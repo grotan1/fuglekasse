@@ -3,13 +3,25 @@ import 'dart:async';
 import 'package:fuglekasse_client/fuglekasse_client.dart';
 import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
+import 'package:universal_web/js_interop.dart';
+import 'package:universal_web/web.dart' as web;
 
 import '../api.dart';
 import '../format.dart';
+import 'field.dart';
+import 'icon_button.dart';
 import 'live_player.dart';
 import 'loader.dart';
 
-/// Live video from a box when its camera is online, and otherwise the last
+extension type _Document(JSObject _) implements JSObject {
+  external bool? get fullscreenEnabled;
+}
+
+/// Whether other things than a video can fill the screen. They cannot on
+/// iPhones, where the property is missing.
+final _canEnlargePage = _Document(web.document).fullscreenEnabled ?? false;
+
+/// Live video from a camera in a box when it is online, and otherwise its last
 /// picture. Changes by itself when the camera goes on or off.
 class LiveView extends StatefulComponent {
   const LiveView({required this.slug, required this.onGone, super.key});
@@ -27,6 +39,16 @@ class _LiveViewState extends State<LiveView> {
   static const _retryDelay = Duration(seconds: 5);
 
   BoxStatus? _status;
+
+  /// The camera that is shown.
+  int? _cameraId;
+
+  /// The one in a small window on top of it, if any.
+  int? _smallId;
+
+  /// The video with the small window on top.
+  final _screenKey = GlobalNodeKey<web.HTMLDivElement>();
+  var _fullscreen = false;
   var _failed = false;
   StreamSubscription<BoxStatus>? _subscription;
   Timer? _retry;
@@ -43,6 +65,13 @@ class _LiveViewState extends State<LiveView> {
         .listen(
           (status) => setState(() {
             _status = status;
+            if (!status.cameras.any((camera) => camera.id == _cameraId)) {
+              final online = status.cameras.where((camera) => camera.online);
+              _cameraId = (online.firstOrNull ?? status.cameras.firstOrNull)?.id;
+            }
+            if (_smallId == _cameraId || !status.cameras.any((camera) => camera.id == _smallId)) {
+              _smallId = null;
+            }
             _failed = false;
           }),
           onError: (_) => _onLost(),
@@ -65,6 +94,30 @@ class _LiveViewState extends State<LiveView> {
     _onLost();
   }
 
+  /// Shows another camera. If it is in the small window, the two change places.
+  void _choose(int cameraId) {
+    if (cameraId == _cameraId) return;
+    setState(() {
+      if (cameraId == _smallId) _smallId = _cameraId;
+      _cameraId = cameraId;
+    });
+  }
+
+  /// The button of the browser only enlarges the video itself, and not the small
+  /// window on top of it.
+  void _toggleFullscreen() {
+    if (_fullscreen) {
+      web.document.exitFullscreen();
+    } else {
+      _screenKey.currentNode?.requestFullscreen();
+    }
+  }
+
+  void _onFullscreenChange() {
+    final screen = _screenKey.currentNode;
+    setState(() => _fullscreen = screen != null && web.document.fullscreenElement == screen);
+  }
+
   void _onLost() {
     if (!mounted) return;
     setState(() => _failed = true);
@@ -85,16 +138,99 @@ class _LiveViewState extends State<LiveView> {
       // Video may work even if the status does not.
       return _failed ? LivePlayer(slug: component.slug) : div(classes: 'player', []);
     }
-    if (!status.hasCamera) {
+    final BoxStatus(:cameras, :viewers) = status;
+    final camera = cameras.where((camera) => camera.id == _cameraId).firstOrNull;
+    if (camera == null) {
       return p(classes: 'message', [.text('Kassen har ikke noe kamera akkurat nå.')]);
     }
+    final others = cameras.where((other) => other.id != camera.id).toList();
     return .fragment([
-      if (status.online) LivePlayer(slug: component.slug) else _Offline(slug: component.slug),
+      div(
+        key: _screenKey,
+        classes: 'screen',
+        events: {'fullscreenchange': (_) => _onFullscreenChange()},
+        [
+          // Always in the same order, so that both videos keep playing when they
+          // change places.
+          for (final shown in cameras)
+            if (shown.id == camera.id || shown.id == _smallId)
+              div(
+                key: ValueKey('${shown.id} ${shown.online}'),
+                classes: shown.id == camera.id ? null : 'small',
+                [
+                  if (shown.online)
+                    LivePlayer(
+                      slug: component.slug,
+                      cameraId: shown.id,
+                      preview: shown.id != camera.id,
+                      ownButtons: _canEnlargePage,
+                    )
+                  else
+                    _Offline(slug: component.slug, cameraId: shown.id),
+                  if (shown.id != camera.id)
+                    button(
+                      attributes: {'aria-label': 'Vis ${shown.name} stort', 'title': shown.name},
+                      onClick: () => _choose(shown.id),
+                      [],
+                    ),
+                ],
+              ),
+          if (_canEnlargePage && (camera.online || _smallId != null || _fullscreen))
+            IconButton(
+              key: const ValueKey('fullscreen'),
+              classes: 'fullscreen',
+              name: _fullscreen ? 'Avslutt fullskjerm' : 'Fullskjerm',
+              shape: _fullscreen ? 'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5' : 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5',
+              onClick: (_) => _toggleFullscreen(),
+            ),
+        ],
+      ),
+      if (cameras.length > 1)
+        div(
+          classes: 'choices',
+          attributes: {'role': 'group', 'aria-label': 'Velg kamera'},
+          [
+            for (final choice in cameras)
+              button(
+                key: ValueKey(choice.id),
+                classes: 'plain status ${choice.online ? 'on' : 'off'}',
+                attributes: {'aria-pressed': '${choice.id == camera.id}'},
+                onClick: () => _choose(choice.id),
+                [
+                  .text(
+                    '${choice.name}${!choice.online
+                        ? ' · frakoblet'
+                        : choice.moving
+                        ? ' · bevegelse'
+                        : ''}',
+                  ),
+                ],
+              ),
+          ],
+        ),
+      if (others case [final other])
+        CheckField(
+          name: 'Bilde i bilde',
+          hint: 'Viser det andre kameraet i et lite vindu. Trykk på det for å bytte.',
+          value: _smallId != null,
+          onChange: (value) => setState(() => _smallId = value ? other.id : null),
+        )
+      else if (others.isNotEmpty)
+        ChoiceField(
+          name: 'Bilde i bilde',
+          hint: 'Viser et kamera til i et lite vindu. Trykk på det for å bytte.',
+          value: _smallId,
+          choices: {
+            null: 'Av',
+            for (final other in others) other.id: '${other.name}${other.online ? '' : ' · frakoblet'}',
+          },
+          onChange: (value) => setState(() => _smallId = value),
+        ),
       p(classes: 'muted', [
         .text(
-          status.online
-              ? '${status.viewers} ser på nå${status.moving ? ' · Noe beveger seg' : ''}'
-              : switch (status.lastSeenAt) {
+          camera.online
+              ? '$viewers ser på nå${camera.moving ? ' · Noe beveger seg' : ''}'
+              : switch (camera.lastSeenAt) {
                   final time? =>
                     'Kameraet er frakoblet, sist sett ${formatWhen(time)}. Videoen starter av seg selv når det er tilbake.',
                   null => 'Kameraet har ikke sendt video ennå.',
@@ -107,15 +243,16 @@ class _LiveViewState extends State<LiveView> {
 
 /// The last picture from a camera that is not sending video.
 class _Offline extends StatelessComponent {
-  const _Offline({required this.slug});
+  const _Offline({required this.slug, required this.cameraId});
 
   final String slug;
+  final int cameraId;
 
   @override
   Component build(BuildContext context) {
     return div(classes: 'player offline', [
       Loader(
-        load: () => api.snapshot.list(slug, limit: 1, onlyMotion: false),
+        load: () => api.snapshot.list(slug, limit: 1, onlyMotion: false, cameraId: cameraId),
         builder: (pictures) => .fragment([
           for (final picture in pictures)
             img(src: picture.url, alt: 'Det siste bildet, tatt ${formatWhen(picture.takenAt)}'),

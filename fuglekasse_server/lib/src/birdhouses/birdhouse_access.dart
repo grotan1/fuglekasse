@@ -47,9 +47,9 @@ abstract final class BirdhouseAccess {
       t.visibility.equals(BirdhouseVisibility.public);
 }
 
-/// The camera that visitors see: the first one that is not paused.
-Future<Camera?> cameraInUse(Session session, int birdhouseId) =>
-    Camera.db.findFirstRow(
+/// The cameras of a box that are not paused, the oldest first.
+Future<List<Camera>> camerasInUse(Session session, int birdhouseId) =>
+    Camera.db.find(
       session,
       where: (t) => t.birdhouseId.equals(birdhouseId) & t.enabled.equals(true),
       orderBy: (t) => t.id,

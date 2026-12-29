@@ -7,18 +7,18 @@ import '../generated/protocol.dart';
 /// Lives in memory, so it only works with a single Serverpod instance.
 class StatusHub {
   final _watchers = <int, Set<StreamController<BoxStatus>>>{};
-  final _cameras = <int, Camera?>{};
+  final _cameras = <int, List<Camera>>{};
 
   /// The cameras that see movement.
   final _moving = <int>{};
 
   /// The status of a box now and each time it changes. Ends when [close] is
-  /// called. [camera] is the camera in use.
-  Stream<BoxStatus> watch(int birdhouseId, Camera? camera) {
+  /// called. [cameras] are those in use.
+  Stream<BoxStatus> watch(int birdhouseId, List<Camera> cameras) {
     late final StreamController<BoxStatus> watcher;
     watcher = StreamController(
       onListen: () {
-        _cameras.putIfAbsent(birdhouseId, () => camera);
+        _cameras.putIfAbsent(birdhouseId, () => cameras);
         _watchers.putIfAbsent(birdhouseId, () => {}).add(watcher);
         _send(birdhouseId);
       },
@@ -31,20 +31,28 @@ class StatusHub {
     return watcher.stream;
   }
 
-  /// Tells the watchers if the camera in use was changed or went on or off.
-  void update(int birdhouseId, Camera? camera) {
-    final before = _cameras[birdhouseId];
-    _cameras[birdhouseId] = camera;
-    if (before?.id != camera?.id || before?.online != camera?.online) {
-      _send(birdhouseId);
-    }
+  /// Tells the watchers if a camera was added, removed or renamed, or went on
+  /// or off.
+  void update(int birdhouseId, List<Camera> cameras) {
+    final before = _cameras[birdhouseId] ?? const [];
+    _cameras[birdhouseId] = cameras;
+    final same =
+        before.length == cameras.length &&
+        before.indexed.every((entry) {
+          final (index, camera) = entry;
+          final now = cameras[index];
+          return camera.id == now.id &&
+              camera.name == now.name &&
+              camera.online == now.online;
+        });
+    if (!same) _send(birdhouseId);
   }
 
   /// Tells the watchers when something starts or stops moving.
   void setMoving(int cameraId, bool moving) {
     if (moving ? !_moving.add(cameraId) : !_moving.remove(cameraId)) return;
-    for (final MapEntry(key: birdhouseId, value: camera) in _cameras.entries) {
-      if (camera?.id == cameraId) _send(birdhouseId);
+    for (final MapEntry(key: birdhouseId, value: cameras) in _cameras.entries) {
+      if (cameras.any((camera) => camera.id == cameraId)) _send(birdhouseId);
     }
   }
 
@@ -58,12 +66,18 @@ class StatusHub {
 
   void _send(int birdhouseId) {
     final watchers = _watchers[birdhouseId] ?? const {};
-    final camera = _cameras[birdhouseId];
+    final cameras = _cameras[birdhouseId] ?? const [];
     final status = BoxStatus(
-      hasCamera: camera != null,
-      online: camera?.online ?? false,
-      lastSeenAt: camera?.lastSeenAt,
-      moving: _moving.contains(camera?.id),
+      cameras: [
+        for (final camera in cameras)
+          CameraStatus(
+            id: camera.id!,
+            name: camera.name,
+            online: camera.online,
+            lastSeenAt: camera.lastSeenAt,
+            moving: _moving.contains(camera.id),
+          ),
+      ],
       viewers: watchers.length,
     );
     for (final watcher in watchers) {

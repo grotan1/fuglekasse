@@ -169,9 +169,6 @@ class _AdminPageState extends State<AdminPage> {
   Component _box(AdminBirdhouse item) {
     final AdminBirdhouse(birdhouse: box, :cameras) = item;
     final form = _form;
-    // Visitors get the video from the first camera in use.
-    final inUse = cameras.where((camera) => camera.enabled);
-    final shown = inUse.length > 1 ? inUse.first : null;
 
     return section(key: ValueKey(box.id), classes: 'panel', [
       if (form is _BoxForm && form.box?.id == box.id)
@@ -191,7 +188,8 @@ class _AdminPageState extends State<AdminPage> {
         ]),
       div(classes: 'inside', [
         h3([.text(cameras.length > 1 ? 'Kameraer i denne kassen' : 'Kamera i denne kassen')]),
-        if (shown != null) p(classes: 'muted', [.text('Besøkende ser video fra «${shown.name}».')]),
+        if (cameras.where((camera) => camera.enabled).length > 1)
+          p(classes: 'muted', [.text('Besøkende kan bytte mellom kameraene, og ser navnene på dem.')]),
         for (final camera in cameras)
           if (form is _CameraForm && form.camera?.id == camera.id)
             _cameraForm(box.id!, camera)

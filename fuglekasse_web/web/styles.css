@@ -149,8 +149,28 @@ button.tab[aria-pressed=true] { border-color: var(--accent); color: var(--accent
 
 .player { aspect-ratio: 16 / 9; }
 .player video, .player img { display: block; width: 100%; height: 100%; object-fit: contain; }
+/* The video of the chosen camera, and on top of it a small window with another
+   one. It is kept away from the badge and the buttons of the big video. */
+.screen { position: relative; margin: 1rem 0; }
+.screen .player { margin: 0; }
+.small { position: absolute; z-index: 1; top: .75rem; right: .75rem; width: 30%; border-radius: .5rem; box-shadow: 0 0 0 2px #fffc, 0 .25rem 1rem #0008; }
+.small .player { border-radius: inherit; }
+.small > button { position: absolute; inset: 0; padding: 0; border-radius: inherit; background: none; }
+.small .badge { top: .25rem; left: .25rem; max-width: calc(100% - .5rem); font-size: .7rem; }
+.small .badge.live { display: none; }
+/* In a row in the corner, with the one for fullscreen last. */
+.controls { position: absolute; right: 3.75rem; bottom: .75rem; display: flex; gap: .5rem; }
+.fullscreen { position: absolute; right: .75rem; bottom: .75rem; }
+.screen:fullscreen { margin: 0; background: #000; }
+.screen:fullscreen > div:not(.small), .screen:fullscreen > div:not(.small) .player { width: 100%; height: 100%; border-radius: 0; }
+.screen ~ .check, .screen ~ .field { margin: .75rem 0; }
+.screen ~ .field { max-width: 20rem; }
 .offline img { opacity: .6; }
 .offline .message { padding: 4rem 1rem; text-align: center; color: #ccc; }
+
+.icon { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; padding: 0; border-radius: 50%; background: #0009; color: #fff; }
+.icon:hover { background: #333c; }
+.icon svg { width: 1.25rem; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
 
 .badge {
   position: absolute;
@@ -188,11 +208,10 @@ button.tab[aria-pressed=true] { border-color: var(--accent); color: var(--accent
 .stage { position: relative; min-height: 0; }
 .stage img { width: 100%; height: 100%; object-fit: contain; }
 .viewer p { margin: 0; padding: .5rem; text-align: center; }
-.stage button { position: absolute; display: grid; place-items: center; width: 3rem; height: 3rem; padding: 0; border-radius: 50%; background: #0009; color: #fff; }
-.stage button:hover { background: #333c; }
+.stage .icon { position: absolute; width: 3rem; height: 3rem; }
+.stage .icon svg { width: 1.5rem; }
 .viewer button:focus-visible { outline-color: #fff; }
 .stage button[aria-disabled=true] { opacity: .25; cursor: default; }
-.viewer svg { width: 1.5rem; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
 .viewer .close { top: .75rem; right: .75rem; }
 .viewer .previous, .viewer .next { top: calc(50% - 1.5rem); }
 .viewer .previous { left: .75rem; }

@@ -87,7 +87,7 @@ class CameraMonitor {
     for (final box in await BirdhouseAccess.listVisible(session)) {
       _statusHub.update(
         box.id!,
-        cameras.where((c) => c.enabled && c.birdhouseId == box.id).firstOrNull,
+        cameras.where((c) => c.enabled && c.birdhouseId == box.id).toList(),
       );
     }
   }

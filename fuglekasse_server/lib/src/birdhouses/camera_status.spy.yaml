@@ -1,0 +1,10 @@
+### What visitors get to know about a camera in use.
+class: CameraStatus
+fields:
+  id: int
+  name: String
+  online: bool
+  ### When it last sent video. Null if it never has.
+  lastSeenAt: DateTime?
+  ### Whether something is moving in front of it.
+  moving: bool

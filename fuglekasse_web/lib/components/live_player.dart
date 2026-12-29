@@ -7,15 +7,31 @@ import 'package:universal_web/web.dart' as web;
 
 import '../api.dart';
 import 'hls.dart';
+import 'icon_button.dart';
 
-/// Plays the live video of a box and keeps trying to reconnect when it is lost.
+/// Plays the live video of a camera and keeps trying to reconnect when it is lost.
 class LivePlayer extends StatefulComponent {
-  const LivePlayer({required this.slug, this.preview = false, this.poster, super.key});
+  const LivePlayer({
+    required this.slug,
+    this.cameraId,
+    this.preview = false,
+    this.ownButtons = false,
+    this.poster,
+    super.key,
+  });
 
   final String slug;
 
+  /// Null for the first camera that sends video.
+  final int? cameraId;
+
   /// Leaves out the buttons, for use inside a link.
   final bool preview;
+
+  /// Shows our own buttons and not those of the browser. The latter have a
+  /// clock, which means nothing for live video, buttons that are shown even when
+  /// they do not work, and a fullscreen that leaves out the small window.
+  final bool ownButtons;
 
   /// Address of a picture to show until the video starts.
   final String? poster;
@@ -34,7 +50,15 @@ class _LivePlayerState extends State<LivePlayer> {
   var _status = _Status.connecting;
   var _retryDelay = _firstRetry;
   Hls? _hls;
+
+  /// The address in the video element. Jaspr removes attributes it does not know
+  /// about each time it updates an element, and without this one the video never
+  /// starts if that happens before the browser has begun to load it.
+  String? _src;
   Timer? _retry;
+  var _paused = false;
+  var _muted = true;
+  var _hasSound = false;
 
   @override
   void initState() {
@@ -42,11 +66,18 @@ class _LivePlayerState extends State<LivePlayer> {
     context.binding.addPostFrameCallback(_connect);
   }
 
+  @override
+  void didUpdateComponent(LivePlayer oldComponent) {
+    super.didUpdateComponent(oldComponent);
+    // Nobody expects sound from the small window.
+    if (component.preview) _videoKey.currentNode?.muted = true;
+  }
+
   /// Asks for the address each time, since the camera may have been replaced.
   Future<void> _connect() async {
     final String url;
     try {
-      final stream = await api.stream.open(component.slug);
+      final stream = await api.stream.open(component.slug, cameraId: component.cameraId);
       if (stream == null) return _onLost();
       url = stream.hlsUrl;
     } catch (_) {
@@ -56,22 +87,44 @@ class _LivePlayerState extends State<LivePlayer> {
     final video = _videoKey.currentNode;
     if (!mounted || video == null) return;
 
-    // Browsers only start video by themselves when it is muted. The attribute
-    // alone is not enough for elements created by a script.
-    video.muted = true;
+    // Browsers only start video by themselves when it is muted, unless the
+    // visitor has turned on the sound. The attribute alone is not enough for
+    // elements created by a script.
+    video.muted = _muted;
 
     if (Hls.isSupported()) {
       final hls = _hls = Hls();
       hls.on('hlsError', _onHlsError.toJS);
+      hls.on('hlsBufferCreated', _onBufferCreated.toJS);
       hls.loadSource(url);
       hls.attachMedia(video);
     } else {
       video.src = url;
     }
+    _src = video.getAttribute('src');
   }
 
   void _onHlsError(JSAny? event, HlsErrorData error) {
     if (error.fatal) _onLost();
+  }
+
+  void _onBufferCreated(JSAny? event, HlsBufferData data) {
+    final HlsTracks(:audio, :audiovideo) = data.tracks;
+    if (mounted) setState(() => _hasSound = audio != null || audiovideo != null);
+  }
+
+  void _togglePause() {
+    final video = _videoKey.currentNode;
+    if (video == null) return;
+    if (!video.paused) return video.pause();
+    // Not from where it stopped, since it is live.
+    if (_hls?.liveSyncPosition case final live?) video.currentTime = live;
+    video.play();
+  }
+
+  void _toggleSound() {
+    final video = _videoKey.currentNode;
+    if (video != null) video.muted = !video.muted;
   }
 
   void _onPlaying() {
@@ -83,6 +136,7 @@ class _LivePlayerState extends State<LivePlayer> {
     if (!mounted || (_retry?.isActive ?? false)) return;
     _hls?.destroy();
     _hls = null;
+    _src = null;
     setState(() => _status = _Status.lost);
 
     _retry = Timer(_retryDelay, _connect);
@@ -102,28 +156,50 @@ class _LivePlayerState extends State<LivePlayer> {
     return div(classes: 'player', [
       video(
         key: _videoKey,
+        src: _src,
         autoplay: true,
-        controls: !component.preview,
+        controls: !component.preview && !component.ownButtons,
         poster: component.poster,
         muted: true,
         attributes: {'playsinline': ''},
         events: {
           'playing': (_) => _onPlaying(),
+          'play': (_) => setState(() => _paused = false),
+          'pause': (_) => setState(() => _paused = true),
+          'volumechange': (_) => setState(() => _muted = _videoKey.currentNode?.muted ?? true),
           'error': (_) => _onLost(),
         },
         [],
       ),
       span(
-        classes: 'badge ${_status.name}',
+        classes: 'badge ${_status == _Status.live && _paused ? 'paused' : _status.name}',
         attributes: {'role': 'status'},
         [
           .text(switch (_status) {
             _Status.connecting => 'Kobler til…',
-            _Status.live => 'Direkte',
+            _Status.live => _paused ? 'På pause' : 'Direkte',
             _Status.lost => 'Mistet signalet, prøver igjen…',
           }),
         ],
       ),
+      if (component.ownButtons && !component.preview && _status == _Status.live)
+        div(classes: 'controls', [
+          if (_hasSound)
+            IconButton(
+              key: const ValueKey('sound'),
+              name: _muted ? 'Slå på lyden' : 'Slå av lyden',
+              shape: _muted
+                  ? 'M4 9v6h4l5 4V5L8 9zM17 9.5l5 5M22 9.5l-5 5'
+                  : 'M4 9v6h4l5 4V5L8 9zM17 9a4.5 4.5 0 0 1 0 6M19.5 6.5a8 8 0 0 1 0 11',
+              onClick: (_) => _toggleSound(),
+            ),
+          IconButton(
+            key: const ValueKey('pause'),
+            name: _paused ? 'Fortsett' : 'Pause',
+            shape: _paused ? 'M8 5l11 7-11 7z' : 'M8 5v14M16 5v14',
+            onClick: (_) => _togglePause(),
+          ),
+        ]),
     ]);
   }
 }

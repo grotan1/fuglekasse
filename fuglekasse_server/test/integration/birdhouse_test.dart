@@ -63,6 +63,52 @@ void main() {
       expect(stream?.hlsUrl, endsWith('/lid/index.m3u8'));
     });
 
+    test('visitors can choose between the cameras in use', () async {
+      final session = sessionBuilder.build();
+      final entrance = await addCamera(
+        session,
+        garden,
+        'entrance',
+        online: true,
+      );
+      Future<String?> open([int? cameraId]) async =>
+          (await endpoints.stream.open(
+            sessionBuilder,
+            'garden',
+            cameraId: cameraId,
+          ))?.hlsUrl;
+
+      expect(await open(lid.id), endsWith('/lid/index.m3u8'));
+      expect(await open(entrance.id), endsWith('/entrance/index.m3u8'));
+      // The first one is not online.
+      expect(await open(), endsWith('/entrance/index.m3u8'));
+      // Not through the page of another box.
+      expect(await open(hidden.id), isNull);
+
+      final status = await endpoints.stream
+          .watchStatus(sessionBuilder, 'garden')
+          .first;
+      expect(status.cameras.map((c) => c.name), ['lid', 'entrance']);
+      expect(status.cameras.map((c) => c.online), [false, true]);
+
+      for (final camera in [lid, entrance, hidden]) {
+        await addSnapshot(session, camera, DateTime.now());
+      }
+      Future<List<String>> pictures({int? cameraId}) async => [
+        for (final picture in await endpoints.snapshot.list(
+          sessionBuilder,
+          'garden',
+          limit: 20,
+          onlyMotion: false,
+          cameraId: cameraId,
+        ))
+          picture.cameraName,
+      ];
+      expect(await pictures(), unorderedEquals(['lid', 'entrance']));
+      expect(await pictures(cameraId: lid.id), ['lid']);
+      expect(await pictures(cameraId: hidden.id), isEmpty);
+    });
+
     test('a box without a camera in use has no stream', () async {
       final session = sessionBuilder.build();
       await Camera.db.deleteRow(session, lid);
