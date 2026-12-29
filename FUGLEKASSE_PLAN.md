@@ -6,9 +6,9 @@ _Written 2026-12-29. Versions and compatibility notes were checked on that date.
 
 ## 1. Goal
 
-**First usable version:** open a web page, see a list of boxes with a recent picture of each, click one, and watch it live, a few seconds behind. The box sends one stream however many people watch.
+**First usable version:** open a web page, see a list of boxes with a recent picture of each, click one, watch it live a few seconds behind, and look through recent still pictures. The box sends one stream however many people watch.
 
-**Later:** private boxes, snapshot history and time-lapse, recordings, sighting notes, mobile apps.
+**Later:** motion detection, private boxes, time-lapse, recordings, sighting notes, mobile apps.
 
 **Not planned:** two-way audio, pan/tilt control, social features, payments.
 
@@ -141,39 +141,84 @@ Start at 1280×720, 15–20 fps, 2 Mbit/s, one keyframe every 2 seconds, no audi
 
 If Serverpod is down, new viewers are refused. That is the correct way to fail.
 
-To check before phase 3: Safari's own HLS player cannot send an `Authorization` header, so find out how MediaMTX accepts the token there. Public boxes are not affected.
+To check before phase 4: Safari's own HLS player cannot send an `Authorization` header, so find out how MediaMTX accepts the token there. Public boxes are not affected.
+
+### Adding a camera
+The database is the master list of cameras. MediaMTX only gets a copy.
+
+1. The admin enters a name, the box it belongs to, and the camera's RTSP address, username and password.
+2. "Test" makes Serverpod fetch one picture with `ffmpeg` and show it, before anything is saved.
+3. Serverpod saves the camera, with the password encrypted, and adds it to MediaMTX through the control API. Other streams are not interrupted.
+4. A sync job runs at startup and every 30 seconds. It compares the database with MediaMTX and adds, changes or removes cameras until they match.
+
+The sync job is required: tested with MediaMTX 1.23.0, a camera added through the API worked at once but was gone after a restart.
 
 ### Online status
 A Serverpod job polls the MediaMTX control API every 10 seconds, updates `lastSeenAt`, and pushes changes to browsers through a Serverpod streaming method.
 
 The viewer count is the number of open status connections in Serverpod.
 
-### Snapshots
-A Serverpod job runs `ffmpeg` against each online camera, every 5 minutes to begin with, and stores one JPEG plus a database row. These become the thumbnails, the "last seen" picture for offline boxes, and the source for time-lapses.
+### Still pictures
+A Serverpod job runs `ffmpeg` against each online camera every 5 minutes and stores a full-size JPEG, a small thumbnail and a database row. These are also used for the box list, the "last seen" picture for offline boxes, and time-lapses later.
+
+Visitors see them below the live player, newest first:
+
+| Choice | Shows |
+|---|---|
+| **Last 20** (default) | The 20 newest pictures |
+| **Last 5 hours** | Everything from the last 5 hours, about 60 pictures plus any motion pictures |
+| **Only motion** (phase 3) | Pictures taken because something moved |
+
+- Clicking a thumbnail opens the full picture, with time taken and next/previous.
+- The page loads thumbnails only, and full pictures when opened. The server returns at most 100 pictures at a time, with "Show more" for older ones.
+- Pictures from private boxes go through the same access check as the video.
+
+**Storage:** keep every picture for 14 days, then one per hour. At an estimated 100 KB each, timed pictures take about 30 MB per camera per day. The interval and the number of days are settings.
+
+### Motion detection
+A small detector per camera uses `ffmpeg` to look at two frames per second in low resolution, and measures how much of the picture changed since the previous one.
+
+1. **Start:** more than about 1 % of the picture changed in two frames in a row.
+2. **Ignored:** more than 60 % changed at once. That is the light switching or the sun, not a bird.
+3. **During:** save one still at the start, then at most one per minute.
+4. **End:** no movement for 30 seconds. Start, end and amount of movement are saved as one event.
+5. The web page shows "Movement now" through the same live channel as the online status.
+
+A bird that sits in the box all day moves often. Without the limits in steps 3 and 4, it would fill the disk and the picture list.
+
+Sensitivity is set per camera on the admin page, which shows the current amount of movement so that it is easy to adjust. Motion detection can also be turned off per camera.
+
+**Tested 2026-12-29** with a synthetic video: a small moving object was detected for exactly the seconds it moved, picture noise gave no false alarms, and a light change was easy to tell apart. It used about 5 % of one CPU core per camera on the development machine. Real infrared video is harder, so expect to adjust the limits.
+
+The detector starts as part of Serverpod. Move it to its own pod if it uses noticeable CPU. Keep motionEye's motion detection running alongside at first and compare the two.
+
+Alternative considered: Frigate can recognise that something is a bird, but it is a large system of its own, and in a nest box nearly everything that moves is a bird.
 
 ## 6. Data model and API
 
 | Table | Main fields |
 |---|---|
 | `Birdhouse` | name, slug, description, visibility (`public` / `private`), approximate area, ownerId |
-| `Camera` | birdhouseId, streamPath (random), sourceUrl (same network) or publishTokenHash (elsewhere), status, lastSeenAt |
-| `Snapshot` | cameraId, takenAt, storageKey |
-| `BirdhouseViewer` _(phase 3)_ | birdhouseId, userId |
-| `Sighting` _(phase 4)_ | birdhouseId, species, kind (egg, hatched, fledged, visit), note, observedAt, snapshotId |
-| `Clip` _(phase 4)_ | cameraId, startedAt, duration, storageKey, title |
+| `Camera` | birdhouseId, streamPath (random), name, enabled, source address, username and encrypted password (same network) or publishTokenHash (elsewhere), status, lastSeenAt |
+| `Snapshot` | cameraId, takenAt, kind (`timed` / `motion`), storageKey, thumbnailKey, motionEventId |
+| `MotionEvent` _(phase 3)_ | cameraId, startedAt, endedAt, peakChange |
+| `BirdhouseViewer` _(phase 4)_ | birdhouseId, userId |
+| `Sighting` _(phase 5)_ | birdhouseId, species, kind (egg, hatched, fledged, visit), note, observedAt, snapshotId |
+| `Clip` _(phase 5)_ | cameraId, startedAt, duration, storageKey, title |
 
 | Endpoint | Methods | Access |
 |---|---|---|
 | `birdhouse` | `list`, `getBySlug` | Public boxes for everyone, private boxes for owner and viewers |
 | `stream` | `open`, `watchStatus` (live updates) | Same rule |
-| `snapshot` | `latest`, `list` | Same rule |
-| `admin` | create/edit boxes and cameras, rotate camera token | Owner/admin |
+| `snapshot` | `latest`, `list` (newest N, or since a time, optionally only motion) | Same rule |
+| `motion` _(phase 3)_ | `listEvents` | Same rule |
+| `admin` | create, edit and remove boxes and cameras, `testCamera`, pause a camera, replace a camera token | Signed-in users with `Scope.admin` |
 | `POST /internal/mediamtx/auth` | Web server route, not an endpoint | Inside the cluster only |
 
 Put the viewing rule in **one** function and use it everywhere, including in the MediaMTX route. That route also accepts cameras with a valid token and lets the snapshot job read. It refuses everything else.
 
 ### Web pages
-`/` grid of boxes · `/box/:slug` live player, status, recent snapshots · `/login` · `/admin`
+`/` grid of boxes · `/box/:slug` live player, status, still pictures · `/login` · `/admin`
 
 The player is a Jaspr component around a `<video>` element, with `hls.js` called through Dart's JavaScript interop. The video must be `muted` and `playsinline`, otherwise it will not start automatically on iPhones.
 
@@ -184,7 +229,7 @@ fuglekasse/
 ├── fuglekasse_server/     Serverpod: endpoints, models, jobs, serves the web build
 ├── fuglekasse_client/     Generated, do not edit
 ├── fuglekasse_web/        Jaspr app
-├── fuglekasse_flutter/    Created by the template, untouched until phase 5
+├── fuglekasse_flutter/    Created by the template, untouched until phase 6
 ├── deploy/                compose.yaml and mediamtx.yml for local development
 │   └── k8s/               Kubernetes manifests (Kustomize)
 ├── device/                Pi setup script and its mediamtx.yml
@@ -228,7 +273,11 @@ If port 8189 is used, it needs its own `LoadBalancer` service, because it bypass
 - The cluster is on the home network and reachable from the internet. Forward only the ports above. Use a separate namespace with network policies, so that a break-in here does not reach other services in the homelab.
 - Do not expose motionEye or the cameras directly to the internet.
 - Tokens for boxes elsewhere are unique per box, stored hashed, and replaceable.
-- Keep the camera's RTSP password in a cluster secret. Never send `sourceUrl` to a browser.
+- Camera passwords are stored encrypted in the database, and only the encryption key is a cluster secret. Back up the key separately, since the passwords cannot be read without it.
+- A saved camera password is never sent back to the browser, not even to the admin. It can only be replaced.
+- Only accept `rtsp://` and `rtsps://` camera addresses, so the form cannot be used to reach other services in the homelab.
+- MediaMTX's control API can show camera addresses with passwords. Allow only Serverpod to reach it.
+- Limit login attempts, since the admin page is reachable from the internet.
 - Do not route `/internal/*` in Traefik. Keep secrets out of git.
 - Never publish exact box locations. Show a rough area only.
 - Audio stays off by default, since a microphone outdoors can pick up neighbours' conversations.
@@ -277,28 +326,40 @@ docker compose -f deploy/compose.yaml down      # stop
 
 **Done when:** one command starts the stack, and clicking a box plays video.
 
-### Phase 2: first release
+### Phase 2: first release, with admin page
+- [ ] One admin account, created on the server without an email service, and a sign-in page in Jaspr
+- [ ] Admin page: add, edit, pause and remove boxes and cameras, with a test picture before saving
+- [ ] Encrypted camera passwords, and the job that keeps MediaMTX in sync with the database
 - [ ] The MediaMTX permission route, and camera tokens if any box is elsewhere
 - [ ] Online status with live updates, automatic reconnect, clear "offline" state with last picture
-- [ ] Snapshot job and thumbnails
+- [ ] Still picture job with thumbnails and automatic clean-up
+- [ ] Picture gallery under the player: last 20 and last 5 hours
 - [ ] Image build in GitHub Actions, manifests in `deploy/k8s`, HTTPS, database backup, alert when a camera is offline for more than 10 minutes
 
-**Done when:** a public box is live on a real address, the stream of a box marked private is refused, and pulling the camera's power shows "offline" within 30 seconds and recovers by itself.
+**Done when:** a camera added on the admin page is live without editing any file and is still there after MediaMTX restarts, the admin functions refuse anyone who is not an admin, a public box is live on a real address, the stream of a box marked private is refused, and pulling the camera's power shows "offline" within 30 seconds and recovers by itself.
 
-### Phase 3: accounts and private boxes
-- [ ] Email sign-in in Jaspr (needs an email provider for codes)
+### Phase 3: motion detection
+- [ ] Detector with start, end and light-change rules, tested on recorded clips from the real box
+- [ ] Motion events and motion pictures, "Movement now" on the page, and the "Only motion" choice
+- [ ] Sensitivity and on/off per camera on the admin page
+- [ ] Compare with motionEye for a week
+
+**Done when:** over 24 hours with the real camera, an empty box gives no more than a couple of false alarms, test movements are all found, and a full day of activity stays within the picture limits.
+
+### Phase 4: accounts and private boxes
+- [ ] Accounts for other users (needs an email provider for codes)
 - [ ] Private boxes and invited viewers, with short-lived viewing tokens
-- [ ] Admin pages for boxes and cameras, including token replacement
+- [ ] Admin page for invited viewers
 
 **Done when:** tests confirm that a stranger cannot reach a private box through the API, the snapshots or the stream.
 
-### Phase 4: history
-- [ ] Snapshot timeline and daily time-lapse
+### Phase 5: history
+- [ ] Daily time-lapse, and an activity chart per day from the motion events
 - [ ] Recording in MediaMTX with automatic deletion (its default is 1 day), and saved clips
 - [ ] Sightings: first egg, hatching, fledging
-- [ ] Optional: motion detection to mark interesting moments
+- [ ] Optional: save a short video clip for each motion event
 
-### Phase 5 (optional): Flutter apps
+### Phase 6 (optional): Flutter apps
 - [ ] Box list and player for Android and iOS, using the existing client
 - [ ] Push notifications ("box is active", "camera offline")
 
@@ -315,7 +376,8 @@ Worth doing mainly for notifications. The web app already works on phones and ca
 | Home power or internet outage takes the site down | Accept it for a hobby project |
 | Weak Wi-Fi at the box | Measure before mounting, lower the bitrate, use Ethernet/PoE or SRT |
 | Jaspr is pre-1.0 and may have breaking changes | Pin exact versions, and keep API and player logic out of the UI components |
-| Disk fills with recordings and snapshots | Automatic deletion from day one, plus a disk space alert |
+| Disk fills with recordings and pictures | Automatic deletion from day one, plus a disk space alert |
+| Too many false motion alarms in infrared light | Tune on real clips, adjust per camera, keep motionEye until it works well |
 
 ## 12. Decide first
 
