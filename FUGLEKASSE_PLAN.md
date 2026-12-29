@@ -20,10 +20,10 @@ _Written 2026-12-29. Versions and compatibility notes were checked on that date.
 | 2 | 1–5 cameras, up to about 150 viewers at once in total | Add a CDN, see section 2 |
 | 3 | Boxes have power and Wi-Fi or Ethernet | Battery/solar/4G means on-demand streaming or snapshots only, so decide before buying hardware |
 | 4 | Boxes can be public or private; only you add boxes | Letting others register their own boxes needs onboarding, quotas and moderation |
-| 5 | Hosted at home on the 500/500 Mbit/s fibre line, on one Linux machine with Docker | See section 8 |
-| 6 | The boxes are on the same home network as the server | A box elsewhere pushes its stream in over the internet, see section 5 |
+| 5 | Hosted at home on the 500/500 Mbit/s fibre line, in the existing k3s cluster | See section 8 |
+| 6 | The boxes are on the same home network as the cluster | A box elsewhere pushes its stream in over the internet, see section 5 |
 
-motionEye is in use today. Which hardware and camera it runs on decides how much can be reused, see section 4.
+motionEye runs today in an LXC container on Proxmox. The camera type decides how much can be reused, see section 4.
 
 ## 2. Architecture
 
@@ -33,7 +33,7 @@ Two rules shape the design:
 2. **Video never passes through Serverpod.** Serverpod decides who may watch what, and stores everything else.
 
 ```
- BIRD BOX                HOME SERVER (Docker Compose)               VIEWERS
+ BIRD BOX                HOMELAB (k3s cluster)                      VIEWERS
 
  Pi or IP camera         ┌──────────────────┐
  + IR light     ─ RTSP ► │ MediaMTX         │ ── HLS over HTTPS ──►  <video> in browser
@@ -48,7 +48,7 @@ Two rules shape the design:
                              ▼
                          PostgreSQL + file storage
 
- Caddy sits in front of all HTTP traffic to the server and handles TLS.
+ Traefik, which comes with k3s, receives all HTTPS traffic from outside.
 ```
 
 | Part | Choice | Why |
@@ -58,7 +58,7 @@ Two rules shape the design:
 | Media server | MediaMTX 1.23.0 | One binary. Reads Pi cameras and RTSP cameras, and can ask Serverpod for permission |
 | Live protocol | HLS, low-latency variant (MediaMTX default) | Ordinary HTTPS, so no extra ports and no firewall problems for viewers. A CDN can be added later without a new player |
 | Database | PostgreSQL 16+ | Minimum version for Serverpod 4 |
-| Proxy | Caddy | Automatic HTTPS |
+| Hosting | k3s with Traefik and cert-manager | Already in the homelab. Traefik routes traffic, cert-manager handles the certificates |
 | Mobile (optional) | Flutter with `video_player` | Plays HLS, and reuses the same generated client |
 
 Redis is not needed while there is a single Serverpod instance.
@@ -111,7 +111,9 @@ Start with **one** box and prove it before buying more.
 | Power | Wired 5 V, or PoE with a splitter | Wi-Fi inside a wooden box is fine if the signal is good, so measure it on site first |
 | Mounting | In the lid, behind a clear panel | Keep electronics and cables away from the birds, and leave ventilation |
 
-**Reusing the motionEye setup.** Only one program can use a Pi or USB camera at a time, so MediaMTX takes over the camera and motionEye reads the stream from MediaMTX as a network camera. That keeps today's motion detection and recordings running while the new system is built. An IP camera can often be read by both at once.
+**Reusing the motionEye setup.** motionEye can stay in its LXC container while the new system is built. A network (IP/RTSP) camera is the best fit for k3s, because any node can read it. A USB camera ties the media server to the machine it is plugged into, so for USB, run a small MediaMTX there and let the cluster read its stream.
+
+Only one program can use a Pi or USB camera at a time, so MediaMTX takes over the camera and motionEye reads the stream from MediaMTX as a network camera. That keeps today's motion detection and recordings running while the new system is built. An IP camera can often be read by both at once.
 
 An ordinary IP camera with RTSP also works: MediaMTX can pull from it. Choose H.264 without B-frames and avoid H.265, which many browsers cannot play.
 
@@ -133,7 +135,7 @@ Start at 1280×720, 15–20 fps, 2 Mbit/s, one keyframe every 2 seconds, no audi
 ### Watching
 1. The browser calls `stream.open(boxId)` on Serverpod.
 2. Serverpod checks access and returns the HLS address. Private boxes also get a short-lived token.
-3. The player loads the stream from MediaMTX through Caddy. Safari plays HLS directly, other browsers use `hls.js`.
+3. The player loads the stream from MediaMTX through Traefik. Safari plays HLS directly, other browsers use `hls.js`.
 4. MediaMTX asks Serverpod (`authMethod: http`) whether to allow the viewer.
 5. On an error, the player asks for a new address and retries with increasing delay.
 
@@ -166,7 +168,7 @@ A Serverpod job runs `ffmpeg` against each online camera, every 5 minutes to beg
 | `stream` | `open`, `watchStatus` (live updates) | Same rule |
 | `snapshot` | `latest`, `list` | Same rule |
 | `admin` | create/edit boxes and cameras, rotate camera token | Owner/admin |
-| `POST /internal/mediamtx/auth` | Web server route, not an endpoint | Internal Docker network only |
+| `POST /internal/mediamtx/auth` | Web server route, not an endpoint | Inside the cluster only |
 
 Put the viewing rule in **one** function and use it everywhere, including in the MediaMTX route. That route also accepts cameras with a valid token and lets the snapshot job read. It refuses everything else.
 
@@ -183,7 +185,8 @@ fuglekasse/
 ├── fuglekasse_client/     Generated, do not edit
 ├── fuglekasse_web/        Jaspr app
 ├── fuglekasse_flutter/    Created by the template, untouched until phase 5
-├── deploy/                compose.yaml, Caddyfile, mediamtx.yml
+├── deploy/                compose.yaml and mediamtx.yml for local development
+│   └── k8s/               Kubernetes manifests (Kustomize)
 ├── device/                Pi setup script and its mediamtx.yml
 └── pubspec.yaml           Dart workspace
 ```
@@ -192,7 +195,19 @@ Local development needs no camera: `ffmpeg` loops a test video into a local Medi
 
 ## 8. Hosting
 
-One small Linux machine at home running Docker Compose with Caddy, Serverpod, PostgreSQL and MediaMTX. MediaMTX passes the video on without re-encoding, so it does not need a powerful CPU.
+Production runs in the k3s cluster. Docker Compose is only for local development.
+
+| Workload | Kind | Notes |
+|---|---|---|
+| Serverpod | Deployment, 1 replica | Also serves the Jaspr app. More replicas would need Redis, and care so that jobs do not run twice |
+| MediaMTX | Deployment, 1 replica, `Recreate` | Holds viewer sessions in memory, so two copies behind one address would break playback |
+| PostgreSQL | StatefulSet with a persistent volume, or an operator if the cluster already has one | Back up outside the cluster |
+| Snapshots, and recordings later | Persistent volume | Recordings need about 21.6 GB per camera per day |
+
+- **Images:** GitHub Actions builds the Serverpod image and pushes it to GitHub's registry. The repo is private, so the cluster needs a pull secret. Images must match the CPU type of the nodes (amd64 or arm64).
+- **Secrets:** never in git as plain Kubernetes Secrets, since those are only base64-encoded. Create them by hand in the cluster, or use SOPS or Sealed Secrets.
+- **Node restarts:** with one replica, video stops for a short time while a pod moves. The player reconnects by itself. k3s's default `local-path` storage ties a pod to one node, so moving it needs shared storage such as Longhorn or NFS.
+- **Bandwidth:** all video leaves through the node that Traefik runs on, so that node needs a wired network connection.
 
 **Check first:** the line needs a public IP address. If the provider shares one address between customers (CGNAT), ports cannot be forwarded. Ask for a public address, or use a small VPS as the entry point. If the address changes from time to time, use dynamic DNS.
 
@@ -200,19 +215,21 @@ One small Linux machine at home running Docker Compose with Caddy, Serverpod, Po
 |---|---|---|
 | 443 TCP | Web, API and video | Yes |
 | 80 TCP | Certificates and redirect | Yes |
-| 8189 UDP | Incoming video from boxes elsewhere | Only if there are such boxes. Does **not** go through Caddy |
+| 8189 UDP | Incoming video from boxes elsewhere | Only if there are such boxes. Does **not** go through Traefik |
 | 8554, 8888 | RTSP and direct HLS in MediaMTX | **No** |
 | 5432, 9997, Serverpod Insights | Database, MediaMTX API, admin | **No** |
 
-If port 8189 is used, set `webrtcAdditionalHosts` to the server's public address. Otherwise the camera connects but no video arrives.
+Ports 80 and 443 are forwarded from the router to Traefik. The rest are reachable only inside the cluster, or not at all.
+
+If port 8189 is used, it needs its own `LoadBalancer` service, because it bypasses Traefik. Also set `webrtcAdditionalHosts` to the public address. Otherwise the camera connects but no video arrives.
 
 ## 9. Security, privacy and the birds
 
-- The server is on the home network and reachable from the internet. Open only the ports above, keep it updated, and put it on a separate network segment if the router supports it.
+- The cluster is on the home network and reachable from the internet. Forward only the ports above. Use a separate namespace with network policies, so that a break-in here does not reach other services in the homelab.
 - Do not expose motionEye or the cameras directly to the internet.
 - Tokens for boxes elsewhere are unique per box, stored hashed, and replaceable.
-- Keep the camera's RTSP password on the server. Never send `sourceUrl` to a browser.
-- Block `/internal/*` in Caddy. Keep secrets out of git.
+- Keep the camera's RTSP password in a cluster secret. Never send `sourceUrl` to a browser.
+- Do not route `/internal/*` in Traefik. Keep secrets out of git.
 - Never publish exact box locations. Show a rough area only.
 - Audio stays off by default, since a microphone outdoors can pick up neighbours' conversations.
 - Point cameras into the box. A camera that also covers people, a path or a neighbour's property brings in privacy rules; check Datatilsynet's guidance first.
@@ -228,7 +245,8 @@ Each phase ends with something that can be checked.
 - [ ] Stream from the real camera, indoors, at 15 cm in the dark
 - [ ] Connect motionEye to the MediaMTX stream, if it is to keep running
 - [ ] Confirm a public IP address (compare the router's WAN address with a "what is my IP" site)
-- [ ] Forward 80 and 443, and watch over mobile data
+- [ ] Run MediaMTX in k3s with the real camera
+- [ ] Forward 80 and 443 to Traefik, and watch over mobile data
 - [x] Simulate 50 viewers locally and check CPU
 - [ ] Simulate 50 viewers over the internet line and check upload
 
@@ -263,7 +281,7 @@ docker compose -f deploy/compose.yaml down      # stop
 - [ ] The MediaMTX permission route, and camera tokens if any box is elsewhere
 - [ ] Online status with live updates, automatic reconnect, clear "offline" state with last picture
 - [ ] Snapshot job and thumbnails
-- [ ] Deploy with Caddy and HTTPS, database backup, alert when a camera is offline for more than 10 minutes
+- [ ] Image build in GitHub Actions, manifests in `deploy/k8s`, HTTPS, database backup, alert when a camera is offline for more than 10 minutes
 
 **Done when:** a public box is live on a real address, the stream of a box marked private is refused, and pulling the camera's power shows "offline" within 30 seconds and recovers by itself.
 
@@ -294,7 +312,7 @@ Worth doing mainly for notifications. The web app already works on phones and ca
 | Blurry or overexposed picture at close range | Test at the real distance in the dark, and dim the LEDs |
 | No public IP address on the fibre line | Check in phase 0. Ask the provider, or use a small VPS as entry point |
 | More viewers than the line can carry | Alert on outgoing traffic, then lower the bitrate or add a CDN |
-| Home power or internet outage takes the site down | Accept it for a hobby project, or move the server parts to a VPS |
+| Home power or internet outage takes the site down | Accept it for a hobby project |
 | Weak Wi-Fi at the box | Measure before mounting, lower the bitrate, use Ethernet/PoE or SRT |
 | Jaspr is pre-1.0 and may have breaking changes | Pin exact versions, and keep API and player logic out of the UI components |
 | Disk fills with recordings and snapshots | Automatic deletion from day one, plus a disk space alert |
@@ -304,8 +322,9 @@ Worth doing mainly for notifications. The web app already works on phones and ca
 1. Nest boxes or indoor cages? (assumption 1)
 2. Is there power and network at the box? This decides the hardware.
 3. Public, private, or both in the first release? The plan assumes one public box first.
-4. What does motionEye run on, and is the camera a Pi, USB or IP camera?
-5. Is the box on the same network as the server? (assumption 6)
+4. Is the motionEye camera an IP camera or a USB camera passed through to the LXC container?
+5. Is the box on the same network as the cluster? (assumption 6)
+6. The cluster: CPU type of the nodes, storage, cert-manager, and is anything like Argo CD or Flux in use?
 
 **Next step:** phase 0. It needs almost no code and answers the questions most likely to change this plan.
 
