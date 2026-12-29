@@ -85,6 +85,11 @@ class AdminEndpoint extends Endpoint {
   Future<AdminCamera> saveCamera(Session session, CameraInput input) async {
     await _existingBox(session, input.birdhouseId);
     final name = _required(input.name, 'name');
+    if (!(input.motionLimit >= 0.05 && input.motionLimit <= 50)) {
+      throw InvalidInputException(
+        message: 'The movement limit must be between 0.05 and 50 percent.',
+      );
+    }
     final (:url, :username, :password, :existing) = await _source(
       session,
       input,
@@ -106,6 +111,8 @@ class AdminEndpoint extends Endpoint {
           sourceUrl: url,
           sourceUsername: username,
           sourcePassword: encrypted,
+          motionEnabled: input.motionEnabled,
+          motionLimit: input.motionLimit,
         ),
       );
     } else {
@@ -120,6 +127,8 @@ class AdminEndpoint extends Endpoint {
           sourceUrl: url,
           sourceUsername: username,
           sourcePassword: encrypted,
+          motionEnabled: input.motionEnabled,
+          motionLimit: input.motionLimit,
         ),
         columns: (t) => [
           t.name,
@@ -127,6 +136,8 @@ class AdminEndpoint extends Endpoint {
           t.sourceUrl,
           t.sourceUsername,
           t.sourcePassword,
+          t.motionEnabled,
+          t.motionLimit,
         ],
       );
     }
@@ -225,16 +236,23 @@ class AdminEndpoint extends Endpoint {
       await Camera.db.findById(session, id) ??
       (throw InvalidInputException(message: 'This camera no longer exists.'));
 
-  static AdminCamera _forAdmin(Camera camera) => AdminCamera(
-    id: camera.id!,
-    name: camera.name,
-    enabled: camera.enabled,
-    sourceUrl: camera.sourceUrl,
-    username: camera.sourceUsername,
-    hasPassword: camera.sourcePassword != null,
-    online: camera.online,
-    lastSeenAt: camera.lastSeenAt,
-  );
+  static AdminCamera _forAdmin(Camera camera) {
+    final level = motionMonitor?.levelOf(camera.id!);
+    return AdminCamera(
+      id: camera.id!,
+      name: camera.name,
+      enabled: camera.enabled,
+      sourceUrl: camera.sourceUrl,
+      username: camera.sourceUsername,
+      hasPassword: camera.sourcePassword != null,
+      online: camera.online,
+      lastSeenAt: camera.lastSeenAt,
+      motionEnabled: camera.motionEnabled,
+      motionLimit: camera.motionLimit,
+      motionNow: level?.now,
+      motionPeak: level?.peakLastMinute,
+    );
+  }
 
   static String _required(String text, String what) =>
       _optional(text) ??

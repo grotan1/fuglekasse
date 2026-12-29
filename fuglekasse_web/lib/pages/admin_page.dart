@@ -196,6 +196,16 @@ class _AdminPageState extends State<AdminPage> {
       div([
         strong([.text(camera.name)]),
         p(classes: camera.online ? 'online' : 'muted', [.text(status)]),
+        if (camera.enabled)
+          p(classes: 'muted', [
+            .text(switch (camera) {
+              AdminCamera(motionEnabled: false) => 'Does not look for movement',
+              AdminCamera(:final motionNow?, :final motionPeak?) =>
+                'Movement ${formatPercent(motionNow)}, most in the last minute ${formatPercent(motionPeak)}, '
+                    'limit ${formatPercent(camera.motionLimit)}',
+              _ => 'Not looking for movement yet',
+            }),
+          ]),
         p(classes: 'muted address', [.text(camera.sourceUrl)]),
       ]),
       div(classes: 'choices', [

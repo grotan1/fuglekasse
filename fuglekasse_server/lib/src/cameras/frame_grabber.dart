@@ -38,6 +38,8 @@ Future<Frame> grabFrame(
     // Gives up on an address that does not answer. In microseconds.
     '-timeout', '5000000',
     '-i', rtspUrl,
+    // Larger pictures take a lot of space and look the same on a screen.
+    '-vf', "scale='min(1920,iw)':-2",
     '-frames:v', '1', '-q:v', '4', '-f', 'mjpeg', 'pipe:1',
   ]);
   final killer = Timer(timeout, () => process.kill(ProcessSignal.sigkill));

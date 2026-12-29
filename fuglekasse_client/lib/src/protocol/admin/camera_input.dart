@@ -23,7 +23,10 @@ abstract class CameraInput
     required this.sourceUrl,
     this.username,
     this.password,
-  });
+    bool? motionEnabled,
+    double? motionLimit,
+  }) : motionEnabled = motionEnabled ?? true,
+       motionLimit = motionLimit ?? 0.5;
 
   factory CameraInput({
     int? id,
@@ -33,6 +36,8 @@ abstract class CameraInput
     required String sourceUrl,
     String? username,
     String? password,
+    bool? motionEnabled,
+    double? motionLimit,
   }) = _CameraInputImpl;
 
   factory CameraInput.fromJson(Map<String, dynamic> jsonSerialization) {
@@ -44,6 +49,10 @@ abstract class CameraInput
       sourceUrl: jsonSerialization['sourceUrl'] as String,
       username: jsonSerialization['username'] as String?,
       password: jsonSerialization['password'] as String?,
+      motionEnabled: jsonSerialization['motionEnabled'] == null
+          ? null
+          : _isc.BoolJsonExtension.fromJson(jsonSerialization['motionEnabled']),
+      motionLimit: (jsonSerialization['motionLimit'] as num?)?.toDouble(),
     );
   }
 
@@ -64,6 +73,11 @@ abstract class CameraInput
   /// Null keeps the password that is already saved.
   String? password;
 
+  bool motionEnabled;
+
+  /// In percent.
+  double motionLimit;
+
   /// Returns a shallow copy of this [CameraInput]
   /// with some or all fields replaced by the given arguments.
   @_isc.useResult
@@ -75,6 +89,8 @@ abstract class CameraInput
     String? sourceUrl,
     String? username,
     String? password,
+    bool? motionEnabled,
+    double? motionLimit,
   });
   @override
   Map<String, dynamic> toJson() {
@@ -87,6 +103,8 @@ abstract class CameraInput
       'sourceUrl': sourceUrl,
       if (username != null) 'username': username,
       if (password != null) 'password': password,
+      'motionEnabled': motionEnabled,
+      'motionLimit': motionLimit,
     };
   }
 
@@ -101,6 +119,8 @@ abstract class CameraInput
       'sourceUrl': sourceUrl,
       if (username != null) 'username': username,
       if (password != null) 'password': password,
+      'motionEnabled': motionEnabled,
+      'motionLimit': motionLimit,
     };
   }
 
@@ -121,6 +141,8 @@ class _CameraInputImpl extends CameraInput {
     required String sourceUrl,
     String? username,
     String? password,
+    bool? motionEnabled,
+    double? motionLimit,
   }) : super._(
          id: id,
          birdhouseId: birdhouseId,
@@ -129,6 +151,8 @@ class _CameraInputImpl extends CameraInput {
          sourceUrl: sourceUrl,
          username: username,
          password: password,
+         motionEnabled: motionEnabled,
+         motionLimit: motionLimit,
        );
 
   /// Returns a shallow copy of this [CameraInput]
@@ -143,6 +167,8 @@ class _CameraInputImpl extends CameraInput {
     String? sourceUrl,
     Object? username = _Undefined,
     Object? password = _Undefined,
+    bool? motionEnabled,
+    double? motionLimit,
   }) {
     return CameraInput(
       id: id is int? ? id : this.id,
@@ -152,6 +178,8 @@ class _CameraInputImpl extends CameraInput {
       sourceUrl: sourceUrl ?? this.sourceUrl,
       username: username is String? ? username : this.username,
       password: password is String? ? password : this.password,
+      motionEnabled: motionEnabled ?? this.motionEnabled,
+      motionLimit: motionLimit ?? this.motionLimit,
     );
   }
 }

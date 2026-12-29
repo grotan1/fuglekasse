@@ -342,6 +342,11 @@ class Endpoints extends _is.EndpointDispatch {
               type: _is.getType<int>(),
               nullable: false,
             ),
+            'onlyMotion': _is.ParameterDescription(
+              name: 'onlyMotion',
+              type: _is.getType<bool>(),
+              nullable: false,
+            ),
             'within': _is.ParameterDescription(
               name: 'within',
               type: _is.getType<Duration?>(),
@@ -362,6 +367,7 @@ class Endpoints extends _is.EndpointDispatch {
                     session,
                     params['slug'],
                     limit: params['limit'],
+                    onlyMotion: params['onlyMotion'],
                     within: params['within'],
                     before: params['before'],
                   ),

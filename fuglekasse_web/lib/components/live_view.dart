@@ -93,7 +93,7 @@ class _LiveViewState extends State<LiveView> {
       p(classes: 'muted', [
         .text(
           status.online
-              ? '${status.viewers} watching now'
+              ? '${status.viewers} watching now${status.moving ? ' · Movement now' : ''}'
               : switch (status.lastSeenAt) {
                   final time? =>
                     'The camera was last seen ${formatTime(time)}. Video starts by itself when it is back.',
@@ -115,7 +115,7 @@ class _Offline extends StatelessComponent {
   Component build(BuildContext context) {
     return div(classes: 'player offline', [
       Loader(
-        load: () => api.snapshot.list(slug, limit: 1),
+        load: () => api.snapshot.list(slug, limit: 1, onlyMotion: false),
         builder: (pictures) => .fragment([
           for (final picture in pictures)
             img(src: picture.url, alt: 'The last picture, taken ${formatTime(picture.takenAt)}'),

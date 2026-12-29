@@ -4,3 +4,5 @@ fields:
   takenAt: DateTime
   url: String
   thumbnailUrl: String
+  ### Whether it was taken because something moved.
+  isMotion: bool

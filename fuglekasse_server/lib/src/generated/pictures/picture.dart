@@ -19,12 +19,14 @@ abstract class Picture
     required this.takenAt,
     required this.url,
     required this.thumbnailUrl,
+    required this.isMotion,
   });
 
   factory Picture({
     required DateTime takenAt,
     required String url,
     required String thumbnailUrl,
+    required bool isMotion,
   }) = _PictureImpl;
 
   factory Picture.fromJson(Map<String, dynamic> jsonSerialization) {
@@ -32,6 +34,7 @@ abstract class Picture
       takenAt: _is.DateTimeJsonExtension.fromJson(jsonSerialization['takenAt']),
       url: jsonSerialization['url'] as String,
       thumbnailUrl: jsonSerialization['thumbnailUrl'] as String,
+      isMotion: _is.BoolJsonExtension.fromJson(jsonSerialization['isMotion']),
     );
   }
 
@@ -41,6 +44,9 @@ abstract class Picture
 
   String thumbnailUrl;
 
+  /// Whether it was taken because something moved.
+  bool isMotion;
+
   /// Returns a shallow copy of this [Picture]
   /// with some or all fields replaced by the given arguments.
   @_is.useResult
@@ -48,6 +54,7 @@ abstract class Picture
     DateTime? takenAt,
     String? url,
     String? thumbnailUrl,
+    bool? isMotion,
   });
   @override
   Map<String, dynamic> toJson() {
@@ -56,6 +63,7 @@ abstract class Picture
       'takenAt': takenAt.toJson(),
       'url': url,
       'thumbnailUrl': thumbnailUrl,
+      'isMotion': isMotion,
     };
   }
 
@@ -66,6 +74,7 @@ abstract class Picture
       'takenAt': takenAt.toJson(),
       'url': url,
       'thumbnailUrl': thumbnailUrl,
+      'isMotion': isMotion,
     };
   }
 
@@ -80,10 +89,12 @@ class _PictureImpl extends Picture {
     required DateTime takenAt,
     required String url,
     required String thumbnailUrl,
+    required bool isMotion,
   }) : super._(
          takenAt: takenAt,
          url: url,
          thumbnailUrl: thumbnailUrl,
+         isMotion: isMotion,
        );
 
   /// Returns a shallow copy of this [Picture]
@@ -94,11 +105,13 @@ class _PictureImpl extends Picture {
     DateTime? takenAt,
     String? url,
     String? thumbnailUrl,
+    bool? isMotion,
   }) {
     return Picture(
       takenAt: takenAt ?? this.takenAt,
       url: url ?? this.url,
       thumbnailUrl: thumbnailUrl ?? this.thumbnailUrl,
+      isMotion: isMotion ?? this.isMotion,
     );
   }
 }

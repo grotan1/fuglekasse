@@ -229,11 +229,13 @@ class EndpointSnapshot extends _isc.EndpointRef {
 
   /// Pictures from a box, newest first.
   ///
+  /// [onlyMotion] gives those taken because something moved.
   /// [within] leaves out pictures older than that. [before] gives the pictures
   /// taken earlier than one the caller already has.
   _ida.Future<List<_ibo6nshf.Picture>> list(
     String slug, {
     required int limit,
+    required bool onlyMotion,
     Duration? within,
     DateTime? before,
   }) => caller.callServerEndpoint<List<_ibo6nshf.Picture>>(
@@ -242,6 +244,7 @@ class EndpointSnapshot extends _isc.EndpointRef {
     {
       'slug': slug,
       'limit': limit,
+      'onlyMotion': onlyMotion,
       'within': within,
       'before': before,
     },

@@ -1,4 +1,5 @@
 import 'package:fuglekasse_server/src/generated/protocol.dart';
+import 'package:serverpod/serverpod.dart';
 import 'package:test/test.dart';
 
 import 'example_data.dart';
@@ -42,7 +43,12 @@ void main() {
         );
         expect(await endpoints.stream.open(sessionBuilder, slug), isNull);
         expect(
-          await endpoints.snapshot.list(sessionBuilder, slug, limit: 20),
+          await endpoints.snapshot.list(
+            sessionBuilder,
+            slug,
+            limit: 20,
+            onlyMotion: false,
+          ),
           isEmpty,
         );
         expect(
@@ -73,6 +79,7 @@ void main() {
         int limit = 20,
         Duration? within,
         DateTime? before,
+        bool onlyMotion = false,
       }) async => [
         for (final picture in await endpoints.snapshot.list(
           sessionBuilder,
@@ -80,11 +87,26 @@ void main() {
           limit: limit,
           within: within,
           before: before,
+          onlyMotion: onlyMotion,
         ))
           now.difference(picture.takenAt).inHours,
       ];
 
       expect(await ages(), [1, 3, 7]);
+      expect(await ages(onlyMotion: true), isEmpty);
+      final event = await MotionEvent.db.insertRow(
+        session,
+        MotionEvent(cameraId: lid.id!, startedAt: now, peakChange: 2),
+      );
+      final third = (await Snapshot.db.find(
+        session,
+        orderBy: (t) => t.takenAt.desc(),
+      ))[1];
+      await Snapshot.db.updateRow(
+        session,
+        third.copyWith(motionEventId: event.id),
+      );
+      expect(await ages(onlyMotion: true), [3]);
       expect(await ages(limit: 2), [1, 3]);
       expect(await ages(within: const Duration(hours: 5)), [1, 3]);
       expect(

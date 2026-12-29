@@ -30,8 +30,12 @@ abstract class Camera implements _is.TableRow<int?>, _is.ProtocolSerialization {
     this.sourcePassword,
     bool? online,
     this.lastSeenAt,
+    bool? motionEnabled,
+    double? motionLimit,
   }) : enabled = enabled ?? true,
-       online = online ?? false;
+       online = online ?? false,
+       motionEnabled = motionEnabled ?? true,
+       motionLimit = motionLimit ?? 0.5;
 
   factory Camera({
     int? id,
@@ -45,6 +49,8 @@ abstract class Camera implements _is.TableRow<int?>, _is.ProtocolSerialization {
     String? sourcePassword,
     bool? online,
     DateTime? lastSeenAt,
+    bool? motionEnabled,
+    double? motionLimit,
   }) = _CameraImpl;
 
   factory Camera.fromJson(Map<String, dynamic> jsonSerialization) {
@@ -70,6 +76,10 @@ abstract class Camera implements _is.TableRow<int?>, _is.ProtocolSerialization {
       lastSeenAt: jsonSerialization['lastSeenAt'] == null
           ? null
           : _is.DateTimeJsonExtension.fromJson(jsonSerialization['lastSeenAt']),
+      motionEnabled: jsonSerialization['motionEnabled'] == null
+          ? null
+          : _is.BoolJsonExtension.fromJson(jsonSerialization['motionEnabled']),
+      motionLimit: (jsonSerialization['motionLimit'] as num?)?.toDouble(),
     );
   }
 
@@ -104,6 +114,12 @@ abstract class Camera implements _is.TableRow<int?>, _is.ProtocolSerialization {
 
   DateTime? lastSeenAt;
 
+  /// Whether to look for movement.
+  bool motionEnabled;
+
+  /// How much of the picture must change to count as movement, in percent.
+  double motionLimit;
+
   @override
   _is.Table<int?> get table => t;
 
@@ -122,6 +138,8 @@ abstract class Camera implements _is.TableRow<int?>, _is.ProtocolSerialization {
     String? sourcePassword,
     bool? online,
     DateTime? lastSeenAt = const _is.$UndefinedDateTime(),
+    bool? motionEnabled,
+    double? motionLimit,
   });
   @override
   Map<String, dynamic> toJson() {
@@ -138,6 +156,8 @@ abstract class Camera implements _is.TableRow<int?>, _is.ProtocolSerialization {
       if (sourcePassword != null) 'sourcePassword': sourcePassword,
       'online': online,
       if (lastSeenAt != null) 'lastSeenAt': lastSeenAt?.toJson(),
+      'motionEnabled': motionEnabled,
+      'motionLimit': motionLimit,
     };
   }
 
@@ -194,6 +214,8 @@ class _CameraImpl extends Camera {
     String? sourcePassword,
     bool? online,
     DateTime? lastSeenAt,
+    bool? motionEnabled,
+    double? motionLimit,
   }) : super._(
          id: id,
          birdhouseId: birdhouseId,
@@ -206,6 +228,8 @@ class _CameraImpl extends Camera {
          sourcePassword: sourcePassword,
          online: online,
          lastSeenAt: lastSeenAt,
+         motionEnabled: motionEnabled,
+         motionLimit: motionLimit,
        );
 
   /// Returns a shallow copy of this [Camera]
@@ -224,6 +248,8 @@ class _CameraImpl extends Camera {
     Object? sourcePassword = _Undefined,
     bool? online,
     DateTime? lastSeenAt = const _is.$UndefinedDateTime(),
+    bool? motionEnabled,
+    double? motionLimit,
   }) {
     return Camera(
       id: id is int? ? id : this.id,
@@ -245,6 +271,8 @@ class _CameraImpl extends Camera {
       lastSeenAt: lastSeenAt is _is.UndefinedSentinel
           ? this.lastSeenAt
           : lastSeenAt,
+      motionEnabled: motionEnabled ?? this.motionEnabled,
+      motionLimit: motionLimit ?? this.motionLimit,
     );
   }
 }
@@ -299,6 +327,16 @@ class CameraUpdateTable extends _is.UpdateTable<CameraTable> {
         table.lastSeenAt,
         value,
       );
+
+  _is.ColumnValue<bool, bool> motionEnabled(bool value) => _is.ColumnValue(
+    table.motionEnabled,
+    value,
+  );
+
+  _is.ColumnValue<double, double> motionLimit(double value) => _is.ColumnValue(
+    table.motionLimit,
+    value,
+  );
 }
 
 class CameraTable extends _is.Table<int?> {
@@ -342,6 +380,16 @@ class CameraTable extends _is.Table<int?> {
       'lastSeenAt',
       this,
     );
+    motionEnabled = _is.ColumnBool(
+      'motionEnabled',
+      this,
+      hasDefault: true,
+    );
+    motionLimit = _is.ColumnDouble(
+      'motionLimit',
+      this,
+      hasDefault: true,
+    );
   }
 
   late final CameraUpdateTable updateTable;
@@ -370,6 +418,12 @@ class CameraTable extends _is.Table<int?> {
 
   late final _is.ColumnDateTime lastSeenAt;
 
+  /// Whether to look for movement.
+  late final _is.ColumnBool motionEnabled;
+
+  /// How much of the picture must change to count as movement, in percent.
+  late final _is.ColumnDouble motionLimit;
+
   _ixysaedd.BirdhouseTable get birdhouse {
     if (_birdhouse != null) return _birdhouse!;
     _birdhouse = _is.createRelationTable(
@@ -395,6 +449,8 @@ class CameraTable extends _is.Table<int?> {
     sourcePassword,
     online,
     lastSeenAt,
+    motionEnabled,
+    motionLimit,
   ];
 
   @override

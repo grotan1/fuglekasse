@@ -15,6 +15,7 @@ import 'dart:async' as _ida;
 import 'package:fuglekasse_server/src/generated/protocol.dart' as _iydbflsq;
 import 'package:serverpod/serverpod.dart' as _is;
 import '../birdhouses/camera.dart' as _iobnbbbs;
+import '../motion/motion_event.dart' as _imh1a9g7;
 
 /// A still picture from a camera. The files are on disk, see PictureStore.
 abstract class Snapshot
@@ -25,6 +26,8 @@ abstract class Snapshot
     this.camera,
     required this.takenAt,
     required this.fileKey,
+    this.motionEventId,
+    this.motionEvent,
   });
 
   factory Snapshot({
@@ -33,6 +36,8 @@ abstract class Snapshot
     _iobnbbbs.Camera? camera,
     required DateTime takenAt,
     required _is.UuidValue fileKey,
+    int? motionEventId,
+    _imh1a9g7.MotionEvent? motionEvent,
   }) = _SnapshotImpl;
 
   factory Snapshot.fromJson(Map<String, dynamic> jsonSerialization) {
@@ -48,6 +53,12 @@ abstract class Snapshot
       fileKey: _is.UuidValueJsonExtension.fromJson(
         jsonSerialization['fileKey'],
       ),
+      motionEventId: jsonSerialization['motionEventId'] as int?,
+      motionEvent: jsonSerialization['motionEvent'] == null
+          ? null
+          : _iydbflsq.Protocol().deserialize<_imh1a9g7.MotionEvent>(
+              jsonSerialization['motionEvent'],
+            ),
     );
   }
 
@@ -67,6 +78,11 @@ abstract class Snapshot
   /// Name of the files, and used in the address of the picture.
   _is.UuidValue fileKey;
 
+  int? motionEventId;
+
+  /// Set when the picture was taken because something moved.
+  _imh1a9g7.MotionEvent? motionEvent;
+
   @override
   _is.Table<int?> get table => t;
 
@@ -79,6 +95,8 @@ abstract class Snapshot
     _iobnbbbs.Camera? camera = const _UndefinedSnapshot$camera(),
     DateTime? takenAt,
     _is.UuidValue? fileKey,
+    int? motionEventId,
+    _imh1a9g7.MotionEvent? motionEvent = const _UndefinedSnapshot$motionEvent(),
   });
   @override
   Map<String, dynamic> toJson() {
@@ -89,6 +107,8 @@ abstract class Snapshot
       if (camera != null) 'camera': camera?.toJson(),
       'takenAt': takenAt.toJson(),
       'fileKey': fileKey.toJson(),
+      if (motionEventId != null) 'motionEventId': motionEventId,
+      if (motionEvent != null) 'motionEvent': motionEvent?.toJson(),
     };
   }
 
@@ -97,8 +117,14 @@ abstract class Snapshot
     return {};
   }
 
-  static SnapshotInclude include({_iobnbbbs.CameraInclude? camera}) {
-    return SnapshotInclude._(camera: camera);
+  static SnapshotInclude include({
+    _iobnbbbs.CameraInclude? camera,
+    _imh1a9g7.MotionEventInclude? motionEvent,
+  }) {
+    return SnapshotInclude._(
+      camera: camera,
+      motionEvent: motionEvent,
+    );
   }
 
   static SnapshotIncludeList includeList({
@@ -132,6 +158,11 @@ class _UndefinedSnapshot$camera extends _is.UndefinedSentinel
   const _UndefinedSnapshot$camera();
 }
 
+class _UndefinedSnapshot$motionEvent extends _is.UndefinedSentinel
+    implements _imh1a9g7.MotionEvent {
+  const _UndefinedSnapshot$motionEvent();
+}
+
 class _SnapshotImpl extends Snapshot {
   _SnapshotImpl({
     int? id,
@@ -139,12 +170,16 @@ class _SnapshotImpl extends Snapshot {
     _iobnbbbs.Camera? camera,
     required DateTime takenAt,
     required _is.UuidValue fileKey,
+    int? motionEventId,
+    _imh1a9g7.MotionEvent? motionEvent,
   }) : super._(
          id: id,
          cameraId: cameraId,
          camera: camera,
          takenAt: takenAt,
          fileKey: fileKey,
+         motionEventId: motionEventId,
+         motionEvent: motionEvent,
        );
 
   /// Returns a shallow copy of this [Snapshot]
@@ -157,6 +192,8 @@ class _SnapshotImpl extends Snapshot {
     _iobnbbbs.Camera? camera = const _UndefinedSnapshot$camera(),
     DateTime? takenAt,
     _is.UuidValue? fileKey,
+    Object? motionEventId = _Undefined,
+    _imh1a9g7.MotionEvent? motionEvent = const _UndefinedSnapshot$motionEvent(),
   }) {
     return Snapshot(
       id: id is int? ? id : this.id,
@@ -166,6 +203,10 @@ class _SnapshotImpl extends Snapshot {
           : camera,
       takenAt: takenAt ?? this.takenAt,
       fileKey: fileKey ?? this.fileKey,
+      motionEventId: motionEventId is int? ? motionEventId : this.motionEventId,
+      motionEvent: motionEvent is _is.UndefinedSentinel
+          ? this.motionEvent?.copyWith()
+          : motionEvent,
     );
   }
 }
@@ -189,6 +230,11 @@ class SnapshotUpdateTable extends _is.UpdateTable<SnapshotTable> {
         table.fileKey,
         value,
       );
+
+  _is.ColumnValue<int, int> motionEventId(int? value) => _is.ColumnValue(
+    table.motionEventId,
+    value,
+  );
 }
 
 class SnapshotTable extends _is.Table<int?> {
@@ -206,6 +252,10 @@ class SnapshotTable extends _is.Table<int?> {
       'fileKey',
       this,
     );
+    motionEventId = _is.ColumnInt(
+      'motionEventId',
+      this,
+    );
   }
 
   late final SnapshotUpdateTable updateTable;
@@ -218,6 +268,11 @@ class SnapshotTable extends _is.Table<int?> {
 
   /// Name of the files, and used in the address of the picture.
   late final _is.ColumnUuid fileKey;
+
+  late final _is.ColumnInt motionEventId;
+
+  /// Set when the picture was taken because something moved.
+  _imh1a9g7.MotionEventTable? _motionEvent;
 
   _iobnbbbs.CameraTable get camera {
     if (_camera != null) return _camera!;
@@ -232,12 +287,26 @@ class SnapshotTable extends _is.Table<int?> {
     return _camera!;
   }
 
+  _imh1a9g7.MotionEventTable get motionEvent {
+    if (_motionEvent != null) return _motionEvent!;
+    _motionEvent = _is.createRelationTable(
+      relationFieldName: 'motionEvent',
+      field: Snapshot.t.motionEventId,
+      foreignField: _imh1a9g7.MotionEvent.t.id,
+      tableRelation: tableRelation,
+      createTable: (foreignTableRelation) =>
+          _imh1a9g7.MotionEventTable(tableRelation: foreignTableRelation),
+    );
+    return _motionEvent!;
+  }
+
   @override
   List<_is.Column> get columns => [
     id,
     cameraId,
     takenAt,
     fileKey,
+    motionEventId,
   ];
 
   @override
@@ -245,19 +314,31 @@ class SnapshotTable extends _is.Table<int?> {
     if (relationField == 'camera') {
       return camera;
     }
+    if (relationField == 'motionEvent') {
+      return motionEvent;
+    }
     return null;
   }
 }
 
 class SnapshotInclude extends _is.IncludeObject {
-  SnapshotInclude._({_iobnbbbs.CameraInclude? camera}) {
+  SnapshotInclude._({
+    _iobnbbbs.CameraInclude? camera,
+    _imh1a9g7.MotionEventInclude? motionEvent,
+  }) {
     _camera = camera;
+    _motionEvent = motionEvent;
   }
 
   _iobnbbbs.CameraInclude? _camera;
 
+  _imh1a9g7.MotionEventInclude? _motionEvent;
+
   @override
-  Map<String, _is.Include?> get includes => {'camera': _camera};
+  Map<String, _is.Include?> get includes => {
+    'camera': _camera,
+    'motionEvent': _motionEvent,
+  };
 
   @override
   _is.Table<int?> get table => Snapshot.t;
@@ -286,6 +367,8 @@ class SnapshotRepository {
   const SnapshotRepository._();
 
   final attachRow = const SnapshotAttachRowRepository._();
+
+  final detachRow = const SnapshotDetachRowRepository._();
 
   /// Returns a list of [Snapshot]s matching the given query parameters.
   ///
@@ -772,6 +855,55 @@ class SnapshotAttachRowRepository {
     await session.db.updateRow<Snapshot>(
       $snapshot,
       columns: [Snapshot.t.cameraId],
+      transaction: transaction,
+    );
+  }
+
+  /// Creates a relation between the given [Snapshot] and [MotionEvent]
+  /// by setting the [Snapshot]'s foreign key `motionEventId` to refer to the [MotionEvent].
+  Future<void> motionEvent(
+    _is.DatabaseSession session,
+    Snapshot snapshot,
+    _imh1a9g7.MotionEvent motionEvent, {
+    _is.Transaction? transaction,
+  }) async {
+    if (snapshot.id == null) {
+      throw ArgumentError.notNull('snapshot.id');
+    }
+    if (motionEvent.id == null) {
+      throw ArgumentError.notNull('motionEvent.id');
+    }
+
+    var $snapshot = snapshot.copyWith(motionEventId: motionEvent.id);
+    await session.db.updateRow<Snapshot>(
+      $snapshot,
+      columns: [Snapshot.t.motionEventId],
+      transaction: transaction,
+    );
+  }
+}
+
+class SnapshotDetachRowRepository {
+  const SnapshotDetachRowRepository._();
+
+  /// Detaches the relation between this [Snapshot] and the [MotionEvent] set in `motionEvent`
+  /// by setting the [Snapshot]'s foreign key `motionEventId` to `null`.
+  ///
+  /// This removes the association between the two models without deleting
+  /// the related record.
+  Future<void> motionEvent(
+    _is.DatabaseSession session,
+    Snapshot snapshot, {
+    _is.Transaction? transaction,
+  }) async {
+    if (snapshot.id == null) {
+      throw ArgumentError.notNull('snapshot.id');
+    }
+
+    var $snapshot = snapshot.copyWith(motionEventId: null);
+    await session.db.updateRow<Snapshot>(
+      $snapshot,
+      columns: [Snapshot.t.motionEventId],
       transaction: transaction,
     );
   }

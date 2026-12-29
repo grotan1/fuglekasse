@@ -29,6 +29,10 @@ not in git.
 Press Ctrl+C to stop Serverpod, and stop the media
 server with `docker compose -f deploy/compose.yaml down`.
 
+The test camera shows a made-up nest where something moves during the first 10
+seconds of every minute. Its address is `rtsp://127.0.0.1:8654/nest`, with
+username `viewer` and password `test-camera`.
+
 To see what happens when a camera loses power, use
 `docker compose -f deploy/compose.yaml pause testcamera` and `unpause`.
 

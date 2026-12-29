@@ -7,6 +7,8 @@ fields:
   takenAt: DateTime
   ### Name of the files, and used in the address of the picture.
   fileKey: UuidValue
+  ### Set when the picture was taken because something moved.
+  motionEvent: MotionEvent?, relation(optional, onDelete=SetNull)
 indexes:
   snapshot_camera_taken_idx:
     fields: cameraId, takenAt

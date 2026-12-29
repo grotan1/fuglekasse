@@ -1,0 +1,14 @@
+### A period with movement in front of a camera.
+class: MotionEvent
+table: motion_event
+serverOnly: true
+fields:
+  camera: Camera?, relation(onDelete=Cascade)
+  startedAt: DateTime
+  ### The last movement. Null while it is still going on.
+  endedAt: DateTime?
+  ### The largest share of the picture that changed at once, in percent.
+  peakChange: double
+indexes:
+  motion_event_camera_started_idx:
+    fields: cameraId, startedAt

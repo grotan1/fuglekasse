@@ -11,3 +11,6 @@ fields:
   username: String?
   ### Null keeps the password that is already saved.
   password: String?
+  motionEnabled: bool, default=true
+  ### In percent.
+  motionLimit: double, default=0.5

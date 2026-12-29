@@ -16,6 +16,10 @@ fields:
   ### Whether MediaMTX received video at the last check.
   online: bool, default=false
   lastSeenAt: DateTime?
+  ### Whether to look for movement.
+  motionEnabled: bool, default=true
+  ### How much of the picture must change to count as movement, in percent.
+  motionLimit: double, default=0.5
 indexes:
   camera_stream_path_idx:
     fields: streamPath

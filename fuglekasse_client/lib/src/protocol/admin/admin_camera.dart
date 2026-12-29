@@ -24,6 +24,10 @@ abstract class AdminCamera
     required this.hasPassword,
     required this.online,
     this.lastSeenAt,
+    required this.motionEnabled,
+    required this.motionLimit,
+    this.motionNow,
+    this.motionPeak,
   });
 
   factory AdminCamera({
@@ -35,6 +39,10 @@ abstract class AdminCamera
     required bool hasPassword,
     required bool online,
     DateTime? lastSeenAt,
+    required bool motionEnabled,
+    required double motionLimit,
+    double? motionNow,
+    double? motionPeak,
   }) = _AdminCameraImpl;
 
   factory AdminCamera.fromJson(Map<String, dynamic> jsonSerialization) {
@@ -53,6 +61,12 @@ abstract class AdminCamera
           : _isc.DateTimeJsonExtension.fromJson(
               jsonSerialization['lastSeenAt'],
             ),
+      motionEnabled: _isc.BoolJsonExtension.fromJson(
+        jsonSerialization['motionEnabled'],
+      ),
+      motionLimit: (jsonSerialization['motionLimit'] as num).toDouble(),
+      motionNow: (jsonSerialization['motionNow'] as num?)?.toDouble(),
+      motionPeak: (jsonSerialization['motionPeak'] as num?)?.toDouble(),
     );
   }
 
@@ -72,6 +86,17 @@ abstract class AdminCamera
 
   DateTime? lastSeenAt;
 
+  bool motionEnabled;
+
+  double motionLimit;
+
+  /// How much of the picture changes now, in percent. Null when the camera is
+  /// not being watched for movement.
+  double? motionNow;
+
+  /// The most that changed at once in the last minute.
+  double? motionPeak;
+
   /// Returns a shallow copy of this [AdminCamera]
   /// with some or all fields replaced by the given arguments.
   @_isc.useResult
@@ -84,6 +109,10 @@ abstract class AdminCamera
     bool? hasPassword,
     bool? online,
     DateTime? lastSeenAt = const _isc.$UndefinedDateTime(),
+    bool? motionEnabled,
+    double? motionLimit,
+    double? motionNow,
+    double? motionPeak,
   });
   @override
   Map<String, dynamic> toJson() {
@@ -97,6 +126,10 @@ abstract class AdminCamera
       'hasPassword': hasPassword,
       'online': online,
       if (lastSeenAt != null) 'lastSeenAt': lastSeenAt?.toJson(),
+      'motionEnabled': motionEnabled,
+      'motionLimit': motionLimit,
+      if (motionNow != null) 'motionNow': motionNow,
+      if (motionPeak != null) 'motionPeak': motionPeak,
     };
   }
 
@@ -112,6 +145,10 @@ abstract class AdminCamera
       'hasPassword': hasPassword,
       'online': online,
       if (lastSeenAt != null) 'lastSeenAt': lastSeenAt?.toJson(),
+      'motionEnabled': motionEnabled,
+      'motionLimit': motionLimit,
+      if (motionNow != null) 'motionNow': motionNow,
+      if (motionPeak != null) 'motionPeak': motionPeak,
     };
   }
 
@@ -133,6 +170,10 @@ class _AdminCameraImpl extends AdminCamera {
     required bool hasPassword,
     required bool online,
     DateTime? lastSeenAt,
+    required bool motionEnabled,
+    required double motionLimit,
+    double? motionNow,
+    double? motionPeak,
   }) : super._(
          id: id,
          name: name,
@@ -142,6 +183,10 @@ class _AdminCameraImpl extends AdminCamera {
          hasPassword: hasPassword,
          online: online,
          lastSeenAt: lastSeenAt,
+         motionEnabled: motionEnabled,
+         motionLimit: motionLimit,
+         motionNow: motionNow,
+         motionPeak: motionPeak,
        );
 
   /// Returns a shallow copy of this [AdminCamera]
@@ -157,6 +202,10 @@ class _AdminCameraImpl extends AdminCamera {
     bool? hasPassword,
     bool? online,
     DateTime? lastSeenAt = const _isc.$UndefinedDateTime(),
+    bool? motionEnabled,
+    double? motionLimit,
+    Object? motionNow = _Undefined,
+    Object? motionPeak = _Undefined,
   }) {
     return AdminCamera(
       id: id ?? this.id,
@@ -169,6 +218,10 @@ class _AdminCameraImpl extends AdminCamera {
       lastSeenAt: lastSeenAt is _isc.UndefinedSentinel
           ? this.lastSeenAt
           : lastSeenAt,
+      motionEnabled: motionEnabled ?? this.motionEnabled,
+      motionLimit: motionLimit ?? this.motionLimit,
+      motionNow: motionNow is double? ? motionNow : this.motionNow,
+      motionPeak: motionPeak is double? ? motionPeak : this.motionPeak,
     );
   }
 }

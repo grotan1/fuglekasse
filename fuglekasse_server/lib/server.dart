@@ -10,6 +10,7 @@ import 'src/cameras/camera_passwords.dart';
 import 'src/cameras/media_mtx_auth_route.dart';
 import 'src/development_data.dart';
 import 'src/generated/serverpod.dart' as generated;
+import 'src/motion/motion_monitor.dart';
 import 'src/pictures/picture_address.dart';
 import 'src/pictures/picture_job.dart';
 import 'src/pictures/picture_route.dart';
@@ -49,6 +50,7 @@ void run(List<String> args) async {
         '"adminEmail" and "adminPassword" are set.',
       );
     }
+    await MotionMonitor.closeOldEvents(session);
     if (pod.runMode == ServerpodRunMode.development) {
       await addDevelopmentData(session);
     }
@@ -65,18 +67,28 @@ void _startJobs(Serverpod pod, String serverPassword) {
     CameraPasswords(pod.requiredPassword('cameraPasswordKey')),
     statusHub,
   );
+  String streamUrl(String streamPath) => rtspUrlFor(streamPath, serverPassword);
+  final motion = motionMonitor = MotionMonitor(
+    pod,
+    pictureStore,
+    statusHub,
+    streamUrl: streamUrl,
+  );
   const checkInterval = Duration(seconds: 10);
   cameraMonitorJob = RepeatingJob(
     pod,
     'Camera check',
     checkInterval,
-    monitor.check,
+    (session) async {
+      await monitor.check(session);
+      await motion.sync(session);
+    },
   )..start();
 
   final pictures = PictureJob(
     pictureStore,
     interval: pictureInterval,
-    streamUrl: (streamPath) => rtspUrlFor(streamPath, serverPassword),
+    streamUrl: streamUrl,
   );
   // Looks often, so that a new camera gets its first picture at once.
   RepeatingJob(

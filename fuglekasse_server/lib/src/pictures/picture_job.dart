@@ -3,6 +3,7 @@ import 'package:serverpod/serverpod.dart';
 import '../cameras/frame_grabber.dart';
 import '../generated/protocol.dart';
 import 'picture_store.dart';
+import 'save_picture.dart';
 
 /// Takes still pictures of each camera, and removes old ones.
 class PictureJob {
@@ -13,7 +14,8 @@ class PictureJob {
 
   final PictureStore _store;
 
-  /// The time between two pictures from the same camera.
+  /// The time between two pictures from the same camera. Those taken because of
+  /// movement come in addition.
   final Duration interval;
 
   /// Where the server itself reads a path in MediaMTX.
@@ -29,7 +31,8 @@ class PictureJob {
     for (final camera in cameras) {
       final newest = await Snapshot.db.findFirstRow(
         session,
-        where: (t) => t.cameraId.equals(camera.id!),
+        where: (t) =>
+            t.cameraId.equals(camera.id!) & t.motionEventId.equals(null),
         orderBy: (t) => t.takenAt.desc(),
       );
       final age = newest == null
@@ -50,23 +53,13 @@ class PictureJob {
 
   Future<void> _takePicture(Session session, Camera camera) async {
     final frame = await grabFrame(streamUrl(camera.streamPath));
-    final snapshot = Snapshot(
+    await savePicture(
+      session,
+      _store,
       cameraId: camera.id!,
-      takenAt: DateTime.now().toUtc(),
-      fileKey: const Uuid().v4obj(),
+      jpeg: frame.jpeg,
+      takenAt: DateTime.now(),
     );
-    await _store.save(
-      snapshot,
-      picture: frame.jpeg,
-      thumbnail: await shrinkJpeg(frame.jpeg),
-    );
-    try {
-      await Snapshot.db.insertRow(session, snapshot);
-    } catch (_) {
-      // For example because the camera was just removed.
-      await _store.delete(snapshot);
-      rethrow;
-    }
   }
 
   /// Thins out old pictures.

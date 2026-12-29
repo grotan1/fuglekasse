@@ -34,6 +34,7 @@ import 'birdhouses/birdhouse_visibility.dart' as _ie6poxz0;
 import 'birdhouses/box_status.dart' as _i6t77kub;
 import 'birdhouses/camera.dart' as _i34dlj7l;
 import 'birdhouses/stream_info.dart' as _icq6bnw1;
+import 'motion/motion_event.dart' as _ie9vew0d;
 import 'pictures/picture.dart' as _i2pmd1zt;
 import 'pictures/snapshot.dart' as _ijphdlwj;
 export 'admin/admin_birdhouse.dart';
@@ -49,6 +50,7 @@ export 'birdhouses/birdhouse_visibility.dart';
 export 'birdhouses/box_status.dart';
 export 'birdhouses/camera.dart';
 export 'birdhouses/stream_info.dart';
+export 'motion/motion_event.dart';
 export 'pictures/picture.dart';
 export 'pictures/snapshot.dart';
 
@@ -78,6 +80,7 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<_i6t77kub.BoxStatus>,
           _is.getType<_i34dlj7l.Camera>,
           _is.getType<_icq6bnw1.StreamInfo>,
+          _is.getType<_ie9vew0d.MotionEvent>,
           _is.getType<_i2pmd1zt.Picture>,
           _is.getType<_ijphdlwj.Snapshot>,
           _is.getType<_i7y7j1e9.AdminBirdhouse?>,
@@ -93,6 +96,7 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<_i6t77kub.BoxStatus?>,
           _is.getType<_i34dlj7l.Camera?>,
           _is.getType<_icq6bnw1.StreamInfo?>,
+          _is.getType<_ie9vew0d.MotionEvent?>,
           _is.getType<_i2pmd1zt.Picture?>,
           _is.getType<_ijphdlwj.Snapshot?>,
           _is.getType<List<_iftjah0s.AdminCamera>>,
@@ -119,6 +123,7 @@ class Protocol extends _is.DatabaseSerializationManager
           'BoxStatus',
           'Camera',
           'StreamInfo',
+          'MotionEvent',
           'Picture',
           'Snapshot',
         ],
@@ -264,6 +269,20 @@ class Protocol extends _is.DatabaseSerializationManager
           isNullable: true,
           dartType: 'DateTime?',
         ),
+        _isp.ColumnDefinition(
+          name: 'motionEnabled',
+          columnType: _isp.ColumnType.boolean,
+          isNullable: false,
+          dartType: 'bool',
+          columnDefault: 'true',
+        ),
+        _isp.ColumnDefinition(
+          name: 'motionLimit',
+          columnType: _isp.ColumnType.doublePrecision,
+          isNullable: false,
+          dartType: 'double',
+          columnDefault: '0.5',
+        ),
       ],
       foreignKeys: [
         _isp.ForeignKeyDefinition(
@@ -308,6 +327,77 @@ class Protocol extends _is.DatabaseSerializationManager
       managed: true,
     ),
     _isp.TableDefinition(
+      name: 'motion_event',
+      dartName: 'MotionEvent',
+      schema: 'public',
+      module: 'fuglekasse',
+      columns: [
+        _isp.ColumnDefinition(
+          name: 'id',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int?',
+          columnDefault: 'serial',
+        ),
+        _isp.ColumnDefinition(
+          name: 'cameraId',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+        ),
+        _isp.ColumnDefinition(
+          name: 'startedAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: false,
+          dartType: 'DateTime',
+        ),
+        _isp.ColumnDefinition(
+          name: 'endedAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: true,
+          dartType: 'DateTime?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'peakChange',
+          columnType: _isp.ColumnType.doublePrecision,
+          isNullable: false,
+          dartType: 'double',
+        ),
+      ],
+      foreignKeys: [
+        _isp.ForeignKeyDefinition(
+          constraintName: 'motion_event_fk_0',
+          columns: ['cameraId'],
+          referenceTable: 'camera',
+          referenceTableSchema: 'public',
+          referenceColumns: ['id'],
+          onUpdate: _isp.ForeignKeyAction.noAction,
+          onDelete: _isp.ForeignKeyAction.cascade,
+          matchType: null,
+        ),
+      ],
+      indexes: [
+        _isp.IndexDefinition(
+          indexName: 'motion_event_camera_started_idx',
+          tableSpace: null,
+          elements: [
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'cameraId',
+            ),
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'startedAt',
+            ),
+          ],
+          type: 'btree',
+          isUnique: false,
+          isPrimary: false,
+        ),
+      ],
+      managed: true,
+    ),
+    _isp.TableDefinition(
       name: 'snapshot',
       dartName: 'Snapshot',
       schema: 'public',
@@ -338,6 +428,12 @@ class Protocol extends _is.DatabaseSerializationManager
           isNullable: false,
           dartType: 'UuidValue',
         ),
+        _isp.ColumnDefinition(
+          name: 'motionEventId',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: true,
+          dartType: 'int?',
+        ),
       ],
       foreignKeys: [
         _isp.ForeignKeyDefinition(
@@ -348,6 +444,16 @@ class Protocol extends _is.DatabaseSerializationManager
           referenceColumns: ['id'],
           onUpdate: _isp.ForeignKeyAction.noAction,
           onDelete: _isp.ForeignKeyAction.cascade,
+          matchType: null,
+        ),
+        _isp.ForeignKeyDefinition(
+          constraintName: 'snapshot_fk_1',
+          columns: ['motionEventId'],
+          referenceTable: 'motion_event',
+          referenceTableSchema: 'public',
+          referenceColumns: ['id'],
+          onUpdate: _isp.ForeignKeyAction.noAction,
+          onDelete: _isp.ForeignKeyAction.setNull,
           matchType: null,
         ),
       ],
@@ -450,6 +556,9 @@ class Protocol extends _is.DatabaseSerializationManager
     if (t == _icq6bnw1.StreamInfo) {
       return _icq6bnw1.StreamInfo.fromJson(data) as T;
     }
+    if (t == _ie9vew0d.MotionEvent) {
+      return _ie9vew0d.MotionEvent.fromJson(data) as T;
+    }
     if (t == _i2pmd1zt.Picture) {
       return _i2pmd1zt.Picture.fromJson(data) as T;
     }
@@ -505,6 +614,9 @@ class Protocol extends _is.DatabaseSerializationManager
     }
     if (t == _is.getType<_icq6bnw1.StreamInfo?>()) {
       return (data != null ? _icq6bnw1.StreamInfo.fromJson(data) : null) as T;
+    }
+    if (t == _is.getType<_ie9vew0d.MotionEvent?>()) {
+      return (data != null ? _ie9vew0d.MotionEvent.fromJson(data) : null) as T;
     }
     if (t == _is.getType<_i2pmd1zt.Picture?>()) {
       return (data != null ? _i2pmd1zt.Picture.fromJson(data) : null) as T;
@@ -564,6 +676,7 @@ class Protocol extends _is.DatabaseSerializationManager
       _i6t77kub.BoxStatus => 'BoxStatus',
       _i34dlj7l.Camera => 'Camera',
       _icq6bnw1.StreamInfo => 'StreamInfo',
+      _ie9vew0d.MotionEvent => 'MotionEvent',
       _i2pmd1zt.Picture => 'Picture',
       _ijphdlwj.Snapshot => 'Snapshot',
       _ => null,
@@ -606,6 +719,8 @@ class Protocol extends _is.DatabaseSerializationManager
         return 'Camera';
       case _icq6bnw1.StreamInfo():
         return 'StreamInfo';
+      case _ie9vew0d.MotionEvent():
+        return 'MotionEvent';
       case _i2pmd1zt.Picture():
         return 'Picture';
       case _ijphdlwj.Snapshot():
@@ -675,6 +790,9 @@ class Protocol extends _is.DatabaseSerializationManager
     if (dataClassName == 'StreamInfo') {
       return deserialize<_icq6bnw1.StreamInfo>(data['data']);
     }
+    if (dataClassName == 'MotionEvent') {
+      return deserialize<_ie9vew0d.MotionEvent>(data['data']);
+    }
     if (dataClassName == 'Picture') {
       return deserialize<_i2pmd1zt.Picture>(data['data']);
     }
@@ -732,6 +850,8 @@ class Protocol extends _is.DatabaseSerializationManager
         return _icncvgiz.Birdhouse.t;
       case _i34dlj7l.Camera:
         return _i34dlj7l.Camera.t;
+      case _ie9vew0d.MotionEvent:
+        return _ie9vew0d.MotionEvent.t;
       case _ijphdlwj.Snapshot:
         return _ijphdlwj.Snapshot.t;
     }

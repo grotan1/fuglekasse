@@ -3,6 +3,7 @@ import 'package:serverpod/serverpod.dart';
 import 'birdhouses/status_hub.dart';
 import 'cameras/camera_monitor.dart';
 import 'cameras/media_mtx.dart';
+import 'motion/motion_monitor.dart';
 import 'pictures/picture_store.dart';
 import 'repeating_job.dart';
 import 'required_password.dart';
@@ -18,4 +19,5 @@ final pictureStore = PictureStore(pictureDirectory);
 
 /// Set in server.dart. Null in tests, which do not run the jobs.
 CameraMonitor? cameraMonitor;
+MotionMonitor? motionMonitor;
 RepeatingJob? cameraMonitorJob;

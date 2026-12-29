@@ -11,3 +11,5 @@ String formatTime(DateTime time) {
   final year = local.year == now.year ? '' : ' ${local.year}';
   return '${local.day} ${_months[local.month - 1]}$year $clock';
 }
+
+String formatPercent(double percent) => '${percent.toStringAsFixed(2)} %';

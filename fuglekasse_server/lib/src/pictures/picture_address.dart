@@ -21,5 +21,6 @@ Picture pictureOf(Session session, Snapshot snapshot) {
     takenAt: snapshot.takenAt,
     url: '${address()}',
     thumbnailUrl: '${address(thumbnail: true)}',
+    isMotion: snapshot.motionEventId != null,
   );
 }

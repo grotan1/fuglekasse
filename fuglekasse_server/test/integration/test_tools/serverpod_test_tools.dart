@@ -659,6 +659,7 @@ class _SnapshotEndpoint {
     _ist.TestSessionBuilder sessionBuilder,
     String slug, {
     required int limit,
+    required bool onlyMotion,
     Duration? within,
     DateTime? before,
   }) async {
@@ -676,6 +677,7 @@ class _SnapshotEndpoint {
           parameters: _ist.testObjectToJson({
             'slug': slug,
             'limit': limit,
+            'onlyMotion': onlyMotion,
             'within': within,
             'before': before,
           }),

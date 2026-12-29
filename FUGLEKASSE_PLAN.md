@@ -169,20 +169,22 @@ Visitors see them below the live player, newest first:
 |---|---|
 | **Last 20** (default) | The 20 newest pictures |
 | **Last 5 hours** | Everything from the last 5 hours, about 60 pictures plus any motion pictures |
-| **Only motion** (phase 3) | Pictures taken because something moved |
+| **Only movement** | Pictures taken because something moved |
+
+The pictures are at most 1920 pixels wide.
 
 - Clicking a thumbnail opens the full picture, with time taken and next/previous.
 - The page loads thumbnails only, and full pictures when opened. The server returns at most 100 pictures at a time, with "Show more" for older ones.
 - Pictures from private boxes go through the same access check as the video.
 
-**Storage:** keep every picture for 14 days, then one per hour. At an estimated 100 KB each, timed pictures take about 30 MB per camera per day. The interval and the number of days are settings.
+**Storage:** keep every picture for 14 days, then one per hour. With the Reolink, a picture was about 350 KB. Timed pictures then take about 100 MB per camera per day, and motion pictures at most 500 MB more. The interval and the number of days are settings.
 
 ### Motion detection
 A small detector per camera uses `ffmpeg` to look at two frames per second in low resolution, and measures how much of the picture changed since the previous one.
 
-1. **Start:** more than about 1 % of the picture changed in two frames in a row.
-2. **Ignored:** more than 60 % changed at once. That is the light switching or the sun, not a bird.
-3. **During:** save one still at the start, then at most one per minute.
+1. **Start:** more than 0.5 % of the picture changed in two frames in a row. The limit is set per camera.
+2. **Ignored:** more than 60 % changed at once, and the 5 seconds after it. That is the light switching or the sun, not a bird.
+3. **During:** save one still at the start, then at most one per minute. The still comes from the same video, so it shows what moved.
 4. **End:** no movement for 30 seconds. Start, end and amount of movement are saved as one event.
 5. The web page shows "Movement now" through the same live channel as the online status.
 
@@ -190,7 +192,13 @@ A bird that sits in the box all day moves often. Without the limits in steps 3 a
 
 Sensitivity is set per camera on the admin page, which shows the current amount of movement so that it is easy to adjust. Motion detection can also be turned off per camera.
 
-**Tested 2026-12-29** with a synthetic video: a small moving object was detected for exactly the seconds it moved, picture noise gave no false alarms, and a light change was easy to tell apart. It used about 5 % of one CPU core per camera on the development machine. Real infrared video is harder, so expect to adjust the limits.
+**Tested 2026-12-29** with a synthetic video: a small moving object was detected for exactly the seconds it moved, picture noise gave no false alarms, and a light change was easy to tell apart. It used about 5 % of one CPU core per camera on the development machine.
+
+**Tested the same day with a Reolink** outdoors at night (2560×1920, 30 fps):
+
+- Noise changed at most 0.24 % of the picture with nothing moving. Shapes of 0.5 % of the picture and larger, laid over a recorded clip, always gave more than 0.5 %.
+- The first event was a real car passing on the road.
+- It used 27 % of one CPU core and 144 MB of memory. Nearly all of it is decoding the large video, so a smaller stream from the camera makes it cheaper.
 
 The detector starts as part of Serverpod. Move it to its own pod if it uses noticeable CPU. Keep motionEye's motion detection running alongside at first and compare the two.
 
@@ -201,9 +209,9 @@ Alternative considered: Frigate can recognise that something is a bird, but it i
 | Table | Main fields |
 |---|---|
 | `Birdhouse` | name, slug, description, visibility (`public` / `private`), approximate area. An owner is added in phase 4 |
-| `Camera` | birdhouseId, streamPath (random), name, enabled, source address, username and encrypted password, online, lastSeenAt. Cameras elsewhere will also need a publishTokenHash |
-| `Snapshot` | cameraId, takenAt, fileKey. Phase 3 adds kind (`timed` / `motion`) and motionEventId |
-| `MotionEvent` _(phase 3)_ | cameraId, startedAt, endedAt, peakChange |
+| `Camera` | birdhouseId, streamPath (random), name, enabled, source address, username and encrypted password, online, lastSeenAt, motionEnabled, motionLimit. Cameras elsewhere will also need a publishTokenHash |
+| `Snapshot` | cameraId, takenAt, fileKey, motionEventId (set when something moved) |
+| `MotionEvent` | cameraId, startedAt, endedAt, peakChange |
 | `BirdhouseViewer` _(phase 4)_ | birdhouseId, userId |
 | `Sighting` _(phase 5)_ | birdhouseId, species, kind (egg, hatched, fledged, visit), note, observedAt, snapshotId |
 | `Clip` _(phase 5)_ | cameraId, startedAt, duration, storageKey, title |
@@ -212,10 +220,10 @@ Alternative considered: Frigate can recognise that something is a bird, but it i
 |---|---|---|
 | `birdhouse` | `list`, `getBySlug` | Public boxes for everyone, private boxes for owner and viewers |
 | `stream` | `open`, `watchStatus` (live updates) | Same rule |
-| `snapshot` | `list` (newest N, optionally within a time, or before a picture) | Same rule |
+| `snapshot` | `list` (newest N, optionally only motion, within a time, or before a picture) | Same rule |
 | `GET /pictures/<key>.jpg` | Web server route with the picture files | Same rule |
 | `account` | `signIn` | Everyone. There is no sign-up |
-| `motion` _(phase 3)_ | `listEvents` | Same rule |
+| `motion` _(phase 5)_ | `listEvents` | Same rule |
 | `admin` | `overview`, save and remove boxes and cameras (pausing is part of saving), `testCamera` | Signed-in users with `Scope.admin` |
 | `POST /internal/mediamtx/auth` | Web server route, not an endpoint | Inside the cluster only |
 
@@ -349,9 +357,10 @@ docker compose -f deploy/compose.yaml down      # stop
 **Checked 2026-12-29** in Chrome on the development machine, with a test camera that has a login: everything above except the real address. A frozen camera showed as offline after 19 seconds, and the video came back by itself.
 
 ### Phase 3: motion detection
-- [ ] Detector with start, end and light-change rules, tested on recorded clips from the real box
-- [ ] Motion events and motion pictures, "Movement now" on the page, and the "Only motion" choice
-- [ ] Sensitivity and on/off per camera on the admin page
+- [x] Detector with start, end and light-change rules, tested on a clip from a real camera
+- [ ] Tune it inside the real nest box
+- [x] Motion events and motion pictures, "Movement now" on the page, and the "Only motion" choice
+- [x] Sensitivity and on/off per camera on the admin page
 - [ ] Compare with motionEye for a week
 
 **Done when:** over 24 hours with the real camera, an empty box gives no more than a couple of false alarms, test movements are all found, and a full day of activity stays within the picture limits.

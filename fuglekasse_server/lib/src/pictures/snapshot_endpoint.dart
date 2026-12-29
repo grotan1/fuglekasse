@@ -12,12 +12,14 @@ class SnapshotEndpoint extends Endpoint {
 
   /// Pictures from a box, newest first.
   ///
+  /// [onlyMotion] gives those taken because something moved.
   /// [within] leaves out pictures older than that. [before] gives the pictures
   /// taken earlier than one the caller already has.
   Future<List<Picture>> list(
     Session session,
     String slug, {
     required int limit,
+    required bool onlyMotion,
     Duration? within,
     DateTime? before,
   }) async {
@@ -28,6 +30,7 @@ class SnapshotEndpoint extends Endpoint {
       session,
       where: (t) {
         var wanted = t.camera.birdhouseId.equals(birdhouse.id!);
+        if (onlyMotion) wanted &= t.motionEventId.notEquals(null);
         if (within != null) {
           wanted &= t.takenAt > DateTime.now().toUtc().subtract(within);
         }

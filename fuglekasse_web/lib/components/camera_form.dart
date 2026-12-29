@@ -5,6 +5,7 @@ import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
 
 import '../api.dart';
+import '../format.dart';
 import 'field.dart';
 
 /// Adds a camera to a box, or changes [camera].
@@ -32,6 +33,8 @@ class _CameraFormState extends State<CameraForm> {
   late var _username = component.camera?.username ?? '';
   var _password = '';
   late var _enabled = component.camera?.enabled ?? true;
+  late var _motionEnabled = component.camera?.motionEnabled ?? true;
+  late var _motionLimit = '${component.camera?.motionLimit ?? 0.5}';
 
   /// What is going on, shown on the button.
   String? _busy;
@@ -46,6 +49,9 @@ class _CameraFormState extends State<CameraForm> {
     sourceUrl: _sourceUrl,
     username: _username,
     password: _password.isEmpty ? null : _password,
+    motionEnabled: _motionEnabled,
+    // The server explains what is allowed if this is not a number.
+    motionLimit: double.tryParse(_motionLimit.trim().replaceAll(',', '.')) ?? 0,
   );
 
   Future<bool> _run(String what, Future<void> Function() work) async {
@@ -120,6 +126,23 @@ class _CameraFormState extends State<CameraForm> {
           value: _enabled,
           onChange: (value) => setState(() => _enabled = value),
         ),
+        CheckField(
+          name: 'Look for movement',
+          value: _motionEnabled,
+          onChange: (value) => setState(() => _motionEnabled = value),
+        ),
+        if (_motionEnabled)
+          Field(
+            name: 'Movement limit, in percent of the picture',
+            hint: [
+              'A lower number finds smaller movements, but also gives more false alarms.',
+              if (camera?.motionPeak case final peak?)
+                'The most in the last minute was ${formatPercent(peak)}. '
+                    'With nothing moving, the limit should be about three times that.',
+            ].join(' '),
+            value: _motionLimit,
+            onInput: (value) => _motionLimit = value,
+          ),
         if (_error case final error?) p(classes: 'error', attributes: {'role': 'alert'}, [.text(error)]),
         if (_result case final result?) _testResult(result),
         div(classes: 'choices', [

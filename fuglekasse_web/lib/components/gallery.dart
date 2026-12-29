@@ -10,13 +10,15 @@ import '../format.dart';
 
 enum _Choice {
   last20('Last 20', limit: 20),
-  last5Hours('Last 5 hours', limit: 100, within: Duration(hours: 5));
+  last5Hours('Last 5 hours', limit: 100, within: Duration(hours: 5)),
+  movement('Only movement', limit: 20, onlyMotion: true);
 
-  const _Choice(this.label, {required this.limit, this.within});
+  const _Choice(this.label, {required this.limit, this.within, this.onlyMotion = false});
 
   final String label;
   final int limit;
   final Duration? within;
+  final bool onlyMotion;
 }
 
 /// Still pictures from a box, newest first.
@@ -60,6 +62,7 @@ class _GalleryState extends State<Gallery> {
         component.slug,
         limit: choice.limit,
         within: choice.within,
+        onlyMotion: choice.onlyMotion,
         before: earlier.lastOrNull?.takenAt,
       );
       if (!mounted || load != _loads) return;
@@ -109,7 +112,9 @@ class _GalleryState extends State<Gallery> {
       else if (pictures == null)
         p(classes: 'message', [.text('Loading…')])
       else if (pictures.isEmpty)
-        p(classes: 'message', [.text('No pictures here yet.')])
+        p(classes: 'message', [
+          .text(_choice.onlyMotion ? 'No movement has been seen yet.' : 'No pictures here yet.'),
+        ])
       else ...[
         ul(classes: 'thumbnails', [
           for (final (index, picture) in pictures.indexed)
@@ -118,7 +123,7 @@ class _GalleryState extends State<Gallery> {
                 onClick: () => setState(() => _open = index),
                 [
                   img(src: picture.thumbnailUrl, alt: '', loading: MediaLoading.lazy),
-                  span([.text(formatTime(picture.takenAt))]),
+                  span([.text('${formatTime(picture.takenAt)}${picture.isMotion ? ' · movement' : ''}')]),
                 ],
               ),
             ]),

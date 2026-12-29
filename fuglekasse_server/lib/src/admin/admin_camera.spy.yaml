@@ -9,3 +9,10 @@ fields:
   hasPassword: bool
   online: bool
   lastSeenAt: DateTime?
+  motionEnabled: bool
+  motionLimit: double
+  ### How much of the picture changes now, in percent. Null when the camera is
+  ### not being watched for movement.
+  motionNow: double?
+  ### The most that changed at once in the last minute.
+  motionPeak: double?

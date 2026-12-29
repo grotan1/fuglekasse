@@ -19,6 +19,7 @@ abstract class BoxStatus
     required this.hasCamera,
     required this.online,
     this.lastSeenAt,
+    required this.moving,
     required this.viewers,
   });
 
@@ -26,6 +27,7 @@ abstract class BoxStatus
     required bool hasCamera,
     required bool online,
     DateTime? lastSeenAt,
+    required bool moving,
     required int viewers,
   }) = _BoxStatusImpl;
 
@@ -40,6 +42,7 @@ abstract class BoxStatus
           : _isc.DateTimeJsonExtension.fromJson(
               jsonSerialization['lastSeenAt'],
             ),
+      moving: _isc.BoolJsonExtension.fromJson(jsonSerialization['moving']),
       viewers: jsonSerialization['viewers'] as int,
     );
   }
@@ -52,6 +55,9 @@ abstract class BoxStatus
   /// When the camera last sent video. Null if it never has.
   DateTime? lastSeenAt;
 
+  /// Whether something is moving in front of the camera.
+  bool moving;
+
   /// How many people have the page of the box open.
   int viewers;
 
@@ -62,6 +68,7 @@ abstract class BoxStatus
     bool? hasCamera,
     bool? online,
     DateTime? lastSeenAt = const _isc.$UndefinedDateTime(),
+    bool? moving,
     int? viewers,
   });
   @override
@@ -71,6 +78,7 @@ abstract class BoxStatus
       'hasCamera': hasCamera,
       'online': online,
       if (lastSeenAt != null) 'lastSeenAt': lastSeenAt?.toJson(),
+      'moving': moving,
       'viewers': viewers,
     };
   }
@@ -82,6 +90,7 @@ abstract class BoxStatus
       'hasCamera': hasCamera,
       'online': online,
       if (lastSeenAt != null) 'lastSeenAt': lastSeenAt?.toJson(),
+      'moving': moving,
       'viewers': viewers,
     };
   }
@@ -97,11 +106,13 @@ class _BoxStatusImpl extends BoxStatus {
     required bool hasCamera,
     required bool online,
     DateTime? lastSeenAt,
+    required bool moving,
     required int viewers,
   }) : super._(
          hasCamera: hasCamera,
          online: online,
          lastSeenAt: lastSeenAt,
+         moving: moving,
          viewers: viewers,
        );
 
@@ -113,6 +124,7 @@ class _BoxStatusImpl extends BoxStatus {
     bool? hasCamera,
     bool? online,
     DateTime? lastSeenAt = const _isc.$UndefinedDateTime(),
+    bool? moving,
     int? viewers,
   }) {
     return BoxStatus(
@@ -121,6 +133,7 @@ class _BoxStatusImpl extends BoxStatus {
       lastSeenAt: lastSeenAt is _isc.UndefinedSentinel
           ? this.lastSeenAt
           : lastSeenAt,
+      moving: moving ?? this.moving,
       viewers: viewers ?? this.viewers,
     );
   }
