@@ -6,7 +6,7 @@ _Written 2026-12-29. Versions and compatibility notes were checked on that date.
 
 ## 1. Goal
 
-**First usable version:** open a web page, see a list of boxes with a recent picture of each, click one, watch it live a few seconds behind, and look through recent still pictures. The box sends one stream however many people watch.
+**First usable version:** open a web page, see a list of boxes with live video from each, click one, watch it large a few seconds behind, and look through recent still pictures. The box sends one stream however many people watch.
 
 **Later:** motion detection, private boxes, time-lapse, recordings, sighting notes, mobile apps.
 
@@ -340,7 +340,7 @@ docker compose -f deploy/compose.yaml down      # stop
 - [x] Online status with live updates, automatic reconnect, clear "offline" state with last picture
 - [x] Still picture job with thumbnails and automatic clean-up
 - [x] Picture gallery under the player: last 20 and last 5 hours
-- [ ] Try it with a real camera (a Reolink camera on the home network is available)
+- [x] Try it with a real camera: a Reolink works. Its main stream measured about 8.5 Mbit/s (2560×1920, with sound), so lower that before going online
 - [ ] Camera tokens, if any box is elsewhere
 - [ ] Image build in GitHub Actions, manifests in `deploy/k8s`, HTTPS, database backup, alert when a camera is offline for more than 10 minutes
 

@@ -10,9 +10,15 @@ import 'hls.dart';
 
 /// Plays the live video of a box and keeps trying to reconnect when it is lost.
 class LivePlayer extends StatefulComponent {
-  const LivePlayer({required this.slug, super.key});
+  const LivePlayer({required this.slug, this.preview = false, this.poster, super.key});
 
   final String slug;
+
+  /// Leaves out the buttons, for use inside a link.
+  final bool preview;
+
+  /// Address of a picture to show until the video starts.
+  final String? poster;
 
   @override
   State<LivePlayer> createState() => _LivePlayerState();
@@ -97,7 +103,8 @@ class _LivePlayerState extends State<LivePlayer> {
       video(
         key: _videoKey,
         autoplay: true,
-        controls: true,
+        controls: !component.preview,
+        poster: component.poster,
         muted: true,
         attributes: {'playsinline': ''},
         events: {

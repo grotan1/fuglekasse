@@ -4,6 +4,7 @@ import 'package:jaspr/jaspr.dart';
 import 'package:jaspr_router/jaspr_router.dart';
 
 import '../api.dart';
+import '../components/live_cover.dart';
 import '../components/loader.dart';
 
 /// All bird boxes the visitor may see.
@@ -26,16 +27,11 @@ class HomePage extends StatelessComponent {
   }
 
   Component _card(BirdhouseSummary summary) {
-    final BirdhouseSummary(birdhouse: box, :picture, :hasCamera, :online) = summary;
+    final box = summary.birdhouse;
     return Link(
       to: '/box/${box.slug}',
       child: .fragment([
-        div(classes: 'cover', [
-          if (picture != null) img(src: picture.thumbnailUrl, alt: ''),
-          span(classes: online ? 'badge live' : 'badge', [
-            .text(online ? 'Live' : (hasCamera ? 'Offline' : 'No camera')),
-          ]),
-        ]),
+        LiveCover(summary: summary),
         h2([.text(box.name)]),
         if (box.area case final area?) p(classes: 'muted', [.text(area)]),
         if (box.description case final description?) p([.text(description)]),
