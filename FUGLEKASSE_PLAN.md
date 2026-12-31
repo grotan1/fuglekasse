@@ -135,7 +135,7 @@ Start at 1280×720, 15–20 fps, 2 Mbit/s, one keyframe every 2 seconds, no audi
 ### Watching
 1. The browser calls `stream.open(boxId)` on Serverpod.
 2. Serverpod checks access and returns the HLS address. Private boxes also get a short-lived token.
-3. The player loads the stream from MediaMTX through Traefik. Safari plays HLS directly, other browsers use `hls.js`.
+3. The player loads the stream from MediaMTX through Traefik. It uses `hls.js`, or the browser's own HLS player on iPhones that are too old for it.
 4. MediaMTX asks Serverpod (`authMethod: http`) whether to allow the viewer.
 5. On an error, the player asks for a new address and retries with increasing delay.
 
@@ -340,7 +340,7 @@ docker compose -f deploy/compose.yaml down      # stop
 - [x] `birdhouse.list` shown in Jaspr, served by Serverpod through `SpaRoute`
 - [x] HLS player component playing the test video, which reconnects by itself
 
-**Done when:** one command starts the stack, and clicking a box plays video. Checked in Chrome with `tool/dev.sh`. Safari and iPhone are not tested yet.
+**Done when:** one command starts the stack, and clicking a box plays video. Checked in Chrome with `tool/dev.sh`. Safari on a Mac was tested later, and iPhone and iPad in Apple's simulator (27.3).
 
 ### Phase 2: first release, with admin page
 - [x] Close public sign-up: the template lets anyone register an account

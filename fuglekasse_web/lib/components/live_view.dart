@@ -22,6 +22,16 @@ extension type _Document(JSObject _) implements JSObject {
 /// iPhones, where the property is missing.
 final _canEnlargePage = _Document(web.document).fullscreenEnabled ?? false;
 
+extension type _Video(JSObject _) implements JSObject {
+  /// False until the video has begun to load. Missing in some browsers.
+  external bool? get webkitSupportsFullscreen;
+  external void webkitEnterFullscreen();
+}
+
+/// Whether a video can fill the screen by itself. Used where other things cannot,
+/// as on iPhones.
+final _canEnlargeVideo = _Video(web.HTMLVideoElement()).webkitSupportsFullscreen != null;
+
 /// Live video from a camera in a box when it is online, and otherwise its last
 /// picture. Changes by itself when the camera goes on or off.
 class LiveView extends StatefulComponent {
@@ -122,9 +132,14 @@ class _LiveViewState extends State<LiveView> {
   }
 
   /// The button of the browser only enlarges the video itself, and not the small
-  /// window on top of it.
+  /// window on top of it. On iPhones nothing else is possible.
   void _toggleFullscreen() {
-    if (_fullscreen) {
+    if (!_canEnlargePage) {
+      final video = _screenKey.currentNode?.querySelector(':scope > div:not(.small) video');
+      if (video != null && (_Video(video).webkitSupportsFullscreen ?? false)) {
+        _Video(video).webkitEnterFullscreen();
+      }
+    } else if (_fullscreen) {
       web.document.exitFullscreen();
     } else {
       _screenKey.currentNode?.requestFullscreen();
@@ -181,7 +196,7 @@ class _LiveViewState extends State<LiveView> {
                       slug: component.slug,
                       cameraId: shown.id,
                       preview: shown.id != camera.id,
-                      ownButtons: _canEnlargePage,
+                      ownButtons: _canEnlargePage || _canEnlargeVideo,
                     )
                   else
                     _Offline(slug: component.slug, cameraId: shown.id),
@@ -193,7 +208,7 @@ class _LiveViewState extends State<LiveView> {
                     ),
                 ],
               ),
-          if (_canEnlargePage && (camera.online || _smallId != null || _fullscreen))
+          if (_canEnlargePage ? camera.online || _smallId != null || _fullscreen : _canEnlargeVideo && camera.online)
             IconButton(
               key: const ValueKey('fullscreen'),
               classes: 'fullscreen',

@@ -9,6 +9,15 @@ import '../api.dart';
 import 'hls.dart';
 import 'icon_button.dart';
 
+extension type _Video(JSObject _) implements JSObject {
+  /// Missing in some browsers.
+  external _Tracks? get audioTracks;
+}
+
+extension type _Tracks(JSObject _) implements JSObject {
+  external int get length;
+}
+
 /// Plays the live video of a camera and keeps trying to reconnect when it is lost.
 class LivePlayer extends StatefulComponent {
   const LivePlayer({
@@ -56,6 +65,9 @@ class _LivePlayerState extends State<LivePlayer> {
   /// starts if that happens before the browser has begun to load it.
   String? _src;
   Timer? _retry;
+
+  /// Runs for a moment after the video stopped filling the screen on an iPhone.
+  Timer? _leftFullscreen;
   var _paused = false;
   var _muted = true;
   var _hasSound = false;
@@ -116,10 +128,30 @@ class _LivePlayerState extends State<LivePlayer> {
   void _togglePause() {
     final video = _videoKey.currentNode;
     if (video == null) return;
-    if (!video.paused) return video.pause();
-    // Not from where it stopped, since it is live.
+    _leftFullscreen?.cancel();
+    video.paused ? _playLive() : video.pause();
+  }
+
+  /// iPhones pause the video when it no longer fills the screen, and once more
+  /// about half a second later. Nobody expects that from live video.
+  void _onLeftFullscreen() {
+    _leftFullscreen?.cancel();
+    _leftFullscreen = Timer(const Duration(seconds: 2), () {});
+    _playLive();
+  }
+
+  void _onPause() {
+    if (_leftFullscreen?.isActive ?? false) return _playLive();
+    setState(() => _paused = true);
+  }
+
+  /// Goes on from now, and not from where it stopped.
+  void _playLive() {
+    final video = _videoKey.currentNode;
+    if (video == null) return;
     if (_hls?.liveSyncPosition case final live?) video.currentTime = live;
-    video.play();
+    // Stays paused if the browser refuses, and then the button can be used.
+    unawaited(video.play().toDart.then((_) {}, onError: (_) {}));
   }
 
   void _toggleSound() {
@@ -129,6 +161,12 @@ class _LivePlayerState extends State<LivePlayer> {
 
   void _onPlaying() {
     _retryDelay = _firstRetry;
+    // Without hls.js the browser knows whether there is sound.
+    final video = _videoKey.currentNode;
+    if (_hls == null && video != null) {
+      final hasSound = (_Video(video).audioTracks?.length ?? 0) > 0;
+      if (hasSound != _hasSound) setState(() => _hasSound = hasSound);
+    }
     if (_status != _Status.live) setState(() => _status = _Status.live);
   }
 
@@ -147,6 +185,7 @@ class _LivePlayerState extends State<LivePlayer> {
   @override
   void dispose() {
     _retry?.cancel();
+    _leftFullscreen?.cancel();
     _hls?.destroy();
     super.dispose();
   }
@@ -165,9 +204,10 @@ class _LivePlayerState extends State<LivePlayer> {
         events: {
           'playing': (_) => _onPlaying(),
           'play': (_) => setState(() => _paused = false),
-          'pause': (_) => setState(() => _paused = true),
+          'pause': (_) => _onPause(),
           'volumechange': (_) => setState(() => _muted = _videoKey.currentNode?.muted ?? true),
           'error': (_) => _onLost(),
+          'webkitendfullscreen': (_) => _onLeftFullscreen(),
         },
         [],
       ),
