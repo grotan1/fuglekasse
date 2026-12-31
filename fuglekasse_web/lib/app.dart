@@ -24,7 +24,14 @@ class App extends StatelessComponent {
         ShellRoute(
           builder: (context, state, child) => .fragment([
             header([
-              Link(to: '/', classes: 'brand', child: .text('Fuglekasse')),
+              Link(
+                to: '/',
+                classes: 'brand',
+                child: .fragment([
+                  img(src: 'icon.svg', alt: '', width: 36, height: 36),
+                  .text('Fuglekasse'),
+                ]),
+              ),
             ]),
             main_([child]),
             footer([

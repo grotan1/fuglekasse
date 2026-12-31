@@ -1,1 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path d="M16 3 3 13h3v16h20V13h3z" fill="#2f6b4f"/><circle cx="16" cy="17" r="4.5" fill="#f4f1ea"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- A great tit looking out of a bird box. -->
+  <path fill="#2f6b4f" d="M32 3 57 20.500a2 2 0 0 1 .9 1.700V26H53v32a3 3 0 0 1-3 3H14a3 3 0 0 1-3-3V26H6.100v-3.800a2 2 0 0 1 .9-1.700z"/>
+  <clipPath id="hole"><circle cx="32" cy="38" r="17"/></clipPath>
+  <g clip-path="url(#hole)">
+    <path fill="#f6f4ee" d="M0 0h64v64H0z"/>
+    <circle cx="28" cy="64" r="19" fill="#e9b93a"/>
+    <circle cx="29" cy="38" r="13" fill="#20261f"/>
+    <path fill="#20261f" d="M40 33.500 48 38l-8 3.500z"/>
+    <path fill="#f6f4ee" d="M18.500 41c0-3.500 4-5 8.500-5s8 1.500 8 4.500-3.500 6-8 6-8.500-2-8.500-5.500z"/>
+    <circle cx="35" cy="33" r="2" fill="#f6f4ee"/>
+  </g>
+</svg>
