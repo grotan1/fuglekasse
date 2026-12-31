@@ -46,12 +46,13 @@ make_settings() {
   echo
   ask web "Address that visitors open, without https:// (such as fuglekasse.example.com)" "" "$host" "$host_help"
   echo
-  echo "Only your reverse proxy may connect to Fuglekasse. Press Enter if it runs on this"
-  echo "machine. If not, write its IP address. If you have several, such as with keepalived,"
-  echo "write the own address of each machine, with commas between them."
-  ask proxies "IP addresses of the reverse proxies" 127.0.0.1 "^$ip( *, *$ip)*\$" \
-    "Write IP addresses with commas between them, such as 192.168.1.11,192.168.1.12"
-  ask port "Free port on this machine, which the proxies send visitors to" 8080 '^[1-9][0-9]{1,4}$' "Write a number, such as 8080"
+  echo "Where does your own reverse proxy run? Only that one is let in."
+  echo "  On this machine:     press Enter"
+  echo "  On another machine:  write its IP address, such as 192.168.1.11"
+  echo "  On several machines: write the IP address of each, such as 192.168.1.11,192.168.1.12"
+  ask proxies "IP address of your reverse proxy" 127.0.0.1 "^$ip( *, *$ip)*\$" \
+    "Write an IP address, or several with commas between them, such as 192.168.1.11,192.168.1.12"
+  ask port "Free port on this machine, which your reverse proxy sends visitors to" 8080 '^[1-9][0-9]{1,4}$' "Write a number, such as 8080"
   proxies=${proxies// /}
   # Only open to the network when a proxy is there.
   listen=0.0.0.0:$port

@@ -48,9 +48,9 @@ wants. The server also needs open files to take pictures.
 The same lack of limits lets one person show any number of viewers on a box.
 
 **Fixed:** the gateway allows 50 live connections and 300 requests at a time from one
-address, and 20 API requests per second. Unfinished requests stop there. The
-containers may have 65536 files open. With 1250 live connections, another visitor got
-an answer in 7 ms, and with 1100 unfinished requests in 13 ms. An attack from very
+address, and 300 API requests in 10 seconds. Unfinished requests stop there, and
+are dropped after 10 seconds. The containers may have 65536 files open. With 1250 live connections, another visitor got
+an answer in 12 ms, and with 1100 unfinished requests in 8 ms. An attack from very
 many addresses can still fill the server or the internet line.
 
 ### 2. Anyone who knows the admin's email can lock the admin out (medium)
@@ -60,8 +60,10 @@ everywhere, also with the right password. Tested. Someone can keep that up. The
 limit does stop password guessing, and an admin who is already signed in is not
 affected.
 
-**Fixed:** the gateway allows about 20 attempts from one address in 5 minutes, and the
-limit per email is raised to 50. After 30 wrong attempts from one address, the admin
+**Fixed:** the gateway allows 20 attempts from one address in 5 minutes, and the limit
+per email is raised to 50. The limit counts every way to write the sign-in address.
+Versions `48e2581` and `7fa2e7c` had a gateway with nginx that missed two of them, so
+do not use those. After 30 wrong attempts from one address, the admin
 could still sign in from another. Someone with several addresses can still do it. Use
 a long password, such as the one from `install.sh`.
 
@@ -94,7 +96,7 @@ is still no encryption between a proxy on another machine and the gateway.
 | Fuglekasse server (Debian 13) | 3 | 42 | None yet |
 | `postgres:17-alpine` | 1 | 32 | Yes, but not yet in the official image |
 | `bluenviron/mediamtx:1.23.0` | 0 | 0 | |
-| `nginx:1.30-alpine-slim` (new) | 0 | 3 | Yes, but not yet in the official image |
+| `haproxy:3.4-alpine` (new) | 0 | 1 | Yes, but not yet in the official image |
 
 The numbers for the server are different weaknesses, not packages. The critical
 ones are in `libmbedcrypto16` (CVE-2026-115490, CVE-2026-116375) and `libxml2`
@@ -124,7 +126,7 @@ A wrong password took about 35 ms for the admin's email and 9 ms for unknown
 ones. That helps someone find the email for finding 2. It is in Serverpod's own
 code.
 
-**Limited:** the difference is still there, but the gateway only allows about 20
+**Limited:** the difference is still there, but the gateway only allows 20
 attempts from one address in 5 minutes. It should be reported to Serverpod.
 
 ### 8. The containers have more rights than they need (low)
@@ -209,7 +211,7 @@ other for 15 seconds. Everything that needed the database waited too, and some
 sign-ins got error 500. No password was needed.
 
 **Fixed:** the server handles one sign-in at a time. 60 at once from 60 addresses all
-got a normal answer within 0.3 seconds, and another visitor waited 38 ms.
+got a normal answer within 0.3 seconds, and another visitor waited 29 ms.
 
 ## What held up
 

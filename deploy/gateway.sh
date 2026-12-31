@@ -7,11 +7,10 @@ set -eu
 # Connections from this machine itself come from Docker's own address.
 this_machine=$(ip route | awk '/^default/ { print $3 }')
 
-: >/tmp/trusted.conf
-: >/tmp/allowed.conf
+ALLOWED=
 for proxy in $(echo "$PROXIES" | tr ',' ' '); do
   if [ "$proxy" = 127.0.0.1 ]; then proxy=$this_machine; fi
-  echo "set_real_ip_from $proxy;" >>/tmp/trusted.conf
-  echo "$proxy 1;" >>/tmp/allowed.conf
+  ALLOWED="$ALLOWED $proxy"
 done
-exec nginx -g 'daemon off;'
+export ALLOWED="${ALLOWED# }"
+exec haproxy -W -db -f /gateway.cfg

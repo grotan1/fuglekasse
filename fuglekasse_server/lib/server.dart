@@ -31,7 +31,7 @@ void run(List<String> args) async {
     identityProviderBuilders: [
       EmailIdpConfigFromPasswords(
         // This counts everyone who tries the same email. It is higher than what
-        // deploy/gateway.conf allows from one address, so that a stranger
+        // deploy/gateway.cfg allows from one address, so that a stranger
         // cannot lock the admin out alone.
         failedLoginRateLimit: const RateLimit(
           maxAttempts: 50,

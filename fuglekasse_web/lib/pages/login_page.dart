@@ -37,7 +37,7 @@ class _LoginPageState extends State<LoginPage> {
           ? _tooMany
           : 'Feil e-post eller passord.';
     } on ServerpodClientHttpException catch (exception) {
-      // 429 comes from the limit per visitor in deploy/gateway.conf.
+      // 429 comes from the limit per visitor in deploy/gateway.cfg.
       error = exception.statusCode == 429 ? _tooMany : _noContact;
     } catch (_) {
       error = _noContact;

@@ -254,7 +254,7 @@ Local development needs no camera: `ffmpeg` loops a test video into a local Medi
 
 ## 8. Hosting
 
-Production runs in the k3s cluster, or in Docker as described in `README.md`. Both use one address: `/` is the web app, `/api/` and `/v1/websocket` the API, and `/video/` is MediaMTX. In Docker, a small nginx container (`deploy/gateway.conf`) does this. It also limits requests per visitor and adds security headers, so k3s needs the same, either from Traefik or by running the gateway there too.
+Production runs in the k3s cluster, or in Docker as described in `README.md`. Both use one address: `/` is the web app, `/api/` and `/v1/websocket` the API, and `/video/` is MediaMTX. In Docker, a small HAProxy container (`deploy/gateway.cfg`) does this. It also limits requests per visitor and adds security headers, so k3s needs the same, either from Traefik or by running the gateway there too.
 
 | Workload | Kind | Notes |
 |---|---|---|

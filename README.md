@@ -1,13 +1,28 @@
+<img src="fuglekasse_web/web/icon.svg" alt="A great tit looking out of a bird box" width="96">
+
 # Fuglekasse
 
 Live video and pictures from bird boxes. It runs as four containers:
 
 | Container | Does |
 |---|---|
-| `nginx` | The gateway. Puts everything behind one address, and limits how much each visitor can ask for |
+| `haproxy` | The gateway, a reverse proxy that is included. Puts everything behind one address, and limits how much each visitor can ask for |
 | `ghcr.io/grotan1/fuglekasse` | The web app, the admin page and the API |
 | `bluenviron/mediamtx` | Gets video from the cameras and sends it to viewers |
 | `postgres` | Stores boxes, cameras and settings |
+
+Visitors go through two proxies:
+
+```
+Visitor ── HTTPS ──> your reverse proxy ── HTTP ──> gateway ──┬─ /        web page
+                                                              ├─ /api/    API
+                                                              └─ /video/  video
+```
+
+- **Your reverse proxy** is not included. It has the domain name and the certificate,
+  and can run on the same machine or on others. Step 5 shows how to set it up.
+- **The gateway** is included and needs no setup. It is the only container that can be
+  reached from outside, and it only answers your reverse proxy.
 
 See [FUGLEKASSE_PLAN.md](FUGLEKASSE_PLAN.md) for the design and what comes next.
 
@@ -24,8 +39,8 @@ See [FUGLEKASSE_PLAN.md](FUGLEKASSE_PLAN.md) for the design and what comes next.
   docker compose version
   ```
 
-- A domain name, and ports 80 and 443 open from the internet to your reverse
-  proxy. Step 5 shows an easy proxy if you do not have one.
+- A domain name, and your own reverse proxy for HTTPS, with ports 80 and 443 open to
+  it from the internet. Step 5 shows an easy one if you do not have any.
 - For each camera: its IP address, username and password. It must send H.264.
 
 ### 2. Choose an address
@@ -52,10 +67,22 @@ It asks five questions:
 | Question | What to answer | For example |
 |---|---|---|
 | Address that visitors open | The address from step 2, without `https://` | `fuglekasse.example.com` |
-| IP addresses of the reverse proxies | Press Enter if the proxy runs on this machine. If not, write its IP address. For several proxies, such as with keepalived, write the own address of each machine with commas between them, not only the shared one | `192.168.1.11,192.168.1.12` |
-| Free port on this machine | The port that the proxies send visitors to | `8080` |
+| IP address of your reverse proxy | Depends on where it runs, see below | `192.168.1.11` |
+| Free port on this machine | The port that your reverse proxy sends visitors to | `8080` |
 | Folder for the pictures | A folder on this machine with room for them. It is made if it does not exist | `/srv/fuglekasse` |
 | Your email | What you sign in to the admin page with. Nothing is sent to it | `you@example.com` |
+
+The gateway only lets your own reverse proxy in, so it must know which IP address the
+proxy connects from:
+
+| Your reverse proxy runs on | Answer |
+|---|---|
+| This machine | Press Enter |
+| Another machine | The IP address of that machine: `192.168.1.11` |
+| Several machines | The IP address of each one: `192.168.1.11,192.168.1.12` |
+
+If several machines share an extra IP address, for example with keepalived, leave that
+one out. The proxies connect from their own addresses.
 
 Then the script makes random passwords, downloads the containers, starts them and
 waits until they are ready. The answers and passwords are saved in `deploy/.env`,
@@ -66,7 +93,8 @@ it has already saved.
 
 ### 5. Set up HTTPS
 
-Make your reverse proxy send the address to this machine, on the port from step 4.
+Make your own reverse proxy send the address to the gateway: this machine, on the port
+from step 4. One entry is enough, since the gateway sorts out the rest.
 It must allow WebSockets, and pass on the visitor's address in `X-Forwarded-For`,
 since there are limits per visitor. With several proxies, set up all of them the same
 way.

@@ -17,15 +17,15 @@ services:
   # The only one that can be reached from outside.
   gateway:
     <<: *common
-    image: nginx:1.30-alpine-slim
-    user: nginx
+    image: haproxy:3.4-alpine
+    user: haproxy
     depends_on:
       server:
         condition: service_healthy
     ports:
       - "${LISTEN:-127.0.0.1:8080}:8080"
     volumes:
-      - ./gateway.conf:/etc/nginx/nginx.conf:ro
+      - ./gateway.cfg:/gateway.cfg:ro
       - ./gateway.sh:/gateway.sh:ro
     entrypoint: ["sh", "/gateway.sh"]
     environment:
