@@ -13,7 +13,8 @@ Usage: ./manage.sh COMMAND
   stop              Stop. Nothing is deleted
   restart           Stop and start
   status            Show what is running
-  logs [NAME]       Follow the log of server, mediamtx or postgres
+  logs [NAME]       Follow the log of gateway, server, mediamtx
+                    or postgres
   update [VERSION]  Get the newest version, or change to another one,
                     such as sha-d4aa81b or latest
   backup [FOLDER]   Save the database and the settings, but not the pictures

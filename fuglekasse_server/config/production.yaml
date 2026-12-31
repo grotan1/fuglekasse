@@ -3,7 +3,7 @@
 
 apiServer:
   port: 8080
-  publicHost: api.fuglekasse.example.com
+  publicHost: fuglekasse.example.com
   publicPort: 443
   publicScheme: https
 

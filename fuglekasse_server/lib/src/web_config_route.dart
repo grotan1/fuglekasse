@@ -7,13 +7,13 @@ import 'package:serverpod/serverpod.dart';
 class WebConfigRoute extends Route {
   WebConfigRoute(this._apiUrl);
 
-  final Uri _apiUrl;
+  final String _apiUrl;
 
   @override
   Future<Result> handleCall(Session session, Request request) async =>
       Response.ok(
         body: Body.fromString(
-          'var fuglekasseApiUrl = ${jsonEncode('$_apiUrl')};\n',
+          'var fuglekasseApiUrl = ${jsonEncode(_apiUrl)};\n',
           mimeType: MimeType.parse('text/javascript'),
         ),
         headers: Headers.build((headers) {

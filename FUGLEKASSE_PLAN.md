@@ -254,7 +254,7 @@ Local development needs no camera: `ffmpeg` loops a test video into a local Medi
 
 ## 8. Hosting
 
-Production runs in the k3s cluster. Docker Compose is only for local development.
+Production runs in the k3s cluster, or in Docker as described in `README.md`. Both use one address: `/` is the web app, `/api/` and `/v1/websocket` the API, and `/video/` is MediaMTX. In Docker, a small nginx container (`deploy/gateway.conf`) does this. It also limits requests per visitor and adds security headers, so k3s needs the same, either from Traefik or by running the gateway there too.
 
 | Workload | Kind | Notes |
 |---|---|---|
@@ -275,6 +275,7 @@ Production runs in the k3s cluster. Docker Compose is only for local development
 | 443 TCP | Web, API and video | Yes |
 | 80 TCP | Certificates and redirect | Yes |
 | 8189 UDP | Incoming video from boxes elsewhere | Only if there are such boxes. Does **not** go through Traefik |
+| 8080 | The gateway in Docker, only for the reverse proxies | **No** |
 | 8554, 8888 | RTSP and direct HLS in MediaMTX | **No** |
 | 5432, 9997, Serverpod Insights | Database, MediaMTX API, admin | **No** |
 
@@ -291,7 +292,7 @@ If port 8189 is used, it needs its own `LoadBalancer` service, because it bypass
 - A saved camera password is never sent back to the browser, not even to the admin. It can only be replaced.
 - Only accept `rtsp://` and `rtsps://` camera addresses, so the form cannot be used to reach other services in the homelab.
 - MediaMTX's control API can show camera addresses with passwords. Allow only Serverpod to reach it.
-- Limit login attempts, since the admin page is reachable from the internet.
+- Limit login attempts per visitor, since the admin page is reachable from the internet. A limit per email alone lets a stranger lock the admin out. Findings from the security scan are in `SECURITY_SCAN.md`.
 - The admin login is set with the secrets `adminEmail` and `adminPassword`. Changing them and restarting replaces the login and signs the old one out.
 - Sign-in is kept in a cookie that scripts cannot read. Production needs `authCookie` and `allowedOrigins` in `config/production.yaml`.
 - Do not route `/internal/*` in Traefik. Keep secrets out of git.

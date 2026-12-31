@@ -7,6 +7,8 @@ import 'package:serverpod_auth_idp_server/providers/email.dart';
 /// This is on purpose not one of Serverpod's ready-made email endpoints. Those
 /// also let anyone register an account.
 class AccountEndpoint extends Endpoint {
+  static Future<void> _previous = Future.value();
+
   /// Throws [EmailAccountLoginException] if the login is wrong, or after too
   /// many attempts.
   @unauthenticatedClientCall
@@ -14,9 +16,17 @@ class AccountEndpoint extends Endpoint {
     Session session, {
     required String email,
     required String password,
-  }) => AuthServices.instance.emailIdp.login(
-    session,
-    email: email,
-    password: password,
-  );
+  }) {
+    // One at a time. Each uses two database connections, so many at once would
+    // take them all and then wait for each other.
+    final result = _previous.then(
+      (_) => AuthServices.instance.emailIdp.login(
+        session,
+        email: email,
+        password: password,
+      ),
+    );
+    _previous = result.then((_) {}, onError: (_) {});
+    return result;
+  }
 }

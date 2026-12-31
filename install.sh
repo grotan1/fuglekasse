@@ -27,30 +27,46 @@ random() {
   od -An -N "$1" -tx1 /dev/urandom | tr -d ' \n'
 }
 
+# The value of a saved setting.
+setting() {
+  sed -n "s/^$1=//p" "$settings" | tail -n 1 | tr -d "'\""
+}
+
 compose() {
   docker compose -f deploy/compose.container.yaml "$@"
 }
 
 make_settings() {
-  local web api video folder email
+  local web proxies port listen folder email
+  local ip='([0-9]{1,3}\.){3}[0-9]{1,3}(/[0-9]{1,2})?'
   local host='^([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z0-9-]+$'
   local host_help='Write only the name in small letters, such as fuglekasse.example.com'
 
-  echo "Three addresses are needed. Press Enter to use the one in brackets."
-  ask web "Web page" "" "$host" "$host_help"
-  ask api "API" "api.$web" "$host" "$host_help"
-  ask video "Video" "video.$web" "$host" "$host_help"
+  echo "Five questions. Press Enter to use the answer in brackets."
   echo
-  ask folder "Folder for the pictures" /srv/fuglekasse "^/[^'\"\$\\:]+$" "Write the whole path, starting with /"
-  ask email "Your email, to sign in with" "" "^[^[:space:]@'\"\$\\]+@[^[:space:]@'\"\$\\]+$" "That is not an email address"
+  ask web "Address that visitors open, without https:// (such as fuglekasse.example.com)" "" "$host" "$host_help"
+  echo
+  echo "Only your reverse proxy may connect to Fuglekasse. Press Enter if it runs on this"
+  echo "machine. If not, write its IP address. If you have several, such as with keepalived,"
+  echo "write the own address of each machine, with commas between them."
+  ask proxies "IP addresses of the reverse proxies" 127.0.0.1 "^$ip( *, *$ip)*\$" \
+    "Write IP addresses with commas between them, such as 192.168.1.11,192.168.1.12"
+  ask port "Free port on this machine, which the proxies send visitors to" 8080 '^[1-9][0-9]{1,4}$' "Write a number, such as 8080"
+  proxies=${proxies// /}
+  # Only open to the network when a proxy is there.
+  listen=0.0.0.0:$port
+  [[ $proxies == 127.0.0.1 ]] && listen=127.0.0.1:$port
+  echo
+  ask folder "Folder on this machine for the pictures" /srv/fuglekasse "^/[^'\"\$\\:]+$" "Write the whole path, starting with /"
+  ask email "Your email, to sign in to the admin page with" "" "^[^[:space:]@'\"\$\\]+@[^[:space:]@'\"\$\\]+$" "That is not an email address"
 
   # Only the owner may read it, since it has all the passwords.
   (
     umask 077
     cat >"$settings.new" <<EOF
 WEB_HOST=$web
-API_HOST=$api
-VIDEO_HOST=$video
+PROXIES=$proxies
+LISTEN=$listen
 PICTURE_FOLDER='$folder'
 ADMIN_EMAIL='$email'
 ADMIN_PASSWORD=$(random 12)
@@ -94,7 +110,7 @@ else
   make_settings
 fi
 
-folder=$(sed -n 's/^PICTURE_FOLDER=//p' "$settings" | tail -n 1 | tr -d "'\"")
+folder=$(setting PICTURE_FOLDER)
 make_folder "$folder"
 compose pull
 
@@ -109,7 +125,8 @@ fi
 cat <<EOF
 
 What is left:
-  1. Send the three addresses to this machine with HTTPS. See step 5 in README.md.
+  1. Make your reverse proxy send https://$(setting WEB_HOST) to
+     port $(setting LISTEN | cut -d: -f2) on this machine. See step 5 in README.md.
   2. Open the web page, choose Administrer at the bottom, and sign in.
      The email and password are ADMIN_EMAIL and ADMIN_PASSWORD in $settings
 EOF

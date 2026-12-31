@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
-import '../video_config.dart';
+import '../addresses.dart';
 
 /// Talks to MediaMTX's control API.
 /// See https://github.com/bluenviron/mediamtx/blob/v1.23.0/api/openapi.yaml

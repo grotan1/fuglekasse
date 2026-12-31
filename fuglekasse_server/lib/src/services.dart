@@ -1,5 +1,6 @@
 import 'package:serverpod/serverpod.dart';
 
+import 'addresses.dart';
 import 'birdhouses/status_hub.dart';
 import 'cameras/camera_monitor.dart';
 import 'cameras/media_mtx.dart';
@@ -7,7 +8,6 @@ import 'motion/motion_monitor.dart';
 import 'pictures/picture_store.dart';
 import 'repeating_job.dart';
 import 'required_password.dart';
-import 'video_config.dart';
 
 /// Parts that live as long as the server and are shared by the endpoints.
 final statusHub = StatusHub();

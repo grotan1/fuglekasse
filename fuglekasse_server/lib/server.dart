@@ -5,6 +5,7 @@ import 'package:serverpod_auth_idp_server/core.dart';
 import 'package:serverpod_auth_idp_server/providers/email.dart';
 
 import 'src/accounts/admin_account.dart';
+import 'src/addresses.dart';
 import 'src/cameras/camera_monitor.dart';
 import 'src/cameras/camera_passwords.dart';
 import 'src/cameras/media_mtx_auth_route.dart';
@@ -19,7 +20,6 @@ import 'src/repeating_job.dart';
 import 'src/required_password.dart';
 import 'src/services.dart';
 import 'src/settings/settings_store.dart';
-import 'src/video_config.dart';
 import 'src/web_config_route.dart';
 
 /// The starting point of the Serverpod server.
@@ -28,7 +28,17 @@ void run(List<String> args) async {
 
   pod.initializeAuthServices(
     tokenManagerBuilders: [JwtConfigFromPasswords()],
-    identityProviderBuilders: [EmailIdpConfigFromPasswords()],
+    identityProviderBuilders: [
+      EmailIdpConfigFromPasswords(
+        // This counts everyone who tries the same email. It is higher than what
+        // deploy/gateway.conf allows from one address, so that a stranger
+        // cannot lock the admin out alone.
+        failedLoginRateLimit: const RateLimit(
+          maxAttempts: 50,
+          timeframe: Duration(minutes: 5),
+        ),
+      ),
+    ],
   );
 
   final serverPassword = pod.requiredPassword('mediaMtxPassword');
@@ -37,14 +47,7 @@ void run(List<String> args) async {
     '/internal/mediamtx/auth',
   );
   pod.webServer.addRoute(PictureRoute(pictureStore), picturePath);
-  final api = pod.config.apiServer;
-  final apiUrl = Uri(
-    scheme: api.publicScheme,
-    host: api.publicHost,
-    port: api.publicPort,
-    path: '/',
-  );
-  pod.webServer.addRoute(WebConfigRoute(apiUrl), '/config.js');
+  pod.webServer.addRoute(WebConfigRoute(apiBaseUrl), '/config.js');
   _addWebApp(pod);
 
   await pod.start();

@@ -28,6 +28,10 @@ class App extends StatelessComponent {
             ]),
             main_([child]),
             footer([
+              div([
+                p([.text('© ${DateTime.now().year} Fuglekasse - Alle rettigheter forbeholdt')]),
+                p([.text('Utviklet med ❤️ av Geir Rune Grøtan')]),
+              ]),
               Link(to: '/admin', child: .text('Administrer')),
             ]),
           ]),

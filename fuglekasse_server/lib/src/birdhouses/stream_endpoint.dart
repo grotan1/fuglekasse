@@ -1,8 +1,8 @@
 import 'package:serverpod/serverpod.dart';
 
+import '../addresses.dart';
 import '../generated/protocol.dart';
 import '../services.dart';
-import '../video_config.dart';
 import 'birdhouse_access.dart';
 
 /// Gives players access to live video.

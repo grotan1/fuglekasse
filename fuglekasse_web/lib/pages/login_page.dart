@@ -19,6 +19,9 @@ class _LoginPageState extends State<LoginPage> {
   var _busy = false;
   String? _error;
 
+  static const _tooMany = 'For mange forsøk. Vent noen minutter og prøv igjen.';
+  static const _noContact = 'Får ikke kontakt med serveren. Prøv igjen.';
+
   Future<void> _signIn() async {
     if (_busy) return;
     setState(() {
@@ -31,10 +34,13 @@ class _LoginPageState extends State<LoginPage> {
       await api.auth.updateSignedInUser(account);
     } on EmailAccountLoginException catch (exception) {
       error = exception.reason == EmailAccountLoginExceptionReason.tooManyAttempts
-          ? 'For mange forsøk. Vent noen minutter og prøv igjen.'
+          ? _tooMany
           : 'Feil e-post eller passord.';
+    } on ServerpodClientHttpException catch (exception) {
+      // 429 comes from the limit per visitor in deploy/gateway.conf.
+      error = exception.statusCode == 429 ? _tooMany : _noContact;
     } catch (_) {
-      error = 'Får ikke kontakt med serveren. Prøv igjen.';
+      error = _noContact;
     }
     if (!mounted) return;
     setState(() {

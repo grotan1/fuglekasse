@@ -2,6 +2,9 @@ import 'dart:io';
 
 final _environment = Platform.environment;
 
+/// Where browsers reach the API. Set `API_BASE_URL` outside development.
+final apiBaseUrl = _environment['API_BASE_URL'] ?? 'http://localhost:8080/';
+
 /// Where browsers reach MediaMTX. Set `VIDEO_BASE_URL` outside development.
 final _videoBaseUrl = _environment['VIDEO_BASE_URL'] ?? 'http://localhost:8888';
 

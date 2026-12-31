@@ -2,8 +2,8 @@ import 'dart:convert';
 
 import 'package:serverpod/serverpod.dart';
 
+import '../addresses.dart';
 import '../birdhouses/birdhouse_access.dart';
-import '../video_config.dart';
 
 /// MediaMTX asks here before it lets anyone watch, send video or use its
 /// control API.

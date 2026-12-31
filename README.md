@@ -1,9 +1,10 @@
 # Fuglekasse
 
-Live video and pictures from bird boxes. It runs as three containers:
+Live video and pictures from bird boxes. It runs as four containers:
 
 | Container | Does |
 |---|---|
+| `nginx` | The gateway. Puts everything behind one address, and limits how much each visitor can ask for |
 | `ghcr.io/grotan1/fuglekasse` | The web app, the admin page and the API |
 | `bluenviron/mediamtx` | Gets video from the cameras and sends it to viewers |
 | `postgres` | Stores boxes, cameras and settings |
@@ -14,7 +15,7 @@ See [FUGLEKASSE_PLAN.md](FUGLEKASSE_PLAN.md) for the design and what comes next.
 
 ### 1. Check that you have what you need
 
-- A Linux machine with an amd64 processor, on the same network as the cameras.
+- A Linux machine with an amd64 processor, on a network that can reach the cameras.
 - [Docker Engine](https://docs.docker.com/engine/install/) with Docker Compose.
   Both of these must answer:
 
@@ -24,19 +25,14 @@ See [FUGLEKASSE_PLAN.md](FUGLEKASSE_PLAN.md) for the design and what comes next.
   ```
 
 - A domain name, and ports 80 and 443 open from the internet to your reverse
-  proxy.
+  proxy. Step 5 shows an easy proxy if you do not have one.
 - For each camera: its IP address, username and password. It must send H.264.
 
-### 2. Choose three addresses
+### 2. Choose an address
 
-They must be subdomains of the same domain, or signing in does not work. Make
-all three point to your reverse proxy in DNS.
-
-| Address, for example | Port | Used for |
-|---|---|---|
-| `fuglekasse.example.com` | 8082 | Web page |
-| `api.fuglekasse.example.com` | 8080 | API |
-| `video.fuglekasse.example.com` | 8888 | Video |
+Choose the address that visitors will open, for example `fuglekasse.example.com`,
+and make it point to your reverse proxy in DNS. The web page, the API and the video
+all use this one.
 
 ### 3. Get the files
 
@@ -51,30 +47,37 @@ cd fuglekasse
 ./install.sh
 ```
 
-It asks for the three addresses, a folder for the pictures and your email. Then
-it makes random passwords, downloads the containers, starts them and waits until
-they are ready. The answers and passwords are saved in `deploy/.env`, which is
-not in git.
+It asks five questions:
+
+| Question | What to answer | For example |
+|---|---|---|
+| Address that visitors open | The address from step 2, without `https://` | `fuglekasse.example.com` |
+| IP addresses of the reverse proxies | Press Enter if the proxy runs on this machine. If not, write its IP address. For several proxies, such as with keepalived, write the own address of each machine with commas between them, not only the shared one | `192.168.1.11,192.168.1.12` |
+| Free port on this machine | The port that the proxies send visitors to | `8080` |
+| Folder for the pictures | A folder on this machine with room for them. It is made if it does not exist | `/srv/fuglekasse` |
+| Your email | What you sign in to the admin page with. Nothing is sent to it | `you@example.com` |
+
+Then the script makes random passwords, downloads the containers, starts them and
+waits until they are ready. The answers and passwords are saved in `deploy/.env`,
+which is not in git.
 
 If something goes wrong, fix it and run the script again. It keeps the settings
 it has already saved.
 
 ### 5. Set up HTTPS
 
-Your reverse proxy must send each address to its port, and allow WebSockets. If
-you do not have a proxy, [Caddy](https://caddyserver.com/docs/install) is an easy
-one, since it gets the certificates by itself. When it runs on the same machine,
-this is all it needs in `/etc/caddy/Caddyfile`:
+Make your reverse proxy send the address to this machine, on the port from step 4.
+It must allow WebSockets, and pass on the visitor's address in `X-Forwarded-For`,
+since there are limits per visitor. With several proxies, set up all of them the same
+way.
+
+If you do not have a proxy, [Caddy](https://caddyserver.com/docs/install) is an easy
+one. It does both, and gets the certificate by itself. When it runs on the same
+machine, this is all it needs in `/etc/caddy/Caddyfile`:
 
 ```
 fuglekasse.example.com {
-	reverse_proxy localhost:8082
-}
-api.fuglekasse.example.com {
-	reverse_proxy localhost:8080
-}
-video.fuglekasse.example.com {
-	reverse_proxy localhost:8888
+	reverse_proxy 127.0.0.1:8080
 }
 ```
 
@@ -108,7 +111,7 @@ The video is on the web page after a few seconds.
 | Command | Does |
 |---|---|
 | `./manage.sh status` | Shows what is running |
-| `./manage.sh logs server` | Follows the log. Also `mediamtx` and `postgres` |
+| `./manage.sh logs server` | Follows the log. Also `gateway`, `mediamtx` and `postgres` |
 | `./manage.sh stop` | Stops everything. Nothing is deleted |
 | `./manage.sh start` | Starts it, also after a change in `deploy/.env` |
 | `./manage.sh restart` | Stops and starts |
@@ -176,8 +179,14 @@ cp backups/2026-12-31-120000/env deploy/.env
 
 ## Good to know
 
-- Only open the three ports above to others. Port 8081 of the server and ports
-  8554 and 9997 of MediaMTX are for internal use, and are not published.
+- The gateway only answers the reverse proxies in `PROXIES` in `deploy/.env`. To add
+  one, write it there, with commas between them, and run `./manage.sh start`. If the
+  first proxy was on this machine, also change `LISTEN` from `127.0.0.1:8080` to
+  `0.0.0.0:8080`.
+- Nothing is encrypted between the proxies and the gateway, so keep them on a network
+  you trust. The other containers cannot be reached from outside.
+- The gateway logs requests that failed, with the visitor's address:
+  `./manage.sh logs gateway`.
 - Run only one copy of the server.
 - Sound from the cameras is not sent to visitors, unless you turn it on for a
   camera on the admin page.

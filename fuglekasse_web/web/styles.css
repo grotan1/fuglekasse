@@ -35,7 +35,17 @@ p { margin: .25rem 0; }
 .muted { color: var(--muted); }
 .online { color: var(--accent); }
 .error { color: var(--error); }
-footer { font-size: .9rem; color: var(--muted); }
+footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: .5rem 2rem;
+  margin-top: 2rem;
+  border-top: 1px solid var(--border);
+  font-size: .9rem;
+  color: var(--muted);
+}
+footer p { margin: 0; }
 h3, h4 { margin: 0; font-size: 1rem; }
 .message { padding: 2rem 0; color: var(--muted); }
 
