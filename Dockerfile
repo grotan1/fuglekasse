@@ -15,10 +15,14 @@ COPY . .
 RUN tool/build_web.sh
 RUN cd fuglekasse_server && dart build cli --target bin/main.dart --output /out
 
-FROM debian:trixie-slim
 # ffmpeg takes the pictures and looks for movement.
-RUN apt-get update \
-  && apt-get install -y --no-install-recommends ca-certificates ffmpeg \
+FROM debian:trixie-slim AS ffmpeg
+COPY tool/build_ffmpeg.sh /
+RUN /build_ffmpeg.sh
+
+FROM debian:trixie-slim
+RUN --mount=from=ffmpeg,source=/out,target=/ffmpeg apt-get update \
+  && apt-get install -y --no-install-recommends ca-certificates /ffmpeg/ffmpeg.deb \
   && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app

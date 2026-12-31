@@ -8,13 +8,14 @@ read files or get at the cameras. The weak side was availability: one machine co
 keep everyone else out, and anyone who knew the admin's email could lock the admin
 out. Everything that was found is fixed, apart from two:
 
-- Number 5: `ffmpeg` brings packages with known weaknesses that Debian has not fixed.
+- Number 5: far fewer now, but some packages still have known weaknesses that Debian
+  has not fixed.
 - Number 2: several addresses together can still lock the admin out for a while.
 
 The fixes were tested with the same attacks.
 
 The numbered texts below describe how it was before each fix. Findings 7, 8 and 11 to 17
-were fixed in version 0.9.1.
+were fixed in version 0.9.1, and most of 5 in 0.9.2.
 
 ## Findings
 
@@ -24,7 +25,7 @@ were fixed in version 0.9.1.
 | 2 | Medium | Anyone who knows the admin's email can lock the admin out | Fixed for one attacker |
 | 3 | Medium | No security headers on the web page | Fixed |
 | 4 | Medium | Three ports without encryption are open on all networks | Fixed |
-| 5 | Medium | The server image has packages with known weaknesses and no fix yet | Open |
+| 5 | Medium | The server image has packages with known weaknesses and no fix yet | Mostly fixed |
 | 6 | Low | The internal sign-in check for MediaMTX is on the public port | Fixed |
 | 7 | Low | The response time shows whether an email has an account | Fixed |
 | 8 | Low | The containers have more rights than they need | Fixed |
@@ -111,8 +112,27 @@ are in `gosu`, a small program that only runs at start.
 `latest` is built again every week, so it gets fixes from Debian when they exist. Run
 `./manage.sh update` now and then to get them, also for the other containers.
 
-**Fix:** scan the image in the workflow. A smaller `ffmpeg` with only what is needed
-would remove most of the list.
+**Mostly fixed:** Fuglekasse builds its own `ffmpeg` from Debian's source, with only
+what it needs. That removed about 200 packages, and `libmbedcrypto16` and `libxml2`
+with them:
+
+| Server image | Before | Now |
+|---|---|---|
+| Critical | 3 | 0 |
+| High | 42 | 17 |
+| All known weaknesses | 452 | 229 |
+| Packages | 287 | 81 |
+| Size | 781 MB | 163 MB |
+
+The 17 are in basic parts of Debian, such as `util-linux`, `perl-base` and
+`libsqlite3-0`, and Debian has no fix yet. Of the 229, 83 are listed for `ffmpeg`,
+because scanners only look at its version. 66 of those are in files that are not built.
+Most of the rest need formats or settings that Fuglekasse does not use, but at least one
+applies: a camera that has been taken over can keep one CPU core busy by sending
+`ffmpeg` in circles (CVE-2026-107696).
+
+The [release page](https://github.com/grotan1/fuglekasse/releases) shows which weaknesses
+each weekly build fixes. It does not warn about new ones, so scan the image now and then.
 
 ### 6. The internal check for MediaMTX is on the public port (low)
 

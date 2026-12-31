@@ -3,6 +3,7 @@
 *
 !pubspec.yaml
 !pubspec.lock
+!tool/build_ffmpeg.sh
 !tool/build_web.sh
 !fuglekasse_client/pubspec.yaml
 !fuglekasse_client/lib
