@@ -2,7 +2,24 @@
 
 # Fuglekasse
 
-Live video and pictures from bird boxes. It runs as four containers:
+Live video and pictures from bird boxes, on your own server. The web page is in
+Norwegian.
+
+![A bird box with live video from two cameras, one of them in a small window](docs/bird-box.png)
+
+| Front page | Admin page |
+|---|---|
+| ![Two bird boxes with live video](docs/front-page.png) | ![Boxes with their cameras](docs/admin.png) |
+
+| On a phone, in dark mode | Looking through the pictures |
+|---|---|
+| <img src="docs/phone.png" alt="A bird box on a phone" width="300"> | <img src="docs/phone-picture.png" alt="One picture, with the others in a strip below" width="300"> |
+
+The birds in these pictures are drawn, and play as video from test cameras.
+
+## How it works
+
+It runs as four containers:
 
 | Container | Does |
 |---|---|
