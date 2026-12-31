@@ -105,11 +105,11 @@ and JPEG from cameras the admin has added, so they are hard to reach. A camera
 that has been taken over is the most likely way in. In the database image, most
 are in `gosu`, a small program that only runs at start.
 
-Images are only built when code is pushed, so fixes from Debian do not arrive by
-themselves.
+`latest` is built again every week, so it gets fixes from Debian when they exist. Run
+`./manage.sh update` now and then to get them, also for the other containers.
 
-**Fix:** build the image again every week, and scan it in the workflow. A smaller
-`ffmpeg` with only what is needed would remove most of the list.
+**Fix:** scan the image in the workflow. A smaller `ffmpeg` with only what is needed
+would remove most of the list.
 
 ### 6. The internal check for MediaMTX is on the public port (low)
 

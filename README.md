@@ -172,16 +172,44 @@ git pull
 ./manage.sh update
 ```
 
-The database is updated when the server starts. Every push to `main` makes a new
-`latest`. To use a certain version, and stay on it, give a tag from GitHub:
+The database is updated when the server starts.
+
+### Versions
+
+| Version | What it is |
+|---|---|
+| `latest` | The newest finished version, from the branch `main`. Built again every week to get security updates |
+| `1.2.3` | A certain release, from the git tag `v1.2.3` |
+| `dev` | What is being worked on, from the branch `dev`. It can have mistakes |
+| `sha-2d1cbd6` | A certain commit, from either branch |
+
+To change to one of them and stay on it, give its name:
 
 ```bash
-./manage.sh update sha-d4aa81b
+./manage.sh update sha-2d1cbd6
 ```
 
-`./manage.sh update latest` follows the newest again. An older version may not
-work with a database that a newer one has updated. Then restore a backup from
-before the update.
+`./manage.sh update latest` follows the newest again. The files in this folder should
+be from the same version, so run `git switch dev` before you try `dev`, and
+`git switch main` before you go back.
+
+An older version may not work with a database that a newer one has updated. Then
+restore a backup from before the update.
+
+### Release a new version
+
+Work is done on `dev`. When it is ready, move `main` up to it and give it a number:
+
+```bash
+git switch main
+git pull
+git merge --ff-only origin/dev
+git tag v1.2.3
+git push origin main v1.2.3
+git switch dev
+```
+
+GitHub runs the tests first, and makes no image if they fail.
 
 ## Back up
 

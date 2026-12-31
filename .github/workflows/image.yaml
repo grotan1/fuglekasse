@@ -1,9 +1,13 @@
 name: Container image
 
+# dev is for daily work, and main for finished versions. See "Versions" in README.md.
 on:
   push:
-    branches: [main]
+    branches: [main, dev]
     tags: ['v*']
+  # Builds latest again every week, to get security updates from Debian.
+  schedule:
+    - cron: '23 4 * * 1'
   workflow_dispatch:
 
 # Only the newest version of a branch or tag is worth building.
@@ -13,12 +17,38 @@ concurrency:
 
 permissions:
   contents: read
-  packages: write
 
 jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      # Only for the test database, which is gone afterwards.
+      SERVERPOD_DATABASE_PASSWORD: test
+      SERVERPOD_SERVICE_SECRET: test-service-secret-0123456789
+      SERVERPOD_PASSWORD_mediaMtxPassword: test
+      SERVERPOD_PASSWORD_cameraPasswordKey: 000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f
+      SERVERPOD_PASSWORD_emailSecretHashPepper: test-email-pepper-0123456789
+      SERVERPOD_PASSWORD_jwtHmacSha512PrivateKey: test-jwt-key-0123456789
+      SERVERPOD_PASSWORD_jwtRefreshTokenHashPepper: test-jwt-pepper-0123456789
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dart-lang/setup-dart@v1
+        with:
+          sdk: 3.13.2
+      - run: dart pub get --enforce-lockfile
+      - run: dart format --output none --set-exit-if-changed fuglekasse_server/lib fuglekasse_server/test fuglekasse_web/lib
+      - run: dart analyze
+      - run: dart test
+        working-directory: fuglekasse_server
+
   build:
+    needs: test
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
     steps:
       - uses: actions/checkout@v7
       - uses: docker/setup-buildx-action@v4
@@ -31,10 +61,12 @@ jobs:
         uses: docker/metadata-action@v6
         with:
           images: ghcr.io/${{ github.repository }}
-          # latest and sha-1234567 for main, and 1.2.3 for the git tag v1.2.3.
+          # latest for main, dev for dev, sha-1234567 for both, and 1.2.3 for the
+          # git tag v1.2.3. The weekly build only replaces latest.
           tags: |
             type=raw,value=latest,enable={{is_default_branch}}
-            type=sha
+            type=raw,value=dev,enable=${{ github.ref == 'refs/heads/dev' }}
+            type=sha,enable=${{ github.event_name != 'schedule' }}
             type=semver,pattern={{version}}
           flavor: latest=false
       - uses: docker/build-push-action@v7
@@ -44,5 +76,8 @@ jobs:
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
+          pull: true
+          # Saved steps would keep the old packages from Debian.
+          no-cache: ${{ github.event_name == 'schedule' }}
           cache-from: type=gha
           cache-to: type=gha,mode=max

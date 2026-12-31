@@ -16,7 +16,7 @@ Usage: ./manage.sh COMMAND
   logs [NAME]       Follow the log of gateway, server, mediamtx
                     or postgres
   update [VERSION]  Get the newest version, or change to another one,
-                    such as sha-d4aa81b or latest
+                    such as dev, sha-2d1cbd6 or latest
   backup [FOLDER]   Save the database and the settings, but not the pictures
   restore FOLDER    Replace the database with one from a backup
 EOF
