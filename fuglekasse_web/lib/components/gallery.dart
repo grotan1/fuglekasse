@@ -6,6 +6,7 @@ import 'package:jaspr/jaspr.dart';
 import 'package:universal_web/web.dart' as web;
 
 import '../api.dart';
+import '../browser_storage.dart';
 import '../format.dart';
 import 'icon_button.dart';
 
@@ -49,7 +50,9 @@ class Gallery extends StatefulComponent {
 }
 
 class _GalleryState extends State<Gallery> {
-  var _choice = _Choice.last20;
+  static const _choiceName = 'choice_pictures';
+
+  var _choice = _Choice.values.asNameMap()[BrowserStorage.read(_choiceName)] ?? _Choice.last20;
   List<Picture>? _pictures;
   var _mayHaveMore = false;
   var _failed = false;
@@ -109,6 +112,7 @@ class _GalleryState extends State<Gallery> {
   }
 
   void _choose(_Choice choice) {
+    BrowserStorage.save(_choiceName, choice.name);
     setState(() {
       _choice = choice;
       if (_pictures?.isEmpty ?? false) _pictures = null;

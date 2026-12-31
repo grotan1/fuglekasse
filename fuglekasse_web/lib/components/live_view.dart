@@ -7,6 +7,7 @@ import 'package:universal_web/js_interop.dart';
 import 'package:universal_web/web.dart' as web;
 
 import '../api.dart';
+import '../browser_storage.dart';
 import '../format.dart';
 import 'field.dart';
 import 'icon_button.dart';
@@ -64,6 +65,7 @@ class _LiveViewState extends State<LiveView> {
         .watchStatus(component.slug)
         .listen(
           (status) => setState(() {
+            if (_status == null) _useEarlierChoices(status.cameras);
             _status = status;
             if (!status.cameras.any((camera) => camera.id == _cameraId)) {
               final online = status.cameras.where((camera) => camera.online);
@@ -78,6 +80,17 @@ class _LiveViewState extends State<LiveView> {
           onDone: _onEnded,
           cancelOnError: true,
         );
+  }
+
+  String get _cameraChoice => 'choice_camera_${component.slug}';
+  String get _smallChoice => 'choice_small_${component.slug}';
+
+  /// Starts with what the visitor chose the last time. A camera that is offline
+  /// is not shown first, but is still remembered.
+  void _useEarlierChoices(List<CameraStatus> cameras) {
+    final chosen = BrowserStorage.read(_cameraChoice);
+    _cameraId = cameras.where((camera) => camera.online && '${camera.id}' == chosen).firstOrNull?.id;
+    _smallId = int.tryParse(BrowserStorage.read(_smallChoice) ?? '');
   }
 
   /// The server ends the stream when the box is hidden or removed. It also ends
@@ -97,10 +110,15 @@ class _LiveViewState extends State<LiveView> {
   /// Shows another camera. If it is in the small window, the two change places.
   void _choose(int cameraId) {
     if (cameraId == _cameraId) return;
-    setState(() {
-      if (cameraId == _smallId) _smallId = _cameraId;
-      _cameraId = cameraId;
-    });
+    if (cameraId == _smallId) _chooseSmall(_cameraId);
+    setState(() => _cameraId = cameraId);
+    BrowserStorage.save(_cameraChoice, '$cameraId');
+  }
+
+  /// Shows a camera in the small window, or none.
+  void _chooseSmall(int? cameraId) {
+    setState(() => _smallId = cameraId);
+    BrowserStorage.save(_smallChoice, cameraId?.toString());
   }
 
   /// The button of the browser only enlarges the video itself, and not the small
@@ -213,7 +231,7 @@ class _LiveViewState extends State<LiveView> {
           name: 'Bilde i bilde',
           hint: 'Viser det andre kameraet i et lite vindu. Trykk på det for å bytte.',
           value: _smallId != null,
-          onChange: (value) => setState(() => _smallId = value ? other.id : null),
+          onChange: (value) => _chooseSmall(value ? other.id : null),
         )
       else if (others.isNotEmpty)
         ChoiceField(
@@ -224,7 +242,7 @@ class _LiveViewState extends State<LiveView> {
             null: 'Av',
             for (final other in others) other.id: '${other.name}${other.online ? '' : ' · frakoblet'}',
           },
-          onChange: (value) => setState(() => _smallId = value),
+          onChange: _chooseSmall,
         ),
       p(classes: 'muted', [
         .text(
