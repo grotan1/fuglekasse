@@ -198,8 +198,13 @@ The database is updated when the server starts. Always use `./manage.sh` and not
 |---|---|
 | `latest` | The newest finished version, from the branch `main`. Built again every week to get security updates |
 | `1.2.3` | A certain release, from the git tag `v1.2.3` |
+| `1.2.3-20270131` | The same release with the security updates of that date |
 | `dev` | What is being worked on, from the branch `dev`. It can have mistakes |
 | `sha-2d1cbd6` | A certain commit, from either branch |
+
+What is new in each version is on the
+[release page](https://github.com/grotan1/fuglekasse/releases), also which security
+fixes a weekly build brings. A week without updates makes no new version.
 
 To change to one of them and stay on it, give its name:
 
@@ -227,7 +232,9 @@ git push origin main v1.2.3
 git switch dev
 ```
 
-GitHub runs the tests first, and makes no image if they fail.
+GitHub runs the tests first, and makes no image if they fail. Then it writes the
+release page, with the first line of each commit since the last version, and what is
+new in the packages from Debian. The text can be changed there afterwards.
 
 ## Back up
 

@@ -263,7 +263,7 @@ Production runs in the k3s cluster, or in Docker as described in `README.md`. Bo
 | PostgreSQL | StatefulSet with a persistent volume, or an operator if the cluster already has one | Back up outside the cluster |
 | Snapshots, and recordings later | Persistent volume, mounted at `/bilder` or another path chosen on the admin page | Recordings need about 21.6 GB per camera per day |
 
-- **Images:** GitHub Actions runs the tests, builds the Serverpod image and pushes it to GitHub's registry. `dev` is for daily work and `main` for releases, see "Versions" in `README.md`. The image is public, so the cluster needs no pull secret. Images must match the CPU type of the nodes (amd64 or arm64).
+- **Images:** GitHub Actions runs the tests, builds the Serverpod image and pushes it to GitHub's registry. `dev` is for daily work and `main` for releases, see "Versions" in `README.md`. `latest` is built again every week, with a release page that says what Debian has fixed. `ffmpeg` is built from Debian's source with only what is needed (`tool/build_ffmpeg.sh`), so a new use of `ffmpeg` may need a new part there. The image is public, so the cluster needs no pull secret. Images must match the CPU type of the nodes (amd64 or arm64).
 - **Secrets:** never in git as plain Kubernetes Secrets, since those are only base64-encoded. Create them by hand in the cluster, or use SOPS or Sealed Secrets.
 - **Node restarts:** with one replica, video stops for a short time while a pod moves. The player reconnects by itself. k3s's default `local-path` storage ties a pod to one node, so moving it needs shared storage such as Longhorn or NFS.
 - **Bandwidth:** all video leaves through the node that Traefik runs on, so that node needs a wired network connection.

@@ -5,7 +5,8 @@ on:
   push:
     branches: [main, dev]
     tags: ['v*']
-  # Builds latest again every week, to get security updates from Debian.
+  # Builds latest again every week, to get security updates from Debian. It can
+  # also be started by hand on main.
   schedule:
     - cron: '23 4 * * 1'
   workflow_dispatch:
@@ -17,6 +18,10 @@ concurrency:
 
 permissions:
   contents: read
+
+env:
+  IMAGE: ghcr.io/${{ github.repository }}
+  WEEKLY: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
 
 # Actions are pinned to a commit, since a tag can be moved to other code.
 jobs:
@@ -37,6 +42,7 @@ jobs:
       - uses: dart-lang/setup-dart@cee4e449d4fea02e63936d7de06aebedcd436e91 # v1.9.0
         with:
           sdk: 3.13.2
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
       - run: dart pub get --enforce-lockfile
       - run: dart format --output none --set-exit-if-changed fuglekasse_server/lib fuglekasse_server/test fuglekasse_web/lib
       - run: dart analyze
@@ -50,8 +56,27 @@ jobs:
     permissions:
       contents: read
       packages: write
+    outputs:
+      release: ${{ steps.notes.outputs.release }}
+      notes: ${{ steps.notes.outputs.notes }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # All versions, to find the one before this.
+          fetch-depth: 0
+      # What to call the release, if there is to be one, and which image to
+      # compare it with.
+      - id: version
+        run: |
+          if [[ $WEEKLY == true ]]; then
+            version=$(git describe --tags --abbrev=0 --match 'v*')
+            echo "release=${version#v}-$(date -u +%Y%m%d)"
+            echo "before=latest"
+          elif [[ $GITHUB_REF == refs/tags/v* ]]; then
+            before=$(git describe --tags --abbrev=0 --match 'v*' "$GITHUB_REF_NAME^")
+            echo "release=$GITHUB_REF_NAME"
+            echo "before=${before#v}"
+          fi >> "$GITHUB_OUTPUT"
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
       - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
@@ -61,24 +86,85 @@ jobs:
       - id: meta
         uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
         with:
-          images: ghcr.io/${{ github.repository }}
+          images: ${{ env.IMAGE }}
           # latest for main, dev for dev, sha-1234567 for both, and 1.2.3 for the
-          # git tag v1.2.3. The weekly build only replaces latest.
+          # git tag v1.2.3. The weekly build is latest and 1.2.3-20270131.
           tags: |
             type=raw,value=latest,enable={{is_default_branch}}
             type=raw,value=dev,enable=${{ github.ref == 'refs/heads/dev' }}
-            type=sha,enable=${{ github.event_name != 'schedule' }}
+            type=raw,value=${{ steps.version.outputs.release }},enable=${{ env.WEEKLY }}
+            type=sha,enable=${{ env.WEEKLY != 'true' }}
             type=semver,pattern={{version}}
           flavor: latest=false
-      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+      # Uploaded without a name, so that nobody gets it yet.
+      - id: build
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
           platforms: linux/amd64
-          push: true
-          tags: ${{ steps.meta.outputs.tags }}
+          outputs: type=image,name=${{ env.IMAGE }},push-by-digest=true,name-canonical=true,push=true
           labels: ${{ steps.meta.outputs.labels }}
           pull: true
           # Saved steps would keep the old packages from Debian.
-          no-cache: ${{ github.event_name == 'schedule' }}
+          no-cache: ${{ env.WEEKLY == 'true' }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+      - id: notes
+        if: steps.version.outputs.release
+        env:
+          RELEASE: ${{ steps.version.outputs.release }}
+          BEFORE: ${{ steps.version.outputs.before }}
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: |
+          tool/release_notes.sh "$IMAGE:$BEFORE" "$IMAGE@$DIGEST" > packages.md
+          if [[ $WEEKLY == true && ! -s packages.md ]]; then
+            echo "Debian has no updates since the last build." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit
+          fi
+          {
+            if [[ $WEEKLY == true ]]; then
+              echo "The same Fuglekasse as before, with updates from Debian."
+            else
+              echo "## Changes"
+              echo
+              git log --reverse --format='- %s (%h)' "v$BEFORE..$RELEASE"
+            fi
+            echo
+            echo "Get it with \`./manage.sh update\`."
+            echo
+            cat packages.md
+          } > notes.md
+          cat notes.md >> "$GITHUB_STEP_SUMMARY"
+          end=$(openssl rand -hex 16)
+          {
+            echo "release=$RELEASE"
+            echo "notes<<$end"
+            cat notes.md
+            echo "$end"
+          } >> "$GITHUB_OUTPUT"
+      # Now it gets its names. A weekly build without updates does not.
+      - if: env.WEEKLY != 'true' || steps.notes.outputs.release
+        env:
+          TAGS: ${{ steps.meta.outputs.tags }}
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: |
+          mapfile -t tags <<< "$TAGS"
+          docker buildx imagetools create "${tags[@]/#/--tag=}" "$IMAGE@$DIGEST"
+
+  # On its own, since only this may write to the repository.
+  release:
+    needs: build
+    if: needs.build.outputs.release
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE: ${{ needs.build.outputs.release }}
+          NOTES: ${{ needs.build.outputs.notes }}
+        run: |
+          printf '%s\n' "$NOTES" |
+            gh release create "$RELEASE" --repo "$GITHUB_REPOSITORY" \
+              --target "$GITHUB_SHA" --title "${RELEASE#v}" --latest --notes-file -
