@@ -221,7 +221,7 @@ Work is done on `dev`. When it is ready, move `main` up to it and give it a numb
 git switch main
 git pull
 git merge --ff-only origin/dev
-git tag v1.2.3
+git tag -m "Version 1.2.3" v1.2.3
 git push origin main v1.2.3
 git switch dev
 ```
