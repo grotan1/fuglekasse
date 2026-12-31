@@ -22,8 +22,9 @@ Future<Process> startFfmpeg(
     '-nostdin', '-hide_banner', '-loglevel', logLevel,
     ...settings,
     '-f', 'concat', '-safe', '0',
-    // Nothing else can be opened from the list, such as files.
-    '-protocol_whitelist', 'pipe,rtsp,rtp,tcp',
+    // Nothing else can be opened from the list, such as files. The last one is
+    // for cameras with an rtsps:// address.
+    '-protocol_whitelist', 'pipe,rtsp,rtp,tcp,tls',
     '-i', 'pipe:0',
     ...output,
   ]);
