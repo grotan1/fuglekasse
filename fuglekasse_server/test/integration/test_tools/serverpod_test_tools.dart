@@ -19,6 +19,8 @@ import 'package:fuglekasse_server/src/generated/admin/admin_overview.dart'
     as _iey3yfu0;
 import 'package:fuglekasse_server/src/generated/admin/camera_input.dart'
     as _i9xnmasx;
+import 'package:fuglekasse_server/src/generated/admin/camera_streams_result.dart'
+    as _imgwahw8;
 import 'package:fuglekasse_server/src/generated/admin/camera_test_result.dart'
     as _iamfw5j3;
 import 'package:fuglekasse_server/src/generated/birdhouses/birdhouse.dart'
@@ -495,6 +497,37 @@ class _AdminEndpoint {
                   _localCallContext.arguments,
                 )
                 as _ida.Future<_iamfw5j3.CameraTestResult>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<_imgwahw8.CameraStreamsResult> findStreams(
+    _ist.TestSessionBuilder sessionBuilder,
+    _i9xnmasx.CameraInput input,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'admin',
+            method: 'findStreams',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'admin',
+          methodName: 'findStreams',
+          parameters: _ist.testObjectToJson({'input': input}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<_imgwahw8.CameraStreamsResult>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();

@@ -17,6 +17,8 @@ import 'package:fuglekasse_client/src/protocol/admin/admin_overview.dart'
     as _id2eef8b;
 import 'package:fuglekasse_client/src/protocol/admin/camera_input.dart'
     as _im17elg4;
+import 'package:fuglekasse_client/src/protocol/admin/camera_streams_result.dart'
+    as _i5f3lk47;
 import 'package:fuglekasse_client/src/protocol/admin/camera_test_result.dart'
     as _imz54d89;
 import 'package:fuglekasse_client/src/protocol/birdhouses/birdhouse.dart'
@@ -162,6 +164,16 @@ class EndpointAdmin extends _isc.EndpointRef {
   ) => caller.callServerEndpoint<_imz54d89.CameraTestResult>(
     'admin',
     'testCamera',
+    {'input': input},
+  );
+
+  /// Asks the camera which streams it has, without saving anything. The address
+  /// in [input] can be only an IP address.
+  _ida.Future<_i5f3lk47.CameraStreamsResult> findStreams(
+    _im17elg4.CameraInput input,
+  ) => caller.callServerEndpoint<_i5f3lk47.CameraStreamsResult>(
+    'admin',
+    'findStreams',
     {'input': input},
   );
 

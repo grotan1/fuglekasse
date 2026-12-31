@@ -244,6 +244,25 @@ class Endpoints extends _is.EndpointDispatch {
                     params['input'],
                   ),
         ),
+        'findStreams': _is.MethodConnector(
+          name: 'findStreams',
+          params: {
+            'input': _is.ParameterDescription(
+              name: 'input',
+              type: _is.getType<_i9xnmasx.CameraInput>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['admin'] as _ido5l6pj.AdminEndpoint).findStreams(
+                    session,
+                    params['input'],
+                  ),
+        ),
         'settings': _is.MethodConnector(
           name: 'settings',
           params: {},

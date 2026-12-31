@@ -48,6 +48,8 @@ class _CameraFormState extends State<CameraForm> {
   late var _motionEnabled = component.camera?.motionEnabled ?? true;
   late var _motionLimit = component.camera?.motionLimit ?? 0.5;
 
+  static const _finding = 'Leter…';
+
   /// What is going on, shown on the button.
   String? _busy;
   String? _error;
@@ -55,6 +57,9 @@ class _CameraFormState extends State<CameraForm> {
   /// Whether [_busy] and [_error] are about the test, and belong at its button.
   var _testing = false;
   CameraTestResult? _result;
+
+  /// What the camera says that it has.
+  CameraStreamsResult? _streams;
 
   CameraInput get _input => CameraInput(
     id: component.camera?.id,
@@ -75,6 +80,7 @@ class _CameraFormState extends State<CameraForm> {
       _busy = what;
       _error = null;
       _result = null;
+      if (_streams?.problem != null) _streams = null;
     });
     String? error;
     try {
@@ -90,6 +96,16 @@ class _CameraFormState extends State<CameraForm> {
       _error = error;
     });
     return error == null;
+  }
+
+  Future<void> _findVideo() async {
+    _testing = true;
+    _streams = null;
+    await _run(_finding, () async {
+      final found = await api.admin.findStreams(_input);
+      _streams = found;
+      if (found.streams case [final only]) _sourceUrl = only.url;
+    });
   }
 
   Future<void> _test() async {
@@ -146,8 +162,10 @@ class _CameraFormState extends State<CameraForm> {
           legend([.text('Tilkobling')]),
           Field(
             name: 'Kameraets adresse',
-            hint: 'RTSP-adressen står i bruksanvisningen til kameraet. Ikke ta med brukernavn og passord her.',
-            placeholder: 'rtsp://192.168.1.20:554/stream1',
+            hint:
+                'Skriv IP-adressen, og brukernavnet og passordet under, og trykk «Finn video». '
+                'Du kan også skrive hele RTSP-adressen fra bruksanvisningen, uten brukernavn og passord.',
+            placeholder: '192.168.1.20',
             required: true,
             value: _sourceUrl,
             onInput: (value) => _sourceUrl = value,
@@ -164,16 +182,24 @@ class _CameraFormState extends State<CameraForm> {
               onInput: (value) => _password = value,
             ),
           ]),
-          div([
+          div(classes: 'choices', [
+            button(
+              type: ButtonType.button,
+              classes: 'plain',
+              disabled: busy,
+              onClick: _findVideo,
+              [.text(_busy == _finding ? _finding : 'Finn video')],
+            ),
             button(
               type: ButtonType.button,
               classes: 'plain',
               disabled: busy,
               onClick: _test,
-              [.text(busy && _testing ? _busy! : 'Test tilkoblingen')],
+              [.text(busy && _testing && _busy != _finding ? _busy! : 'Test tilkoblingen')],
             ),
           ]),
           if (_testing) ?error,
+          if (_streams case final streams?) _streamChoices(streams),
           if (_result case final result?) _testResult(result),
         ]),
         fieldset([
@@ -233,6 +259,66 @@ class _CameraFormState extends State<CameraForm> {
       ],
     );
   }
+
+  Component _streamChoices(CameraStreamsResult result) {
+    if (result.problem case final problem?) {
+      return p(
+        classes: 'error',
+        attributes: {'role': 'alert'},
+        [
+          .text(switch (problem) {
+            CameraProblem.unreachable =>
+              'Fant ikke kameraet med ONVIF. Sjekk adressen, og at ONVIF er slått på i kameraets egne '
+                  'innstillinger. Du kan også skrive hele RTSP-adressen selv.',
+            CameraProblem.unauthorized => 'Kameraet godtok ikke brukernavnet og passordet.',
+            _ => 'Kameraet svarer, men sier ikke hvilken video det har. Skriv hele RTSP-adressen selv.',
+          }),
+        ],
+      );
+    }
+    return div(
+      classes: 'streams',
+      attributes: {'role': 'status'},
+      [
+        p([
+          .text(
+            result.streams.length == 1
+                ? 'Kameraet har én video, og adressen er fylt ut.'
+                : 'Velg videoen som skal brukes. En stor video er skarpest. '
+                      'En liten bruker mindre nettlinje og gir serveren mindre å gjøre.',
+          ),
+        ]),
+        div(classes: 'choices', [
+          for (final stream in result.streams)
+            button(
+              key: ValueKey(stream.url),
+              type: ButtonType.button,
+              classes: 'plain',
+              attributes: {'aria-pressed': '${stream.url == _sourceUrl}'},
+              onClick: () => setState(() {
+                _sourceUrl = stream.url;
+                _result = null;
+              }),
+              [.text(_describe(stream))],
+            ),
+        ]),
+        if (result.streams.any((stream) => stream.codec != 'h264'))
+          p(classes: 'muted', [
+            .text('Velg helst H.264. Mange nettlesere kan ikke spille av andre formater.'),
+          ]),
+      ],
+    );
+  }
+
+  static String _describe(CameraStream stream) => [
+    '${stream.width} × ${stream.height}',
+    switch (stream.codec) {
+      'h264' => 'H.264',
+      'h265' => 'H.265',
+      final other => other.toUpperCase(),
+    },
+    if (stream.frameRate case final rate?) '$rate bilder/s',
+  ].join(' · ');
 
   Component _testResult(CameraTestResult result) {
     if (result.problem case final problem?) {

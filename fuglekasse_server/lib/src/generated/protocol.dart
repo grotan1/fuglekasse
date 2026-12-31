@@ -26,6 +26,8 @@ import 'admin/admin_camera.dart' as _iftjah0s;
 import 'admin/admin_overview.dart' as _ihz32ruq;
 import 'admin/camera_input.dart' as _iqib83da;
 import 'admin/camera_problem.dart' as _i7kcksqi;
+import 'admin/camera_stream.dart' as _ig6ojfbn;
+import 'admin/camera_streams_result.dart' as _iwjy9hjv;
 import 'admin/camera_test_result.dart' as _ideyg80i;
 import 'admin/invalid_input_exception.dart' as _igltg4pm;
 import 'birdhouses/birdhouse.dart' as _icncvgiz;
@@ -45,6 +47,8 @@ export 'admin/admin_camera.dart';
 export 'admin/admin_overview.dart';
 export 'admin/camera_input.dart';
 export 'admin/camera_problem.dart';
+export 'admin/camera_stream.dart';
+export 'admin/camera_streams_result.dart';
 export 'admin/camera_test_result.dart';
 export 'admin/invalid_input_exception.dart';
 export 'birdhouses/birdhouse.dart';
@@ -78,6 +82,8 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<_ihz32ruq.AdminOverview>,
           _is.getType<_iqib83da.CameraInput>,
           _is.getType<_i7kcksqi.CameraProblem>,
+          _is.getType<_ig6ojfbn.CameraStream>,
+          _is.getType<_iwjy9hjv.CameraStreamsResult>,
           _is.getType<_ideyg80i.CameraTestResult>,
           _is.getType<_igltg4pm.InvalidInputException>,
           _is.getType<_icncvgiz.Birdhouse>,
@@ -97,6 +103,8 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<_ihz32ruq.AdminOverview?>,
           _is.getType<_iqib83da.CameraInput?>,
           _is.getType<_i7kcksqi.CameraProblem?>,
+          _is.getType<_ig6ojfbn.CameraStream?>,
+          _is.getType<_iwjy9hjv.CameraStreamsResult?>,
           _is.getType<_ideyg80i.CameraTestResult?>,
           _is.getType<_igltg4pm.InvalidInputException?>,
           _is.getType<_icncvgiz.Birdhouse?>,
@@ -113,6 +121,7 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<_ibq0t6a2.SettingsOverview?>,
           _is.getType<List<_iftjah0s.AdminCamera>>,
           _is.getType<List<_i7y7j1e9.AdminBirdhouse>>,
+          _is.getType<List<_ig6ojfbn.CameraStream>>,
           _is.getType<List<_iuf4f60h.CameraStatus>>,
           _is.getType<List<_ii4iwve2.BirdhouseSummary>>,
           _is.getType<List<_i2yryuc8.Picture>>,
@@ -128,6 +137,8 @@ class Protocol extends _is.DatabaseSerializationManager
           'AdminOverview',
           'CameraInput',
           'CameraProblem',
+          'CameraStream',
+          'CameraStreamsResult',
           'CameraTestResult',
           'InvalidInputException',
           'Birdhouse',
@@ -612,6 +623,12 @@ class Protocol extends _is.DatabaseSerializationManager
     if (t == _i7kcksqi.CameraProblem) {
       return _i7kcksqi.CameraProblem.fromJson(data) as T;
     }
+    if (t == _ig6ojfbn.CameraStream) {
+      return _ig6ojfbn.CameraStream.fromJson(data) as T;
+    }
+    if (t == _iwjy9hjv.CameraStreamsResult) {
+      return _iwjy9hjv.CameraStreamsResult.fromJson(data) as T;
+    }
     if (t == _ideyg80i.CameraTestResult) {
       return _ideyg80i.CameraTestResult.fromJson(data) as T;
     }
@@ -670,6 +687,15 @@ class Protocol extends _is.DatabaseSerializationManager
     }
     if (t == _is.getType<_i7kcksqi.CameraProblem?>()) {
       return (data != null ? _i7kcksqi.CameraProblem.fromJson(data) : null)
+          as T;
+    }
+    if (t == _is.getType<_ig6ojfbn.CameraStream?>()) {
+      return (data != null ? _ig6ojfbn.CameraStream.fromJson(data) : null) as T;
+    }
+    if (t == _is.getType<_iwjy9hjv.CameraStreamsResult?>()) {
+      return (data != null
+              ? _iwjy9hjv.CameraStreamsResult.fromJson(data)
+              : null)
           as T;
     }
     if (t == _is.getType<_ideyg80i.CameraTestResult?>()) {
@@ -735,6 +761,12 @@ class Protocol extends _is.DatabaseSerializationManager
               .toList()
           as T;
     }
+    if (t == List<_ig6ojfbn.CameraStream>) {
+      return (data as List)
+              .map((e) => deserialize<_ig6ojfbn.CameraStream>(e))
+              .toList()
+          as T;
+    }
     if (t == List<_iuf4f60h.CameraStatus>) {
       return (data as List)
               .map((e) => deserialize<_iuf4f60h.CameraStatus>(e))
@@ -773,6 +805,8 @@ class Protocol extends _is.DatabaseSerializationManager
       _ihz32ruq.AdminOverview => 'AdminOverview',
       _iqib83da.CameraInput => 'CameraInput',
       _i7kcksqi.CameraProblem => 'CameraProblem',
+      _ig6ojfbn.CameraStream => 'CameraStream',
+      _iwjy9hjv.CameraStreamsResult => 'CameraStreamsResult',
       _ideyg80i.CameraTestResult => 'CameraTestResult',
       _igltg4pm.InvalidInputException => 'InvalidInputException',
       _icncvgiz.Birdhouse => 'Birdhouse',
@@ -811,6 +845,10 @@ class Protocol extends _is.DatabaseSerializationManager
         return 'CameraInput';
       case _i7kcksqi.CameraProblem():
         return 'CameraProblem';
+      case _ig6ojfbn.CameraStream():
+        return 'CameraStream';
+      case _iwjy9hjv.CameraStreamsResult():
+        return 'CameraStreamsResult';
       case _ideyg80i.CameraTestResult():
         return 'CameraTestResult';
       case _igltg4pm.InvalidInputException():
@@ -879,6 +917,12 @@ class Protocol extends _is.DatabaseSerializationManager
     }
     if (dataClassName == 'CameraProblem') {
       return deserialize<_i7kcksqi.CameraProblem>(data['data']);
+    }
+    if (dataClassName == 'CameraStream') {
+      return deserialize<_ig6ojfbn.CameraStream>(data['data']);
+    }
+    if (dataClassName == 'CameraStreamsResult') {
+      return deserialize<_iwjy9hjv.CameraStreamsResult>(data['data']);
     }
     if (dataClassName == 'CameraTestResult') {
       return deserialize<_ideyg80i.CameraTestResult>(data['data']);

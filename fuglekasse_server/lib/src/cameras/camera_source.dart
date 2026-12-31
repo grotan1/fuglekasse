@@ -40,7 +40,9 @@ String validSourceUrl(String input) {
       uri.host.isEmpty ||
       url.contains(RegExp(r'\s'))) {
     throw InvalidInputException(
-      message: 'Adressen må se slik ut: rtsp://192.168.1.20:554/stream1',
+      message:
+          'Adressen må se slik ut: rtsp://192.168.1.20:554/stream1. '
+          'Trykk «Finn video» hvis du bare har IP-adressen.',
     );
   }
   if (uri.userInfo.isNotEmpty) {
@@ -51,4 +53,23 @@ String validSourceUrl(String input) {
     );
   }
   return url;
+}
+
+/// The machine in [input], which can be only an IP address or name, or an
+/// address with rtsp. The port is null unless it is for ONVIF.
+({String host, int? port}) cameraHost(String input) {
+  final text = input.trim();
+  final uri = Uri.tryParse(text.contains('://') ? text : 'http://$text');
+  if (uri == null ||
+      !{'rtsp', 'rtsps', 'http'}.contains(uri.scheme) ||
+      !RegExp(r'^[A-Za-z0-9.:_-]+$').hasMatch(uri.host) ||
+      uri.userInfo.isNotEmpty) {
+    throw InvalidInputException(
+      message: 'Skriv IP-adressen til kameraet, for eksempel 192.168.1.20.',
+    );
+  }
+  return (
+    host: uri.host,
+    port: uri.scheme == 'http' && uri.hasPort ? uri.port : null,
+  );
 }

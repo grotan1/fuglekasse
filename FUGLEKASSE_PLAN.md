@@ -146,12 +146,14 @@ To check before phase 4: Safari's own HLS player cannot send an `Authorization` 
 ### Adding a camera
 The database is the master list of cameras. MediaMTX only gets a copy.
 
-1. The admin enters a name, the box it belongs to, and the camera's RTSP address, username and password.
+1. The admin enters a name, the box it belongs to, and the camera's IP address, username and password. "Find video" asks the camera over ONVIF which streams it has, and fills in the RTSP address of the chosen one. The address can also be typed, for cameras without ONVIF, such as a Pi.
 2. "Test" makes Serverpod fetch one picture with `ffmpeg` and show it, before anything is saved.
 3. Serverpod saves the camera, with the password encrypted, and adds it to MediaMTX through the control API. Other streams are not interrupted.
 4. A sync job runs at startup, after each change and every 10 seconds. It adds, changes or removes cameras in MediaMTX until they match the database. Paths that are not in the database are removed.
 
 The sync job is required: tested with MediaMTX 1.23.0, a camera added through the API worked at once but was gone after a restart.
+
+ONVIF is only used for this. Searching the network for cameras needs multicast, which does not get out of a Docker or k3s network. The addresses a camera answers with are only used on the machine the admin entered, so that it cannot send the login elsewhere. Tested with the Reolink, which listed 2560×1920 at 30 and 640×480 at 15 pictures per second.
 
 ### Online status
 The sync job also reads from MediaMTX how much video each camera has sent. A camera is online while that number grows. Changes are pushed to browsers through a Serverpod streaming method.

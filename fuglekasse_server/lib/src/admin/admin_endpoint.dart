@@ -4,6 +4,7 @@ import 'package:serverpod/serverpod.dart';
 
 import '../cameras/camera_source.dart';
 import '../cameras/frame_grabber.dart';
+import '../cameras/onvif.dart' as onvif;
 import '../generated/protocol.dart';
 import '../pictures/picture_store.dart';
 import '../services.dart';
@@ -181,6 +182,32 @@ class AdminEndpoint extends Endpoint {
     }
   }
 
+  /// Asks the camera which streams it has, without saving anything. The address
+  /// in [input] can be only an IP address.
+  Future<CameraStreamsResult> findStreams(
+    Session session,
+    CameraInput input,
+  ) async {
+    final (:host, :port) = cameraHost(input.sourceUrl);
+    final (:username, :password, existing: _) = await _login(
+      session,
+      input,
+      host,
+    );
+    try {
+      return CameraStreamsResult(
+        streams: await onvif.findStreams(
+          host,
+          port: port,
+          username: username,
+          password: password,
+        ),
+      );
+    } on onvif.OnvifException catch (error) {
+      return CameraStreamsResult(problem: error.problem, streams: []);
+    }
+  }
+
   Future<SettingsOverview> settings(Session session) async {
     final oldest = await Snapshot.db.findFirstRow(
       session,
@@ -225,6 +252,25 @@ class AdminEndpoint extends Endpoint {
   Future<({String url, String? username, String? password, Camera? existing})>
   _source(Session session, CameraInput input) async {
     final url = validSourceUrl(input.sourceUrl);
+    final (:username, :password, :existing) = await _login(
+      session,
+      input,
+      Uri.parse(url).host,
+    );
+    return (
+      url: url,
+      username: username,
+      password: password,
+      existing: existing,
+    );
+  }
+
+  /// The login to use for [input] on the machine [host].
+  Future<({String? username, String? password, Camera? existing})> _login(
+    Session session,
+    CameraInput input,
+    String host,
+  ) async {
     final username = _optional(input.username);
     final existing = input.id == null
         ? null
@@ -237,7 +283,7 @@ class AdminEndpoint extends Endpoint {
     } else if (password == null && existing?.sourcePassword != null) {
       // Otherwise the saved password could be sent to any machine by changing
       // the address.
-      if (Uri.parse(url).host != Uri.parse(existing!.sourceUrl).host) {
+      if (host != Uri.parse(existing!.sourceUrl).host) {
         throw InvalidInputException(
           message:
               'Skriv inn passordet til kameraet på nytt, siden adressen er endret.',
@@ -245,12 +291,7 @@ class AdminEndpoint extends Endpoint {
       }
       password = cameraPasswords(session).decrypt(existing.sourcePassword!);
     }
-    return (
-      url: url,
-      username: username,
-      password: password,
-      existing: existing,
-    );
+    return (username: username, password: password, existing: existing);
   }
 
   /// Ends the live streams of everyone who has the box open.

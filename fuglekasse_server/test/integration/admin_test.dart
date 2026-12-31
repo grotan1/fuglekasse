@@ -60,6 +60,7 @@ void main() {
         (s) => endpoints.admin.saveCamera(s, input()),
         (s) => endpoints.admin.deleteCamera(s, 1),
         (s) => endpoints.admin.testCamera(s, input()),
+        (s) => endpoints.admin.findStreams(s, input()),
         endpoints.admin.settings,
         (s) => endpoints.admin.changeSettings(s, AppSettings()),
       ];
@@ -110,6 +111,7 @@ void main() {
       for (final call in [
         endpoints.admin.saveCamera,
         endpoints.admin.testCamera,
+        endpoints.admin.findStreams,
       ]) {
         await expectLater(
           () => call(admin, elsewhere),

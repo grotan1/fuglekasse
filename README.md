@@ -25,7 +25,7 @@ See [FUGLEKASSE_PLAN.md](FUGLEKASSE_PLAN.md) for the design and what comes next.
 
 - A domain name, and ports 80 and 443 open from the internet to your reverse
   proxy.
-- For each camera: its RTSP address, username and password. It must send H.264.
+- For each camera: its IP address, username and password. It must send H.264.
 
 ### 2. Choose three addresses
 
@@ -94,9 +94,12 @@ grep ADMIN_ deploy/.env
 1. Choose **Legg til kasse**, and give the box a name.
 2. Turn on **Vis kassen for alle** if visitors should see it. It is hidden until
    you do.
-3. Choose **Lagre og legg til kamera**, and enter the address, username and
+3. Choose **Lagre og legg til kamera**, and enter the IP address, username and
    password of the camera.
-4. Choose **Test tilkoblingen**. When you see a picture, save the camera.
+4. Choose **Finn video**, and pick one of the videos that the camera has. This
+   uses ONVIF, which may have to be turned on in the camera's own settings.
+   Without it, enter the whole RTSP address from the manual instead.
+5. Choose **Test tilkoblingen**. When you see a picture, save the camera.
 
 The video is on the web page after a few seconds.
 

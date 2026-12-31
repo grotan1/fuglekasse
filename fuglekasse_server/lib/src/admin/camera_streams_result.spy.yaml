@@ -1,0 +1,7 @@
+### The result of asking a camera which streams it has.
+class: CameraStreamsResult
+fields:
+  ### Null when it answered.
+  problem: CameraProblem?
+  ### The largest first.
+  streams: List<CameraStream>

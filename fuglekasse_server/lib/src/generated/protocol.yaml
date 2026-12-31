@@ -9,6 +9,7 @@ admin:
   - saveCamera:
   - deleteCamera:
   - testCamera:
+  - findStreams:
   - settings:
   - changeSettings:
 birdhouse:

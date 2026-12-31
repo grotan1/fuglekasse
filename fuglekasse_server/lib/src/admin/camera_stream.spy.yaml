@@ -1,0 +1,11 @@
+### A video stream that a camera offers.
+class: CameraStream
+fields:
+  ### RTSP address without username and password.
+  url: String
+  ### The video format, for example h264.
+  codec: String
+  width: int
+  height: int
+  ### Pictures per second.
+  frameRate: int?
