@@ -4,6 +4,7 @@ import 'package:serverpod/serverpod.dart';
 
 import '../addresses.dart';
 import '../birdhouses/birdhouse_access.dart';
+import 'stream_password.dart';
 
 /// MediaMTX asks here before it lets anyone watch, send video or use its
 /// control API.
@@ -28,8 +29,9 @@ class MediaMtxAuthRoute extends Route {
 
     // Only the server itself sends video to MediaMTX, see SilentVideo.
     final allowed = switch (question['action']) {
-      'read' => _isServer(question) || await _isVisitor(session, question),
-      'publish' || 'api' => _isServer(question),
+      'read' => _isForStream(question) || await _isVisitor(session, question),
+      'publish' => _isForStream(question),
+      'api' => _isServer(question),
       _ => false,
     };
     // MediaMTX wants 401 here, so that players are asked to sign in.
@@ -38,7 +40,18 @@ class MediaMtxAuthRoute extends Route {
 
   bool _isServer(Map question) =>
       question['user'] == mediaMtxUser &&
-      question['password'] == _serverPassword;
+      samePassword(question['password'], _serverPassword);
+
+  /// Whether the server itself reads or sends this video, see [streamPassword].
+  bool _isForStream(Map question) {
+    final path = question['path'];
+    return question['user'] == mediaMtxUser &&
+        path is String &&
+        samePassword(
+          question['password'],
+          streamPassword(_serverPassword, path),
+        );
+  }
 
   Future<bool> _isVisitor(Session session, Map question) async {
     final path = question['path'];

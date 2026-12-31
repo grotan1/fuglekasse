@@ -12,12 +12,31 @@ class StatusHub {
   /// The cameras that see movement.
   final _moving = <int>{};
 
+  /// Goes up each time a box is closed.
+  var _closings = 0;
+
+  /// The value of [_closings] when each box was closed the last time.
+  final _closedAt = <int, int>{};
+
+  /// To be read before looking up whether someone may see a box, see [watch].
+  int get now => _closings;
+
   /// The status of a box now and each time it changes. Ends when [close] is
-  /// called. [cameras] are those in use.
-  Stream<BoxStatus> watch(int birdhouseId, List<Camera> cameras) {
+  /// called, or at once if it was called after [checkedAt]. Otherwise a box that
+  /// is hidden while someone opens it would still be shown to them. [cameras]
+  /// are those in use.
+  Stream<BoxStatus> watch(
+    int birdhouseId,
+    List<Camera> cameras, {
+    required int checkedAt,
+  }) {
     late final StreamController<BoxStatus> watcher;
     watcher = StreamController(
       onListen: () {
+        if ((_closedAt[birdhouseId] ?? 0) > checkedAt) {
+          unawaited(watcher.close());
+          return;
+        }
         _cameras.putIfAbsent(birdhouseId, () => cameras);
         _watchers.putIfAbsent(birdhouseId, () => {}).add(watcher);
         _send(birdhouseId);
@@ -58,6 +77,7 @@ class StatusHub {
 
   /// Ends the streams of a box that visitors may no longer see.
   void close(int birdhouseId) {
+    _closedAt[birdhouseId] = ++_closings;
     _cameras.remove(birdhouseId);
     for (final watcher in _watchers.remove(birdhouseId) ?? const {}) {
       unawaited(watcher.close());

@@ -4,6 +4,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import '../generated/protocol.dart';
+import 'ffmpeg.dart';
 
 /// One picture from a video stream.
 typedef Frame = ({
@@ -32,16 +33,16 @@ Future<Frame> grabFrame(
   String rtspUrl, {
   Duration timeout = const Duration(seconds: 15),
 }) async {
-  final process = await Process.start('ffmpeg', [
-    '-nostdin', '-hide_banner', '-loglevel', 'info',
-    '-rtsp_transport', 'tcp',
-    // Gives up on an address that does not answer. In microseconds.
-    '-timeout', '5000000',
-    '-i', rtspUrl,
-    // Larger pictures take a lot of space and look the same on a screen.
-    '-vf', "scale='min(1920,iw)':-2",
-    '-frames:v', '1', '-q:v', '4', '-f', 'mjpeg', 'pipe:1',
-  ]);
+  final process = await startFfmpeg(
+    rtspUrl,
+    logLevel: 'info',
+    timeout: const Duration(seconds: 5),
+    output: [
+      // Larger pictures take a lot of space and look the same on a screen.
+      '-vf', "scale='min(1920,iw)':-2",
+      '-frames:v', '1', '-q:v', '4', '-f', 'mjpeg', 'pipe:1',
+    ],
+  );
   final killer = Timer(timeout, () => process.kill(ProcessSignal.sigkill));
   final (picture, log, _) = await (
     process.stdout.fold(

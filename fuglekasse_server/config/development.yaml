@@ -59,3 +59,7 @@ authCookie:
 allowedOrigins:
   - http://localhost:8082 # Served by Serverpod
   - http://localhost:8085 # jaspr serve
+
+# The default adapter always listens on all networks. This one can be limited to
+# this machine, see lib/src/only_this_machine.dart.
+httpAdapter: io

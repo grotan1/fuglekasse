@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'ffmpeg.dart';
+
 /// Passes on the video of some cameras to MediaMTX, without their sound.
 ///
 /// MediaMTX cannot leave the sound out itself. The camera is only asked for its
@@ -43,18 +45,17 @@ class _Relay {
 
   Future<void> start() async {
     try {
-      final process = await Process.start('ffmpeg', [
-        '-nostdin', '-hide_banner', '-loglevel', 'error',
-        '-rtsp_transport', 'tcp', '-allowed_media_types', 'video',
-        // Gives up when the camera goes silent. In microseconds.
-        '-timeout', '10000000',
-        '-i', source,
-        '-map', '0:v:0', '-c', 'copy',
-        '-f', 'rtsp', '-rtsp_transport', 'tcp', _target,
-        // A line for each picture. ffmpeg stops when nobody can receive them,
-        // so it does not go on alone if the server is killed.
-        '-map', '0:v:0', '-c', 'copy', '-f', 'framecrc', 'pipe:1',
-      ]);
+      final process = await startFfmpeg(
+        source,
+        onlyVideo: true,
+        output: [
+          '-map', '0:v:0', '-c', 'copy',
+          '-f', 'rtsp', '-rtsp_transport', 'tcp', _target,
+          // A line for each picture. ffmpeg stops when nobody can receive them,
+          // so it does not go on alone if the server is killed.
+          '-map', '0:v:0', '-c', 'copy', '-f', 'framecrc', 'pipe:1',
+        ],
+      );
       _process = process;
       if (_stopped) process.kill();
       unawaited(process.stdout.drain<void>());

@@ -23,6 +23,14 @@ void main() {
       hidden = await addCamera(session, secret, 'hidden');
     });
 
+    test('a zero character in the address is just an unknown box', () async {
+      expect(
+        await endpoints.birdhouse.getBySlug(sessionBuilder, 'garden\x00'),
+        isNull,
+      );
+      expect(await endpoints.stream.open(sessionBuilder, '\x00'), isNull);
+    });
+
     test('visitors only see public boxes in the list', () async {
       final boxes = await endpoints.birdhouse.list(sessionBuilder);
       expect(boxes.map((b) => b.birdhouse.slug), ['garden']);

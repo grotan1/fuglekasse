@@ -189,7 +189,8 @@ git pull
 ./manage.sh update
 ```
 
-The database is updated when the server starts.
+The database is updated when the server starts. Always use `./manage.sh` and not
+`docker compose` to start it, since the script makes the database and the settings ready.
 
 ### Versions
 

@@ -36,7 +36,39 @@ setting() {
   sed -n "s/^$1=//p" "$2" | tail -n 1 | tr -d "'\""
 }
 
+random() {
+  od -An -N "$1" -tx1 /dev/urandom | tr -d ' \n'
+}
+
+# The server signs in to the database as the user "server", which only owns the
+# tables of Fuglekasse. The user "fuglekasse" can do everything, and is only used
+# in this script.
+prepare_database() {
+  compose up -d --wait postgres
+  {
+    echo "\\set password '$(setting SERVER_DATABASE_PASSWORD "$settings")'"
+    cat <<'EOF'
+SELECT 'CREATE ROLE server' WHERE NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'server') \gexec
+ALTER ROLE server LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE PASSWORD :'password';
+ALTER DATABASE fuglekasse OWNER TO server;
+ALTER SCHEMA public OWNER TO server;
+-- Tables come first, since they bring their own sequences along.
+SELECT format('ALTER TABLE %s OWNER TO server', c.oid::regclass)
+  FROM pg_class c
+  WHERE c.relnamespace = 'public'::regnamespace AND c.relkind IN ('r', 'p', 'v', 'S')
+    AND c.relowner <> 'server'::regrole
+  ORDER BY c.relkind = 'S' \gexec
+SELECT format('ALTER ROUTINE %s OWNER TO server', p.oid::regprocedure)
+  FROM pg_proc p
+  WHERE p.pronamespace = 'public'::regnamespace AND p.proowner <> 'server'::regrole
+    AND NOT EXISTS (SELECT FROM pg_depend d WHERE d.objid = p.oid AND d.deptype = 'e') \gexec
+EOF
+  } | compose exec -T postgres psql -q -U fuglekasse -v ON_ERROR_STOP=1 --single-transaction ||
+    fail "The database could not be made ready."
+}
+
 start() {
+  prepare_database
   if ! compose up -d --wait --wait-timeout 180; then
     echo
     compose logs --tail 20 server
@@ -117,6 +149,9 @@ case $command in
 esac
 
 [[ -f $settings ]] || fail "Fuglekasse is not installed here. Run ./install.sh first."
+# Settings from an older version do not have this one.
+[[ -n $(setting SERVER_DATABASE_PASSWORD "$settings") ]] ||
+  echo "SERVER_DATABASE_PASSWORD=$(random 32)" >>"$settings"
 
 case $command in
   stop) compose stop ;;

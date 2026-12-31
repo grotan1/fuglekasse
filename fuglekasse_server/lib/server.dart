@@ -5,6 +5,7 @@ import 'package:serverpod_auth_idp_server/core.dart';
 import 'package:serverpod_auth_idp_server/providers/email.dart';
 
 import 'src/accounts/admin_account.dart';
+import 'src/accounts/signed_in.dart';
 import 'src/addresses.dart';
 import 'src/cameras/camera_monitor.dart';
 import 'src/cameras/camera_passwords.dart';
@@ -13,6 +14,7 @@ import 'src/cameras/silent_video.dart';
 import 'src/development_data.dart';
 import 'src/generated/serverpod.dart' as generated;
 import 'src/motion/motion_monitor.dart';
+import 'src/only_this_machine.dart';
 import 'src/pictures/picture_address.dart';
 import 'src/pictures/picture_job.dart';
 import 'src/pictures/picture_route.dart';
@@ -25,6 +27,9 @@ import 'src/web_config_route.dart';
 /// The starting point of the Serverpod server.
 void run(List<String> args) async {
   final pod = generated.Serverpod(args);
+  if (pod.runMode == ServerpodRunMode.development) {
+    IOOverrides.global = OnlyThisMachine();
+  }
 
   pod.initializeAuthServices(
     tokenManagerBuilders: [JwtConfigFromPasswords()],
@@ -40,6 +45,8 @@ void run(List<String> args) async {
       ),
     ],
   );
+
+  refuseSignedOutTokens(pod);
 
   final serverPassword = pod.requiredPassword('mediaMtxPassword');
   pod.webServer.addRoute(

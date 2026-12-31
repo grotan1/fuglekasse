@@ -111,6 +111,9 @@ else
   make_settings
 fi
 
+# Settings from an older version do not have this one.
+[[ -n $(setting SERVER_DATABASE_PASSWORD) ]] || echo "SERVER_DATABASE_PASSWORD=$(random 32)" >>"$settings"
+
 folder=$(setting PICTURE_FOLDER)
 make_folder "$folder"
 compose pull

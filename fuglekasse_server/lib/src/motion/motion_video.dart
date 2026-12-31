@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
+import '../cameras/ffmpeg.dart';
 import 'jpeg_splitter.dart';
 
 /// Reads a video twice a second with ffmpeg, and tells how much of the picture
@@ -26,19 +27,31 @@ class MotionVideo {
     String rtspUrl,
     void Function(double changed) onMeasured,
   ) async => MotionVideo._(
-    await Process.start('ffmpeg', [
-      '-nostdin', '-hide_banner', '-loglevel', 'error',
+    await startFfmpeg(
+      rtspUrl,
+      onlyVideo: true,
       // One thread everywhere. More of them hold on to pictures, which costs
       // memory and makes the pictures late.
-      '-threads', '1', '-filter_threads', '1',
-      '-rtsp_transport', 'tcp', '-allowed_media_types', 'video',
-      '-timeout', '10000000',
-      '-i', rtspUrl,
-      '-filter_complex', _filter,
-      '-map', '[picture]', '-threads', '1',
-      '-q:v', '4', '-f', 'mjpeg', 'pipe:1',
-      '-map', '[change]', '-f', 'null', '-',
-    ]),
+      settings: ['-threads', '1', '-filter_threads', '1'],
+      output: [
+        '-filter_complex',
+        _filter,
+        '-map',
+        '[picture]',
+        '-threads',
+        '1',
+        '-q:v',
+        '4',
+        '-f',
+        'mjpeg',
+        'pipe:1',
+        '-map',
+        '[change]',
+        '-f',
+        'null',
+        '-',
+      ],
+    ),
     onMeasured,
   );
 

@@ -30,10 +30,11 @@ class StreamEndpoint extends Endpoint {
   ///
   /// Ends when the caller may not see the box, also if that happens later.
   Stream<BoxStatus> watchStatus(Session session, String slug) async* {
+    final start = statusHub.now;
     final birdhouse = await BirdhouseAccess.findVisible(session, slug);
     if (birdhouse == null) return;
 
     final cameras = await camerasInUse(session, birdhouse.id!);
-    yield* statusHub.watch(birdhouse.id!, cameras);
+    yield* statusHub.watch(birdhouse.id!, cameras, checkedAt: start);
   }
 }

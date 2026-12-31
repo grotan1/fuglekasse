@@ -32,6 +32,7 @@ services:
       PROXIES: ${PROXIES:-127.0.0.1}
     read_only: true
     tmpfs: [/tmp]
+    mem_limit: 1g
     ulimits:
       nofile: 65536
     healthcheck:
@@ -50,6 +51,8 @@ services:
       - ${PICTURE_FOLDER:?}:/bilder
     read_only: true
     tmpfs: [/tmp]
+    # Enough for about ten cameras.
+    mem_limit: ${SERVER_MEMORY:-4g}
     # Each visitor and each camera uses some.
     ulimits:
       nofile: 65536
@@ -62,7 +65,9 @@ services:
       MEDIAMTX_API_URL: http://mediamtx:9997
       MEDIAMTX_RTSP_URL: rtsp://mediamtx:8554
       SERVERPOD_DATABASE_HOST: postgres
-      SERVERPOD_DATABASE_PASSWORD: ${DATABASE_PASSWORD:?}
+      # Made by manage.sh. It only owns the tables of Fuglekasse.
+      SERVERPOD_DATABASE_USER: server
+      SERVERPOD_DATABASE_PASSWORD: ${SERVER_DATABASE_PASSWORD:?Run ./manage.sh start}
       SERVERPOD_SERVICE_SECRET: ${SERVICE_SECRET:?}
       SERVERPOD_PASSWORD_adminEmail: ${ADMIN_EMAIL:?}
       SERVERPOD_PASSWORD_adminPassword: ${ADMIN_PASSWORD:?}
@@ -79,8 +84,9 @@ services:
 
   mediamtx:
     <<: *common
-    image: bluenviron/mediamtx:1.23.0
+    image: bluenviron/mediamtx:1.23.0@sha256:f4834aaaae8fc4ddd120c19e2355d970a3d261202a9050c4fa69e56c55ef8b4a
     user: "1000:1000"
+    mem_limit: 1g
     volumes:
       - ./mediamtx.yml:/mediamtx.yml:ro
     read_only: true
@@ -98,10 +104,12 @@ services:
     <<: *common
     image: postgres:17-alpine
     user: postgres
+    mem_limit: 1g
     networks: [database]
     volumes:
       - database:/var/lib/postgresql/data
     environment:
+      # Can do everything in the database. Only manage.sh uses it.
       POSTGRES_USER: fuglekasse
       POSTGRES_DB: fuglekasse
       POSTGRES_PASSWORD: ${DATABASE_PASSWORD:?}

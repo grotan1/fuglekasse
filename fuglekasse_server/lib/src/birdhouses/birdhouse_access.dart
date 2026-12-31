@@ -16,11 +16,13 @@ abstract final class BirdhouseAccess {
 
   /// Returns null both when the box does not exist and when the caller may not
   /// see it, so that private boxes are not revealed.
-  static Future<Birdhouse?> findVisible(Session session, String slug) =>
-      Birdhouse.db.findFirstRow(
-        session,
-        where: (t) => t.slug.equals(slug) & _visible(t),
-      );
+  static Future<Birdhouse?> findVisible(Session session, String slug) async {
+    if (!_canBeStored(slug)) return null;
+    return Birdhouse.db.findFirstRow(
+      session,
+      where: (t) => t.slug.equals(slug) & _visible(t),
+    );
+  }
 
   /// The still picture with this key, or null if the caller may not see it.
   static Future<Snapshot?> findVisibleSnapshot(
@@ -33,6 +35,7 @@ abstract final class BirdhouseAccess {
 
   /// Whether the caller may watch this path in MediaMTX.
   static Future<bool> mayWatch(Session session, String streamPath) async {
+    if (!_canBeStored(streamPath)) return false;
     final camera = await Camera.db.findFirstRow(
       session,
       where: (t) =>
@@ -42,6 +45,9 @@ abstract final class BirdhouseAccess {
     );
     return camera != null;
   }
+
+  /// PostgreSQL fails on text with a zero character in it.
+  static bool _canBeStored(String text) => !text.contains('\x00');
 
   static Expression _visible(BirdhouseTable t) =>
       t.visibility.equals(BirdhouseVisibility.public);

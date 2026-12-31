@@ -6,12 +6,15 @@ Fuglekasse.
 **Summary:** nothing was found that lets a stranger sign in, see a hidden box,
 read files or get at the cameras. The weak side was availability: one machine could
 keep everyone else out, and anyone who knew the admin's email could lock the admin
-out. Both are fixed, together with most of the others, by the gateway that now stands
-in front of everything. The fixes were tested with the same attacks. The most
-important one left is number 5.
+out. Everything that was found is fixed, apart from two:
 
-This file describes open weaknesses. Think about that before the repository is
-made public.
+- Number 5: `ffmpeg` brings packages with known weaknesses that Debian has not fixed.
+- Number 2: several addresses together can still lock the admin out for a while.
+
+The fixes were tested with the same attacks.
+
+The numbered texts below describe how it was before each fix. Findings 7, 8 and 11 to 17
+were fixed in version 0.9.1.
 
 ## Findings
 
@@ -23,17 +26,17 @@ made public.
 | 4 | Medium | Three ports without encryption are open on all networks | Fixed |
 | 5 | Medium | The server image has packages with known weaknesses and no fix yet | Open |
 | 6 | Low | The internal sign-in check for MediaMTX is on the public port | Fixed |
-| 7 | Low | The response time shows whether an email has an account | Limited |
-| 8 | Low | The containers have more rights than they need | Mostly fixed |
+| 7 | Low | The response time shows whether an email has an account | Fixed |
+| 8 | Low | The containers have more rights than they need | Fixed |
 | 9 | Low | Logs can fill the disk, and do not show who failed to sign in | Fixed |
 | 10 | Low | Other websites can show the live video | Fixed |
-| 11 | Low | A stolen access token works for up to 10 minutes after signing out | Open |
-| 12 | Low | Camera passwords are visible in the process list | Open |
-| 13 | Low | The database user is a superuser | Open |
-| 14 | Low | Build steps and images are pinned by name, not by content | Open |
-| 15 | Low | The development server listens on all networks | Open |
-| 16 | Info | A zero character in the text gives error 500 | Open |
-| 17 | Info | A hidden box can show its status for a moment | Open |
+| 11 | Low | A stolen access token works for up to 10 minutes after signing out | Fixed |
+| 12 | Low | Camera passwords are visible in the process list | Fixed |
+| 13 | Low | The database user is a superuser | Fixed |
+| 14 | Low | Build steps and images are pinned by name, not by content | Fixed |
+| 15 | Low | The development server listens on all networks | Fixed |
+| 16 | Info | A zero character in the text gives error 500 | Fixed |
+| 17 | Info | A hidden box can show its status for a moment | Fixed |
 | 18 | High | About ten sign-ins at once block the database | Fixed |
 
 ### 1. One machine can use up all connections (high)
@@ -126,8 +129,8 @@ A wrong password took about 35 ms for the admin's email and 9 ms for unknown
 ones. That helps someone find the email for finding 2. It is in Serverpod's own
 code.
 
-**Limited:** the difference is still there, but the gateway only allows 20
-attempts from one address in 5 minutes. It should be reported to Serverpod.
+**Fixed:** a refused sign-in now always takes about 0.4 seconds. The gateway also only
+allows 20 attempts from one address in 5 minutes.
 
 ### 8. The containers have more rights than they need (low)
 
@@ -136,10 +139,10 @@ as root, no container drops Linux capabilities or sets `no-new-privileges`, and
 none has a memory limit. All three share one network, so MediaMTX can reach the
 database, though not without the password.
 
-**Mostly fixed:** no container runs as root or has Linux capabilities, all have
-`no-new-privileges`, and all but the database have a read-only file system. Only the
-server reaches the database. There is no memory limit, since the need depends on the
-number of cameras.
+**Fixed:** no container runs as root or has Linux capabilities, all have
+`no-new-privileges` and a memory limit, and all but the database have a read-only file
+system. Only the server reaches the database. With more than about ten cameras, set
+`SERVER_MEMORY` in `deploy/.env` to more than `4g`.
 
 ### 9. Logs (low)
 
@@ -165,13 +168,16 @@ The access token lasts 10 minutes and still works after signing out. The refresh
 token is revoked at once, and an old one cannot be used again. This is normal for
 this kind of token. Changing the admin password does not end it any sooner.
 
+**Fixed:** the server now checks with each call that the sign-in still exists. A token
+stopped working as soon as its user signed out, and other devices stayed signed in.
+
 ### 12. Camera passwords in the process list (low)
 
 `ffmpeg` gets the camera address with the password as an argument. Other users on
 the same machine can see it with `ps`, and so can anyone who may use Docker there.
 
-**Fix:** only let people you trust sign in to the machine. Use a separate camera
-user that can only watch.
+**Fixed:** `ffmpeg` reads the address from a pipe. It still shows a password for
+MediaMTX, but that is made for one camera only, and cannot be used for anything else.
 
 ### 13. The database user is a superuser (low)
 
@@ -179,29 +185,40 @@ The server signs in as the user that owns the whole database server. No way to
 inject SQL was found, but if there were one, it could do more than read the
 tables of Fuglekasse.
 
+**Fixed:** the server signs in as `server`, which only owns the tables of Fuglekasse.
+`manage.sh` makes this user, also in databases from before.
+
 ### 14. Pinned by name (low)
 
 The GitHub Actions (`actions/checkout@v7` and others) and the base images are
 pinned by tag. If someone takes over one of them, the next build uses the changed
 version. The workflow may write to the package registry.
 
-**Fix:** pin them by commit or digest, and let Dependabot or Renovate update them.
+**Fixed:** the actions are pinned to a commit, and MediaMTX to its content. The official
+images of Debian, Dart, PostgreSQL and HAProxy are still used by tag on purpose, so
+that updates bring their security fixes. Pinned actions must be updated by hand.
 
 ### 15. The development server (low)
 
 `serverpod start` listens on all networks on ports 8080, 8081 and 8082, without
 encryption. This is only about the development machine.
 
+**Fixed:** it only answers the machine it runs on.
+
 ### 16. A zero character gives error 500 (info)
 
 `getBySlug` with `\u0000` in the text gives "Internal Server Error". The database
 refuses the text. No details are shown, and nothing is damaged.
+
+**Fixed:** such a box does not exist, and such an email cannot sign in.
 
 ### 17. A hidden box can show its status for a moment (info)
 
 If a visitor opens a box in the same milliseconds as it is hidden, the visitor
 may keep a status connection to it, with camera names and movement, but no video
 or pictures. Found by reading `StreamEndpoint.watchStatus`, not reproduced.
+
+**Fixed:** the status ends at once if the box was hidden while it was being opened.
 
 ### 18. About ten sign-ins at once block the database (high)
 

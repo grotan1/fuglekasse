@@ -1,5 +1,7 @@
 import 'dart:io';
 
+import 'cameras/stream_password.dart';
+
 final _environment = Platform.environment;
 
 /// Where browsers reach the API. Set `API_BASE_URL` outside development.
@@ -26,6 +28,9 @@ const mediaMtxUser = 'fuglekasse';
 String hlsUrlFor(String streamPath) => '$_videoBaseUrl/$streamPath/index.m3u8';
 
 /// The address the server uses to read a path in MediaMTX, or to send to it.
-String rtspUrlFor(String streamPath, String password) =>
-    '${_rtspBaseUrl.replaceFirst('://', '://$mediaMtxUser:$password@')}'
-    '/$streamPath';
+/// It has a password that only works for this path.
+String rtspUrlFor(String streamPath, String serverPassword) {
+  final password = streamPassword(serverPassword, streamPath);
+  return '${_rtspBaseUrl.replaceFirst('://', '://$mediaMtxUser:$password@')}'
+      '/$streamPath';
+}
