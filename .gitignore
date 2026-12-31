@@ -16,3 +16,6 @@ snapshots/
 
 # Serverpod's own local database
 .serverpod/
+
+# Access to the Mac used for testing Safari.
+/mac/
