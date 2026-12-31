@@ -7,6 +7,8 @@ build/
 *.key
 *.pem
 **/config/passwords.yaml
+# Made by manage.sh, with passwords in them
+/backups/
 
 # Video and runtime data
 recordings/

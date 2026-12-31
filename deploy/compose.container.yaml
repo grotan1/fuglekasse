@@ -31,6 +31,11 @@ services:
       SERVERPOD_PASSWORD_emailSecretHashPepper: ${EMAIL_PEPPER:?}
       SERVERPOD_PASSWORD_jwtHmacSha512PrivateKey: ${JWT_KEY:?}
       SERVERPOD_PASSWORD_jwtRefreshTokenHashPepper: ${JWT_PEPPER:?}
+    # Answers when the database has been updated and the server is ready.
+    healthcheck:
+      test: ["CMD", "bash", "-c", "</dev/tcp/127.0.0.1/8082"]
+      interval: 5s
+      start_period: 120s
 
   mediamtx:
     image: bluenviron/mediamtx:1.23.0

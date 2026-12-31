@@ -10,76 +10,121 @@ Live video and pictures from bird boxes. It runs as three containers:
 
 See [FUGLEKASSE_PLAN.md](FUGLEKASSE_PLAN.md) for the design and what comes next.
 
-## Before you start
+## Install
 
-You need:
+### 1. Check that you have what you need
 
-- A machine with Docker and an amd64 processor, on the same network as the cameras.
-- A folder for the pictures. User 1000 must be able to write there.
-- Three addresses with HTTPS, and a reverse proxy, such as Traefik or Caddy,
-  that sends them to these ports. The proxy must allow WebSockets.
+- A Linux machine with an amd64 processor, on the same network as the cameras.
+- [Docker Engine](https://docs.docker.com/engine/install/) with Docker Compose.
+  Both of these must answer:
+
+  ```bash
+  docker info
+  docker compose version
+  ```
+
+- A domain name, and ports 80 and 443 open from the internet to your reverse
+  proxy.
+- For each camera: its RTSP address, username and password. It must send H.264.
+
+### 2. Choose three addresses
+
+They must be subdomains of the same domain, or signing in does not work. Make
+all three point to your reverse proxy in DNS.
 
 | Address, for example | Port | Used for |
 |---|---|---|
-| `fuglekasse.example.com` | 8082 | Web app |
+| `fuglekasse.example.com` | 8082 | Web page |
 | `api.fuglekasse.example.com` | 8080 | API |
 | `video.fuglekasse.example.com` | 8888 | Video |
 
-Use subdomains of the same domain, or signing in does not work.
+### 3. Get the files
 
-## Start it
+```bash
+git clone https://github.com/grotan1/fuglekasse.git
+cd fuglekasse
+```
 
-1. Make the picture folder:
+### 4. Run the install script
 
-   ```bash
-   sudo install -d -o 1000 -g 1000 /mnt/disk/fuglekasse
-   ```
+```bash
+./install.sh
+```
 
-2. Make the file `deploy/.env` with random passwords. It is not in git:
+It asks for the three addresses, a folder for the pictures and your email. Then
+it makes random passwords, downloads the containers, starts them and waits until
+they are ready. The answers and passwords are saved in `deploy/.env`, which is
+not in git.
 
-   ```bash
-   (umask 077; cat > deploy/.env <<EOF
-   WEB_HOST=fuglekasse.example.com
-   API_HOST=api.fuglekasse.example.com
-   VIDEO_HOST=video.fuglekasse.example.com
-   PICTURE_FOLDER=/mnt/disk/fuglekasse
-   ADMIN_EMAIL=you@example.com
-   ADMIN_PASSWORD=$(openssl rand -hex 16)
-   DATABASE_PASSWORD=$(openssl rand -hex 32)
-   SERVICE_SECRET=$(openssl rand -hex 32)
-   CAMERA_PASSWORD_KEY=$(openssl rand -hex 32)
-   MEDIAMTX_PASSWORD=$(openssl rand -hex 32)
-   EMAIL_PEPPER=$(openssl rand -hex 32)
-   JWT_KEY=$(openssl rand -hex 32)
-   JWT_PEPPER=$(openssl rand -hex 32)
-   EOF
-   )
-   ```
+If something goes wrong, fix it and run the script again. It keeps the settings
+it has already saved.
 
-   Then change the addresses, the folder and the email in it to your own.
+### 5. Set up HTTPS
 
-3. Sign in to GitHub's registry, if the image is private. The password is a
-   GitHub token with the permission `read:packages`:
+Your reverse proxy must send each address to its port, and allow WebSockets. If
+you do not have a proxy, [Caddy](https://caddyserver.com/docs/install) is an easy
+one, since it gets the certificates by itself. When it runs on the same machine,
+this is all it needs in `/etc/caddy/Caddyfile`:
 
-   ```bash
-   docker login ghcr.io -u grotan1
-   ```
+```
+fuglekasse.example.com {
+	reverse_proxy localhost:8082
+}
+api.fuglekasse.example.com {
+	reverse_proxy localhost:8080
+}
+video.fuglekasse.example.com {
+	reverse_proxy localhost:8888
+}
+```
 
-4. Start the containers:
+Load it with `sudo systemctl reload caddy`.
 
-   ```bash
-   docker compose -f deploy/compose.container.yaml up -d
-   ```
+### 6. Sign in
 
-Open the web address and choose **Administrer** at the bottom of the page. Sign in
-with `ADMIN_EMAIL` and `ADMIN_PASSWORD`, and add a box and its camera.
+Open the web page and choose **Administrer** at the bottom. The email and
+password are here:
+
+```bash
+grep ADMIN_ deploy/.env
+```
+
+### 7. Add a bird box and its camera
+
+1. Choose **Legg til kasse**, and give the box a name.
+2. Turn on **Vis kassen for alle** if visitors should see it. It is hidden until
+   you do.
+3. Choose **Lagre og legg til kamera**, and enter the address, username and
+   password of the camera.
+4. Choose **Test tilkoblingen**. When you see a picture, save the camera.
+
+The video is on the web page after a few seconds.
+
+## Everyday use
+
+| Command | Does |
+|---|---|
+| `./manage.sh status` | Shows what is running |
+| `./manage.sh logs server` | Follows the log. Also `mediamtx` and `postgres` |
+| `./manage.sh stop` | Stops everything. Nothing is deleted |
+| `./manage.sh start` | Starts it, also after a change in `deploy/.env` |
+| `./manage.sh restart` | Stops and starts |
+| `./manage.sh update` | Gets the newest version |
+| `./manage.sh backup` | Saves the database and the settings |
+| `./manage.sh restore FOLDER` | Goes back to a backup |
+
+The containers start by themselves when the machine does, unless you stopped
+them. To change an address or the admin login, change it in `deploy/.env` and run
+`./manage.sh start`. Do not change `DATABASE_PASSWORD` or `CAMERA_PASSWORD_KEY`
+there: the database keeps the old one, and saved camera passwords cannot be read
+with another key.
 
 ## Where pictures are stored
 
 The server stores pictures in `/bilder` inside the container, and
 [compose.container.yaml](deploy/compose.container.yaml) mounts `PICTURE_FOLDER`
 there. Without a mounted folder, the pictures are lost when the container is
-replaced.
+replaced. User 1000 must be able to write in the folder.
 
 To use another path, mount it and enter it under **Innstillinger** on the admin
 page, as it is inside the container. Pictures that are already stored are moved
@@ -88,23 +133,43 @@ there. How often pictures are taken and how long they are kept is set there too.
 ## Update
 
 ```bash
-docker compose -f deploy/compose.container.yaml pull
-docker compose -f deploy/compose.container.yaml up -d
+./manage.sh backup
+git pull
+./manage.sh update
 ```
 
 The database is updated when the server starts. Every push to `main` makes a new
-`latest`. To stay on one version, set `VERSION` in `deploy/.env` to a tag from
-GitHub, such as `sha-3f9d1fc`.
+`latest`. To use a certain version, and stay on it, give a tag from GitHub:
+
+```bash
+./manage.sh update sha-d4aa81b
+```
+
+`./manage.sh update latest` follows the newest again. An older version may not
+work with a database that a newer one has updated. Then restore a backup from
+before the update.
 
 ## Back up
 
-Keep a copy of all three:
+`./manage.sh backup` makes a folder in `backups/`, or in another folder that you
+name. It has the database and a copy of `deploy/.env`, with all the passwords, so
+keep it safe. Copy it to another machine, together with the picture folder, which
+is not included.
 
-- The database:
-  `docker compose -f deploy/compose.container.yaml exec -T postgres pg_dump -U fuglekasse fuglekasse > fuglekasse.sql`
-- The picture folder.
-- `deploy/.env`. Without `CAMERA_PASSWORD_KEY`, the saved camera passwords
-  cannot be read.
+To go back to a backup:
+
+```bash
+./manage.sh restore backups/2026-12-31-120000
+```
+
+To move to a new machine, copy the picture folder and the backup there, and do
+this in place of step 4:
+
+```bash
+cp backups/2026-12-31-120000/env deploy/.env
+./install.sh
+./manage.sh restore backups/2026-12-31-120000
+```
 
 ## Good to know
 
@@ -113,6 +178,3 @@ Keep a copy of all three:
 - Run only one copy of the server.
 - Sound from the cameras is not sent to visitors, unless you turn it on for a
   camera on the admin page.
-- To change the admin login, change it in `deploy/.env` and run `up -d` again.
-- See what the server is doing with
-  `docker compose -f deploy/compose.container.yaml logs -f server`.
