@@ -21,6 +21,8 @@ import 'package:fuglekasse_client/src/protocol/admin/camera_streams_result.dart'
     as _i5f3lk47;
 import 'package:fuglekasse_client/src/protocol/admin/camera_test_result.dart'
     as _imz54d89;
+import 'package:fuglekasse_client/src/protocol/alerts/alert_problem.dart'
+    as _ifunpife;
 import 'package:fuglekasse_client/src/protocol/birdhouses/birdhouse.dart'
     as _iz1x6wam;
 import 'package:fuglekasse_client/src/protocol/birdhouses/birdhouse_summary.dart'
@@ -200,11 +202,29 @@ class EndpointAdmin extends _isc.EndpointRef {
 
   /// Saves the settings, and removes pictures that are now too old at once.
   _ida.Future<_idb92eyj.SettingsOverview> changeSettings(
-    _i6mn99jw.AppSettings changed,
-  ) => caller.callServerEndpoint<_idb92eyj.SettingsOverview>(
+    _i6mn99jw.AppSettings changed, {
+    String? smtpPassword,
+  }) => caller.callServerEndpoint<_idb92eyj.SettingsOverview>(
     'admin',
     'changeSettings',
-    {'changed': changed},
+    {
+      'changed': changed,
+      'smtpPassword': smtpPassword,
+    },
+  );
+
+  /// Sends a test alert with the settings in [changed], without saving anything.
+  /// Returns why it did not work, or null if it did.
+  _ida.Future<_ifunpife.AlertProblem?> testAlert(
+    _i6mn99jw.AppSettings changed, {
+    String? smtpPassword,
+  }) => caller.callServerEndpoint<_ifunpife.AlertProblem?>(
+    'admin',
+    'testAlert',
+    {
+      'changed': changed,
+      'smtpPassword': smtpPassword,
+    },
   );
 }
 

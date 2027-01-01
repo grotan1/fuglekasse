@@ -13,6 +13,7 @@ admin:
   - changePassword:
   - settings:
   - changeSettings:
+  - testAlert:
 birdhouse:
   - list:
   - getBySlug:

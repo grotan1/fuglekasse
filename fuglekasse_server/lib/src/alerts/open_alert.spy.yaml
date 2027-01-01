@@ -1,0 +1,8 @@
+### A problem the admin has got an alert about, and that is not over yet. It is
+### stored so that a restart of the server does not send the alert again.
+class: OpenAlert
+serverOnly: true
+table: open_alert
+fields:
+  ### The camera without video. Null when it is about the space on the disk.
+  camera: Camera?, relation(optional, onDelete=Cascade)

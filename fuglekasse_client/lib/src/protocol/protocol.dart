@@ -30,6 +30,9 @@ import 'admin/camera_streams_result.dart' as _iwjy9hjv;
 import 'admin/camera_test_result.dart' as _ideyg80i;
 import 'admin/input_problem.dart' as _iqf5ny9x;
 import 'admin/invalid_input_exception.dart' as _igltg4pm;
+import 'alerts/alert_language.dart' as _ike08539;
+import 'alerts/alert_problem.dart' as _itc9fq5j;
+import 'alerts/mail_security.dart' as _i7hcauoa;
 import 'birdhouses/birdhouse.dart' as _icncvgiz;
 import 'birdhouses/birdhouse_summary.dart' as _igf6ed61;
 import 'birdhouses/birdhouse_visibility.dart' as _ie6poxz0;
@@ -49,6 +52,9 @@ export 'admin/camera_streams_result.dart';
 export 'admin/camera_test_result.dart';
 export 'admin/input_problem.dart';
 export 'admin/invalid_input_exception.dart';
+export 'alerts/alert_language.dart';
+export 'alerts/alert_problem.dart';
+export 'alerts/mail_security.dart';
 export 'birdhouses/birdhouse.dart';
 export 'birdhouses/birdhouse_summary.dart';
 export 'birdhouses/birdhouse_visibility.dart';
@@ -83,6 +89,9 @@ class Protocol extends _isc.SerializationManager
           _isc.getType<_ideyg80i.CameraTestResult>,
           _isc.getType<_iqf5ny9x.InputProblem>,
           _isc.getType<_igltg4pm.InvalidInputException>,
+          _isc.getType<_ike08539.AlertLanguage>,
+          _isc.getType<_itc9fq5j.AlertProblem>,
+          _isc.getType<_i7hcauoa.MailSecurity>,
           _isc.getType<_icncvgiz.Birdhouse>,
           _isc.getType<_igf6ed61.BirdhouseSummary>,
           _isc.getType<_ie6poxz0.BirdhouseVisibility>,
@@ -102,6 +111,9 @@ class Protocol extends _isc.SerializationManager
           _isc.getType<_ideyg80i.CameraTestResult?>,
           _isc.getType<_iqf5ny9x.InputProblem?>,
           _isc.getType<_igltg4pm.InvalidInputException?>,
+          _isc.getType<_ike08539.AlertLanguage?>,
+          _isc.getType<_itc9fq5j.AlertProblem?>,
+          _isc.getType<_i7hcauoa.MailSecurity?>,
           _isc.getType<_icncvgiz.Birdhouse?>,
           _isc.getType<_igf6ed61.BirdhouseSummary?>,
           _isc.getType<_ie6poxz0.BirdhouseVisibility?>,
@@ -133,6 +145,9 @@ class Protocol extends _isc.SerializationManager
           'CameraTestResult',
           'InputProblem',
           'InvalidInputException',
+          'AlertLanguage',
+          'AlertProblem',
+          'MailSecurity',
           'Birdhouse',
           'BirdhouseSummary',
           'BirdhouseVisibility',
@@ -198,6 +213,15 @@ class Protocol extends _isc.SerializationManager
     }
     if (t == _igltg4pm.InvalidInputException) {
       return _igltg4pm.InvalidInputException.fromJson(data) as T;
+    }
+    if (t == _ike08539.AlertLanguage) {
+      return _ike08539.AlertLanguage.fromJson(data) as T;
+    }
+    if (t == _itc9fq5j.AlertProblem) {
+      return _itc9fq5j.AlertProblem.fromJson(data) as T;
+    }
+    if (t == _i7hcauoa.MailSecurity) {
+      return _i7hcauoa.MailSecurity.fromJson(data) as T;
     }
     if (t == _icncvgiz.Birdhouse) {
       return _icncvgiz.Birdhouse.fromJson(data) as T;
@@ -265,6 +289,16 @@ class Protocol extends _isc.SerializationManager
               ? _igltg4pm.InvalidInputException.fromJson(data)
               : null)
           as T;
+    }
+    if (t == _isc.getType<_ike08539.AlertLanguage?>()) {
+      return (data != null ? _ike08539.AlertLanguage.fromJson(data) : null)
+          as T;
+    }
+    if (t == _isc.getType<_itc9fq5j.AlertProblem?>()) {
+      return (data != null ? _itc9fq5j.AlertProblem.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_i7hcauoa.MailSecurity?>()) {
+      return (data != null ? _i7hcauoa.MailSecurity.fromJson(data) : null) as T;
     }
     if (t == _isc.getType<_icncvgiz.Birdhouse?>()) {
       return (data != null ? _icncvgiz.Birdhouse.fromJson(data) : null) as T;
@@ -359,6 +393,9 @@ class Protocol extends _isc.SerializationManager
       _ideyg80i.CameraTestResult => 'CameraTestResult',
       _iqf5ny9x.InputProblem => 'InputProblem',
       _igltg4pm.InvalidInputException => 'InvalidInputException',
+      _ike08539.AlertLanguage => 'AlertLanguage',
+      _itc9fq5j.AlertProblem => 'AlertProblem',
+      _i7hcauoa.MailSecurity => 'MailSecurity',
       _icncvgiz.Birdhouse => 'Birdhouse',
       _igf6ed61.BirdhouseSummary => 'BirdhouseSummary',
       _ie6poxz0.BirdhouseVisibility => 'BirdhouseVisibility',
@@ -402,6 +439,12 @@ class Protocol extends _isc.SerializationManager
         return 'InputProblem';
       case _igltg4pm.InvalidInputException():
         return 'InvalidInputException';
+      case _ike08539.AlertLanguage():
+        return 'AlertLanguage';
+      case _itc9fq5j.AlertProblem():
+        return 'AlertProblem';
+      case _i7hcauoa.MailSecurity():
+        return 'MailSecurity';
       case _icncvgiz.Birdhouse():
         return 'Birdhouse';
       case _igf6ed61.BirdhouseSummary():
@@ -471,6 +514,15 @@ class Protocol extends _isc.SerializationManager
     }
     if (dataClassName == 'InvalidInputException') {
       return deserialize<_igltg4pm.InvalidInputException>(data['data']);
+    }
+    if (dataClassName == 'AlertLanguage') {
+      return deserialize<_ike08539.AlertLanguage>(data['data']);
+    }
+    if (dataClassName == 'AlertProblem') {
+      return deserialize<_itc9fq5j.AlertProblem>(data['data']);
+    }
+    if (dataClassName == 'MailSecurity') {
+      return deserialize<_i7hcauoa.MailSecurity>(data['data']);
     }
     if (dataClassName == 'Birdhouse') {
       return deserialize<_icncvgiz.Birdhouse>(data['data']);

@@ -32,6 +32,10 @@ import 'admin/camera_streams_result.dart' as _iwjy9hjv;
 import 'admin/camera_test_result.dart' as _ideyg80i;
 import 'admin/input_problem.dart' as _iqf5ny9x;
 import 'admin/invalid_input_exception.dart' as _igltg4pm;
+import 'alerts/alert_language.dart' as _ike08539;
+import 'alerts/alert_problem.dart' as _itc9fq5j;
+import 'alerts/mail_security.dart' as _i7hcauoa;
+import 'alerts/open_alert.dart' as _ift6we1e;
 import 'birdhouses/birdhouse.dart' as _icncvgiz;
 import 'birdhouses/birdhouse_summary.dart' as _igf6ed61;
 import 'birdhouses/birdhouse_visibility.dart' as _ie6poxz0;
@@ -55,6 +59,10 @@ export 'admin/camera_streams_result.dart';
 export 'admin/camera_test_result.dart';
 export 'admin/input_problem.dart';
 export 'admin/invalid_input_exception.dart';
+export 'alerts/alert_language.dart';
+export 'alerts/alert_problem.dart';
+export 'alerts/mail_security.dart';
+export 'alerts/open_alert.dart';
 export 'birdhouses/birdhouse.dart';
 export 'birdhouses/birdhouse_summary.dart';
 export 'birdhouses/birdhouse_visibility.dart';
@@ -92,6 +100,10 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<_ideyg80i.CameraTestResult>,
           _is.getType<_iqf5ny9x.InputProblem>,
           _is.getType<_igltg4pm.InvalidInputException>,
+          _is.getType<_ike08539.AlertLanguage>,
+          _is.getType<_itc9fq5j.AlertProblem>,
+          _is.getType<_i7hcauoa.MailSecurity>,
+          _is.getType<_ift6we1e.OpenAlert>,
           _is.getType<_icncvgiz.Birdhouse>,
           _is.getType<_igf6ed61.BirdhouseSummary>,
           _is.getType<_ie6poxz0.BirdhouseVisibility>,
@@ -115,6 +127,10 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<_ideyg80i.CameraTestResult?>,
           _is.getType<_iqf5ny9x.InputProblem?>,
           _is.getType<_igltg4pm.InvalidInputException?>,
+          _is.getType<_ike08539.AlertLanguage?>,
+          _is.getType<_itc9fq5j.AlertProblem?>,
+          _is.getType<_i7hcauoa.MailSecurity?>,
+          _is.getType<_ift6we1e.OpenAlert?>,
           _is.getType<_icncvgiz.Birdhouse?>,
           _is.getType<_igf6ed61.BirdhouseSummary?>,
           _is.getType<_ie6poxz0.BirdhouseVisibility?>,
@@ -151,6 +167,10 @@ class Protocol extends _is.DatabaseSerializationManager
           'CameraTestResult',
           'InputProblem',
           'InvalidInputException',
+          'AlertLanguage',
+          'AlertProblem',
+          'MailSecurity',
+          'OpenAlert',
           'Birdhouse',
           'BirdhouseSummary',
           'BirdhouseVisibility',
@@ -249,6 +269,64 @@ class Protocol extends _is.DatabaseSerializationManager
           columnType: _isp.ColumnType.text,
           isNullable: true,
           dartType: 'String?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'alertEmail',
+          columnType: _isp.ColumnType.text,
+          isNullable: true,
+          dartType: 'String?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'alertSender',
+          columnType: _isp.ColumnType.text,
+          isNullable: true,
+          dartType: 'String?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'smtpHost',
+          columnType: _isp.ColumnType.text,
+          isNullable: true,
+          dartType: 'String?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'smtpPort',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+          columnDefault: '587',
+        ),
+        _isp.ColumnDefinition(
+          name: 'smtpSecurity',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'protocol:MailSecurity',
+          columnDefault: '\'startTls\'',
+        ),
+        _isp.ColumnDefinition(
+          name: 'smtpUsername',
+          columnType: _isp.ColumnType.text,
+          isNullable: true,
+          dartType: 'String?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'smtpPassword',
+          columnType: _isp.ColumnType.text,
+          isNullable: true,
+          dartType: 'String?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'alertLanguage',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'protocol:AlertLanguage',
+          columnDefault: '\'en\'',
+        ),
+        _isp.ColumnDefinition(
+          name: 'diskAlertGigabytes',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+          columnDefault: '5',
         ),
         _isp.ColumnDefinition(
           name: 'movingPicturesFrom',
@@ -529,6 +607,41 @@ class Protocol extends _is.DatabaseSerializationManager
       managed: true,
     ),
     _isp.TableDefinition(
+      name: 'open_alert',
+      dartName: 'OpenAlert',
+      schema: 'public',
+      module: 'fuglekasse',
+      columns: [
+        _isp.ColumnDefinition(
+          name: 'id',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int?',
+          columnDefault: 'serial',
+        ),
+        _isp.ColumnDefinition(
+          name: 'cameraId',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: true,
+          dartType: 'int?',
+        ),
+      ],
+      foreignKeys: [
+        _isp.ForeignKeyDefinition(
+          constraintName: 'open_alert_fk_0',
+          columns: ['cameraId'],
+          referenceTable: 'camera',
+          referenceTableSchema: 'public',
+          referenceColumns: ['id'],
+          onUpdate: _isp.ForeignKeyAction.noAction,
+          onDelete: _isp.ForeignKeyAction.cascade,
+          matchType: null,
+        ),
+      ],
+      indexes: [],
+      managed: true,
+    ),
+    _isp.TableDefinition(
       name: 'snapshot',
       dartName: 'Snapshot',
       schema: 'public',
@@ -681,6 +794,18 @@ class Protocol extends _is.DatabaseSerializationManager
     if (t == _igltg4pm.InvalidInputException) {
       return _igltg4pm.InvalidInputException.fromJson(data) as T;
     }
+    if (t == _ike08539.AlertLanguage) {
+      return _ike08539.AlertLanguage.fromJson(data) as T;
+    }
+    if (t == _itc9fq5j.AlertProblem) {
+      return _itc9fq5j.AlertProblem.fromJson(data) as T;
+    }
+    if (t == _i7hcauoa.MailSecurity) {
+      return _i7hcauoa.MailSecurity.fromJson(data) as T;
+    }
+    if (t == _ift6we1e.OpenAlert) {
+      return _ift6we1e.OpenAlert.fromJson(data) as T;
+    }
     if (t == _icncvgiz.Birdhouse) {
       return _icncvgiz.Birdhouse.fromJson(data) as T;
     }
@@ -759,6 +884,19 @@ class Protocol extends _is.DatabaseSerializationManager
               ? _igltg4pm.InvalidInputException.fromJson(data)
               : null)
           as T;
+    }
+    if (t == _is.getType<_ike08539.AlertLanguage?>()) {
+      return (data != null ? _ike08539.AlertLanguage.fromJson(data) : null)
+          as T;
+    }
+    if (t == _is.getType<_itc9fq5j.AlertProblem?>()) {
+      return (data != null ? _itc9fq5j.AlertProblem.fromJson(data) : null) as T;
+    }
+    if (t == _is.getType<_i7hcauoa.MailSecurity?>()) {
+      return (data != null ? _i7hcauoa.MailSecurity.fromJson(data) : null) as T;
+    }
+    if (t == _is.getType<_ift6we1e.OpenAlert?>()) {
+      return (data != null ? _ift6we1e.OpenAlert.fromJson(data) : null) as T;
     }
     if (t == _is.getType<_icncvgiz.Birdhouse?>()) {
       return (data != null ? _icncvgiz.Birdhouse.fromJson(data) : null) as T;
@@ -863,6 +1001,10 @@ class Protocol extends _is.DatabaseSerializationManager
       _ideyg80i.CameraTestResult => 'CameraTestResult',
       _iqf5ny9x.InputProblem => 'InputProblem',
       _igltg4pm.InvalidInputException => 'InvalidInputException',
+      _ike08539.AlertLanguage => 'AlertLanguage',
+      _itc9fq5j.AlertProblem => 'AlertProblem',
+      _i7hcauoa.MailSecurity => 'MailSecurity',
+      _ift6we1e.OpenAlert => 'OpenAlert',
       _icncvgiz.Birdhouse => 'Birdhouse',
       _igf6ed61.BirdhouseSummary => 'BirdhouseSummary',
       _ie6poxz0.BirdhouseVisibility => 'BirdhouseVisibility',
@@ -911,6 +1053,14 @@ class Protocol extends _is.DatabaseSerializationManager
         return 'InputProblem';
       case _igltg4pm.InvalidInputException():
         return 'InvalidInputException';
+      case _ike08539.AlertLanguage():
+        return 'AlertLanguage';
+      case _itc9fq5j.AlertProblem():
+        return 'AlertProblem';
+      case _i7hcauoa.MailSecurity():
+        return 'MailSecurity';
+      case _ift6we1e.OpenAlert():
+        return 'OpenAlert';
       case _icncvgiz.Birdhouse():
         return 'Birdhouse';
       case _igf6ed61.BirdhouseSummary():
@@ -993,6 +1143,18 @@ class Protocol extends _is.DatabaseSerializationManager
     }
     if (dataClassName == 'InvalidInputException') {
       return deserialize<_igltg4pm.InvalidInputException>(data['data']);
+    }
+    if (dataClassName == 'AlertLanguage') {
+      return deserialize<_ike08539.AlertLanguage>(data['data']);
+    }
+    if (dataClassName == 'AlertProblem') {
+      return deserialize<_itc9fq5j.AlertProblem>(data['data']);
+    }
+    if (dataClassName == 'MailSecurity') {
+      return deserialize<_i7hcauoa.MailSecurity>(data['data']);
+    }
+    if (dataClassName == 'OpenAlert') {
+      return deserialize<_ift6we1e.OpenAlert>(data['data']);
     }
     if (dataClassName == 'Birdhouse') {
       return deserialize<_icncvgiz.Birdhouse>(data['data']);
@@ -1079,6 +1241,8 @@ class Protocol extends _is.DatabaseSerializationManager
     switch (t) {
       case _ixxtbqqv.AdminLogin:
         return _ixxtbqqv.AdminLogin.t;
+      case _ift6we1e.OpenAlert:
+        return _ift6we1e.OpenAlert.t;
       case _icncvgiz.Birdhouse:
         return _icncvgiz.Birdhouse.t;
       case _i34dlj7l.Camera:

@@ -441,6 +441,65 @@ class NorwegianTexts extends Texts {
       'Skriv stien etter kolonet i feltet over, her $exampleFolder. '
       'Det er den serveren ser, ikke stien på maskinen.';
   @override
+  String get alerts => 'Varsler på e-post';
+  @override
+  String get sendAlerts => 'Send meg varsler';
+  @override
+  String get sendAlertsHint =>
+      'Du får en e-post når et kamera ikke har sendt video på 10 minutter, når det virker igjen, '
+      'og når disken begynner å bli full.';
+  @override
+  String get alertEmail => 'Send dem til';
+  @override
+  String get smtpHost => 'E-postserver (SMTP)';
+  @override
+  String get smtpHostHint => 'Den e-postleverandøren din har for sending, for eksempel smtp.gmail.com.';
+  @override
+  String get smtpSecurity => 'Kryptering';
+  @override
+  String mailSecurity(MailSecurity security) => switch (security) {
+    MailSecurity.startTls => 'STARTTLS (vanligst)',
+    MailSecurity.tls => 'SSL/TLS',
+    MailSecurity.none => 'Ingen, bare for en server på ditt eget nettverk',
+  };
+  @override
+  String get smtpPort => 'Port';
+  @override
+  String get smtpUsername => 'Brukernavn på e-postserveren';
+  @override
+  String get smtpUsernameHint => 'Ofte e-postadressen din. La det stå tomt hvis serveren ikke krever innlogging.';
+  @override
+  String get smtpPasswordHint => 'Gmail og noen andre krever et app-passord, som du lager i kontoen din der.';
+  @override
+  String get alertSender => 'Send dem fra';
+  @override
+  String get alertSenderHint => 'La det stå tomt for å bruke adressen du logger inn på e-postserveren med.';
+  @override
+  String get alertLanguage => 'Språk i varslene';
+  @override
+  String get diskAlert => 'Varsle når disken med bildene har mindre ledig enn';
+  @override
+  String freeSpace(String size) => 'Nå er det $size ledig.';
+  @override
+  String get testAlert => 'Send et testvarsel';
+  @override
+  String get sendingAlert => 'Sender …';
+  @override
+  String get alertSent => 'Testvarselet er sendt. Sjekk at du får det, og lagre så innstillingene.';
+  @override
+  String alertProblem(AlertProblem problem) => switch (problem) {
+    AlertProblem.unreachable => 'E-postserveren svarer ikke. Sjekk navnet på den og porten.',
+    AlertProblem.notSecure =>
+      'Fikk ikke sikker forbindelse med e-postserveren. Sjekk navnet på den, krypteringen og porten: '
+          'STARTTLS bruker ofte 587, og SSL/TLS 465.',
+    AlertProblem.unauthorized => 'E-postserveren godtok ikke brukernavnet og passordet.',
+    AlertProblem.rejected =>
+      'E-postserveren godtok ikke e-posten. Sjekk adressene den sendes til og fra. '
+          'Loggen til serveren sier hvorfor.',
+  };
+  @override
+  String lastAlertFailed(String problem) => 'Det siste varselet kunne ikke sendes. $problem';
+  @override
   String get saveSettings => 'Lagre innstillingene';
   @override
   String get settingsSaved => 'Innstillingene er lagret.';
@@ -498,6 +557,13 @@ class NorwegianTexts extends Texts {
             'Sjekk at den har skrivetilgang, og at disken ikke er full.',
       InputProblem.picturesStillMoving =>
         'Bildene flyttes fortsatt etter forrige endring. Vent til det er ferdig før du velger en ny mappe.',
+      InputProblem.emailInvalid =>
+        value.isEmpty ? 'Skriv e-postadressen som varslene skal sendes til.' : '«$value» er ikke en e-postadresse.',
+      InputProblem.smtpHostInvalid => 'Skriv navnet på e-postserveren, for eksempel smtp.gmail.com.',
+      InputProblem.smtpPortOutOfRange => 'Porten må være fra $lowest til $highest.',
+      InputProblem.smtpPasswordNeeded =>
+        'Skriv passordet til e-postserveren. Det må også skrives på nytt når du bytter server.',
+      InputProblem.diskAlertOutOfRange => outOfRange(diskAlert, 'GB'),
       InputProblem.currentPasswordWrong => 'Passordet du har nå, er feil.',
       InputProblem.tooManyPasswords => 'For mange feil passord. Vent noen minutter og prøv igjen.',
       InputProblem.newPasswordTooShort => 'Det nye passordet må ha minst $lowest tegn.',

@@ -313,7 +313,30 @@ It starts by itself when the machine does, unless you stopped it. To change an a
 or the email of the admin, change it in `deploy/.env` and run `./manage.sh start`. With a
 new email, the password is the one in `deploy/.env` again. Do not change
 `DATABASE_PASSWORD` or `CAMERA_PASSWORD_KEY` there: the database keeps the old one, and
-saved camera passwords cannot be read with another key.
+saved passwords for cameras and the mail server cannot be read with another key.
+
+## Get alerts by email
+
+The server can send an email when a camera has sent no video for 10 minutes, when it
+works again, and when the disk with the pictures has little space left. It sends them
+through a mail server that you have an account on, such as the one of your email
+provider.
+
+On the admin page, open **Settings**, turn on **Send me alerts** and fill in:
+
+| Field | What to enter | For Gmail |
+|---|---|---|
+| Send them to | Your email address | `you@gmail.com` |
+| Mail server (SMTP) | The one your provider has for sending | `smtp.gmail.com` |
+| Encryption and port | What your provider says. Often STARTTLS and 587, or SSL/TLS and 465 | STARTTLS, `587` |
+| Username | Often your email address | `you@gmail.com` |
+| Password | The one for the mail server | An [app password](https://support.google.com/accounts/answer/185833), not your usual one |
+
+Choose **Send a test alert**. When you get it, save the settings. The password is
+stored encrypted, and is never sent back to the browser.
+
+Each problem gives one alert, however long it lasts. Cameras that are paused give none.
+If the whole server or its internet line is down, no alert can be sent.
 
 ## Where pictures are stored
 
@@ -398,6 +421,10 @@ To add a language:
    [language.dart](fuglekasse_web/lib/language.dart).
 
 The build fails if a text is missing, so nothing can be forgotten.
+
+Alerts are written by the server, and have their own texts in
+[alert_texts.dart](fuglekasse_server/lib/src/alerts/alert_texts.dart). Until the new
+language is added there and in `AlertLanguage`, they can be sent in the others.
 
 ## Back up
 

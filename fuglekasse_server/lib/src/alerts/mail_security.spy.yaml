@@ -1,0 +1,10 @@
+### How the connection to a mail server is encrypted.
+enum: MailSecurity
+serialized: byName
+values:
+  ### It starts without, and must change before anything is sent. Often port 587.
+  - startTls
+  ### From the start. Often port 465.
+  - tls
+  ### Not needed. Only for a mail server on the same network.
+  - none

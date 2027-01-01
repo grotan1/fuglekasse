@@ -13,6 +13,7 @@
 import 'package:fuglekasse_server/src/generated/protocol.dart' as _iydbflsq;
 import 'package:serverpod/serverpod.dart' as _is;
 import '../admin/input_problem.dart' as _ivl2ep6o;
+import '../alerts/alert_problem.dart' as _in7qmuxs;
 import '../settings/app_settings.dart' as _im13yqn7;
 
 /// The settings, and how much space the pictures use with them.
@@ -26,6 +27,9 @@ abstract class SettingsOverview
     required this.defaultPictureFolder,
     this.pictureFolderProblem,
     required this.movingPictures,
+    this.freeBytes,
+    required this.hasSmtpPassword,
+    this.alertProblem,
   });
 
   factory SettingsOverview({
@@ -36,6 +40,9 @@ abstract class SettingsOverview
     required String defaultPictureFolder,
     _ivl2ep6o.InputProblem? pictureFolderProblem,
     required bool movingPictures,
+    int? freeBytes,
+    required bool hasSmtpPassword,
+    _in7qmuxs.AlertProblem? alertProblem,
   }) = _SettingsOverviewImpl;
 
   factory SettingsOverview.fromJson(Map<String, dynamic> jsonSerialization) {
@@ -59,6 +66,15 @@ abstract class SettingsOverview
       movingPictures: _is.BoolJsonExtension.fromJson(
         jsonSerialization['movingPictures'],
       ),
+      freeBytes: jsonSerialization['freeBytes'] as int?,
+      hasSmtpPassword: _is.BoolJsonExtension.fromJson(
+        jsonSerialization['hasSmtpPassword'],
+      ),
+      alertProblem: jsonSerialization['alertProblem'] == null
+          ? null
+          : _in7qmuxs.AlertProblem.fromJson(
+              (jsonSerialization['alertProblem'] as String),
+            ),
     );
   }
 
@@ -79,6 +95,15 @@ abstract class SettingsOverview
   /// True while pictures are being moved to a new folder.
   bool movingPictures;
 
+  /// How much space is left where the pictures are stored. Null if unknown.
+  int? freeBytes;
+
+  /// Whether a password for the mail server is saved.
+  bool hasSmtpPassword;
+
+  /// Why the last alert could not be sent. Null if it was.
+  _in7qmuxs.AlertProblem? alertProblem;
+
   /// Returns a shallow copy of this [SettingsOverview]
   /// with some or all fields replaced by the given arguments.
   @_is.useResult
@@ -90,6 +115,9 @@ abstract class SettingsOverview
     String? defaultPictureFolder,
     _ivl2ep6o.InputProblem? pictureFolderProblem,
     bool? movingPictures,
+    int? freeBytes,
+    bool? hasSmtpPassword,
+    _in7qmuxs.AlertProblem? alertProblem,
   });
   @override
   Map<String, dynamic> toJson() {
@@ -103,6 +131,9 @@ abstract class SettingsOverview
       if (pictureFolderProblem != null)
         'pictureFolderProblem': pictureFolderProblem?.toJson(),
       'movingPictures': movingPictures,
+      if (freeBytes != null) 'freeBytes': freeBytes,
+      'hasSmtpPassword': hasSmtpPassword,
+      if (alertProblem != null) 'alertProblem': alertProblem?.toJson(),
     };
   }
 
@@ -118,6 +149,9 @@ abstract class SettingsOverview
       if (pictureFolderProblem != null)
         'pictureFolderProblem': pictureFolderProblem?.toJson(),
       'movingPictures': movingPictures,
+      if (freeBytes != null) 'freeBytes': freeBytes,
+      'hasSmtpPassword': hasSmtpPassword,
+      if (alertProblem != null) 'alertProblem': alertProblem?.toJson(),
     };
   }
 
@@ -138,6 +172,9 @@ class _SettingsOverviewImpl extends SettingsOverview {
     required String defaultPictureFolder,
     _ivl2ep6o.InputProblem? pictureFolderProblem,
     required bool movingPictures,
+    int? freeBytes,
+    required bool hasSmtpPassword,
+    _in7qmuxs.AlertProblem? alertProblem,
   }) : super._(
          settings: settings,
          pictureCount: pictureCount,
@@ -146,6 +183,9 @@ class _SettingsOverviewImpl extends SettingsOverview {
          defaultPictureFolder: defaultPictureFolder,
          pictureFolderProblem: pictureFolderProblem,
          movingPictures: movingPictures,
+         freeBytes: freeBytes,
+         hasSmtpPassword: hasSmtpPassword,
+         alertProblem: alertProblem,
        );
 
   /// Returns a shallow copy of this [SettingsOverview]
@@ -160,6 +200,9 @@ class _SettingsOverviewImpl extends SettingsOverview {
     String? defaultPictureFolder,
     Object? pictureFolderProblem = _Undefined,
     bool? movingPictures,
+    Object? freeBytes = _Undefined,
+    bool? hasSmtpPassword,
+    Object? alertProblem = _Undefined,
   }) {
     return SettingsOverview(
       settings: settings ?? this.settings.copyWith(),
@@ -173,6 +216,11 @@ class _SettingsOverviewImpl extends SettingsOverview {
           ? pictureFolderProblem
           : this.pictureFolderProblem,
       movingPictures: movingPictures ?? this.movingPictures,
+      freeBytes: freeBytes is int? ? freeBytes : this.freeBytes,
+      hasSmtpPassword: hasSmtpPassword ?? this.hasSmtpPassword,
+      alertProblem: alertProblem is _in7qmuxs.AlertProblem?
+          ? alertProblem
+          : this.alertProblem,
     );
   }
 }

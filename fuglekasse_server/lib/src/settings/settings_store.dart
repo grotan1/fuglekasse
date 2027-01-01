@@ -1,6 +1,8 @@
 import 'package:path/path.dart' as p;
 import 'package:serverpod/serverpod.dart';
 
+import '../alerts/mail.dart';
+import '../cameras/camera_source.dart';
 import '../generated/protocol.dart';
 import '../pictures/picture_store.dart';
 
@@ -10,12 +12,14 @@ Future<AppSettings> loadSettings(Session session) async =>
     AppSettings();
 
 /// Saves the settings and makes [store] use them. Throws
-/// [InvalidInputException] if something makes no sense.
+/// [InvalidInputException] if something makes no sense. [smtpPassword] is a new
+/// password for the mail server.
 Future<void> saveSettings(
   Session session,
   AppSettings settings,
-  PictureStore store,
-) async {
+  PictureStore store, {
+  String? smtpPassword,
+}) async {
   _check(
     InputProblem.pictureIntervalOutOfRange,
     settings.pictureIntervalMinutes,
@@ -32,9 +36,22 @@ Future<void> saveSettings(
   if (settings.keepHourlyDays case final days?) {
     _check(InputProblem.keepHourlyDaysOutOfRange, days, 0, 3650);
   }
+  _check(
+    InputProblem.diskAlertOutOfRange,
+    settings.diskAlertGigabytes,
+    1,
+    10000,
+  );
+  _check(InputProblem.smtpPortOutOfRange, settings.smtpPort, 1, 65535);
   final saved = await loadSettings(session);
+  final checked = checkedMail(
+    settings,
+    saved,
+    cameraPasswords(session),
+    password: smtpPassword,
+  );
   final folder = _folderFrom(settings.pictureFolder);
-  final changed = settings.copyWith(
+  final changed = checked.copyWith(
     id: saved.id,
     pictureFolder: folder,
     movingPicturesFrom: folder == saved.pictureFolder

@@ -431,6 +431,65 @@ class EnglishTexts extends Texts {
       'Enter the path after the colon in the field above, here $exampleFolder. '
       'That is the one the server sees, not the path on the machine.';
   @override
+  String get alerts => 'Alerts by email';
+  @override
+  String get sendAlerts => 'Send me alerts';
+  @override
+  String get sendAlertsHint =>
+      'You get an email when a camera has sent no video for 10 minutes, when it works again, '
+      'and when the disk is getting full.';
+  @override
+  String get alertEmail => 'Send them to';
+  @override
+  String get smtpHost => 'Mail server (SMTP)';
+  @override
+  String get smtpHostHint => 'The one your email provider has for sending, for example smtp.gmail.com.';
+  @override
+  String get smtpSecurity => 'Encryption';
+  @override
+  String mailSecurity(MailSecurity security) => switch (security) {
+    MailSecurity.startTls => 'STARTTLS (most common)',
+    MailSecurity.tls => 'SSL/TLS',
+    MailSecurity.none => 'None, only for a server on your own network',
+  };
+  @override
+  String get smtpPort => 'Port';
+  @override
+  String get smtpUsername => 'Username for the mail server';
+  @override
+  String get smtpUsernameHint => 'Often your email address. Leave it empty if the server needs no login.';
+  @override
+  String get smtpPasswordHint => 'Gmail and some others need an app password, which you make in your account there.';
+  @override
+  String get alertSender => 'Send them from';
+  @override
+  String get alertSenderHint => 'Leave it empty to use the address you sign in to the mail server with.';
+  @override
+  String get alertLanguage => 'Language of the alerts';
+  @override
+  String get diskAlert => 'Alert when the disk with the pictures has less left than';
+  @override
+  String freeSpace(String size) => 'It has $size left now.';
+  @override
+  String get testAlert => 'Send a test alert';
+  @override
+  String get sendingAlert => 'Sending …';
+  @override
+  String get alertSent => 'The test alert is sent. Check that you get it, and then save the settings.';
+  @override
+  String alertProblem(AlertProblem problem) => switch (problem) {
+    AlertProblem.unreachable => 'The mail server does not answer. Check its name and the port.',
+    AlertProblem.notSecure =>
+      'No secure connection to the mail server. Check its name, the encryption and the port: '
+          'STARTTLS often uses 587, and SSL/TLS 465.',
+    AlertProblem.unauthorized => 'The mail server did not accept the username and password.',
+    AlertProblem.rejected =>
+      'The mail server did not accept the email. Check the addresses it is sent to and from. '
+          'The log of the server says why.',
+  };
+  @override
+  String lastAlertFailed(String problem) => 'The last alert could not be sent. $problem';
+  @override
   String get saveSettings => 'Save settings';
   @override
   String get settingsSaved => 'The settings are saved.';
@@ -488,6 +547,13 @@ class EnglishTexts extends Texts {
             'Check that it is allowed to write there, and that the disk is not full.',
       InputProblem.picturesStillMoving =>
         'The pictures are still being moved after the last change. Wait until that is done before you choose a new folder.',
+      InputProblem.emailInvalid =>
+        value.isEmpty ? 'Enter the email address that alerts are sent to.' : '“$value” is not an email address.',
+      InputProblem.smtpHostInvalid => 'Enter the name of the mail server, for example smtp.gmail.com.',
+      InputProblem.smtpPortOutOfRange => 'The port must be from $lowest to $highest.',
+      InputProblem.smtpPasswordNeeded =>
+        'Enter the password for the mail server. It is also needed again when you change the server.',
+      InputProblem.diskAlertOutOfRange => outOfRange(diskAlert, 'GB'),
       InputProblem.currentPasswordWrong => 'The current password is wrong.',
       InputProblem.tooManyPasswords => 'Too many wrong passwords. Wait a few minutes and try again.',
       InputProblem.newPasswordTooShort => 'The new password must have at least $lowest characters.',

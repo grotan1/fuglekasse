@@ -20,6 +20,12 @@ enum _Older {
   };
 }
 
+/// The languages alerts can be in, with the name of each.
+final _alertLanguages = {
+  for (final language in AlertLanguage.values)
+    language: languages.firstWhere((texts) => texts.codes.contains(language.name)).name,
+};
+
 /// Settings that apply to all cameras.
 class SettingsForm extends StatefulComponent {
   const SettingsForm({super.key});
@@ -37,9 +43,23 @@ class _SettingsFormState extends State<SettingsForm> {
   var _older = _Older.hourlyForever;
   var _keepHourly = '';
   var _folder = '';
+  var _sendAlerts = false;
+  var _alertEmail = '';
+  var _alertSender = '';
+  var _smtpHost = '';
+  var _smtpPort = '';
+  var _smtpSecurity = MailSecurity.startTls;
+  var _smtpUsername = '';
+  var _smtpPassword = '';
+  var _alertLanguage = AlertLanguage.en;
+  var _diskAlert = '';
   var _busy = false;
   var _saved = false;
   Message? _error;
+
+  /// Whether a test alert is being sent, and how the last one went.
+  var _testing = false;
+  ({bool sent, Message text})? _tested;
 
   @override
   void initState() {
@@ -68,12 +88,26 @@ class _SettingsFormState extends State<SettingsForm> {
       _error = error;
       if (overview == null) return;
       _overview = overview;
+      _tested = null;
       final settings = overview.settings;
       _regular = settings.pictureIntervalMinutes > 0;
       // Suggests the normal interval if it is turned on again.
       _interval = '${_regular ? settings.pictureIntervalMinutes : AppSettings().pictureIntervalMinutes}';
       _motionInterval = '${settings.motionPictureSeconds}';
       _folder = settings.pictureFolder ?? '';
+      _sendAlerts = settings.alertEmail != null;
+      _alertEmail = settings.alertEmail ?? '';
+      _alertSender = settings.alertSender ?? '';
+      _smtpHost = settings.smtpHost ?? '';
+      _smtpPort = '${settings.smtpPort}';
+      _smtpSecurity = settings.smtpSecurity;
+      _smtpUsername = settings.smtpUsername ?? '';
+      _smtpPassword = '';
+      // Suggests the language of the page until alerts are turned on.
+      _alertLanguage = settings.alertEmail == null
+          ? AlertLanguage.values.asNameMap()[context.texts.codes.first] ?? AlertLanguage.en
+          : settings.alertLanguage;
+      _diskAlert = '${settings.diskAlertGigabytes}';
       _keepAll = '${settings.keepAllDays}';
       _older = switch (settings.keepHourlyDays) {
         null => _Older.hourlyForever,
@@ -88,19 +122,22 @@ class _SettingsFormState extends State<SettingsForm> {
 
   Future<void> _save() async {
     if (_busy) return;
-    int? number(String text) => int.tryParse(text.trim());
-    final interval = _regular ? number(_interval) : 0;
-    final motionInterval = number(_motionInterval);
-    final keepAll = number(_keepAll);
+    final interval = _regular ? _number(_interval) : 0;
+    final motionInterval = _number(_motionInterval);
+    final keepAll = _number(_keepAll);
+    final diskAlert = _number(_diskAlert);
+    final port = _number(_smtpPort);
     final keepHourly = switch (_older) {
       _Older.hourlyForever => null,
-      _Older.hourlyForDays => number(_keepHourly),
+      _Older.hourlyForDays => _number(_keepHourly),
       _Older.delete => 0,
     };
     final invalid =
         interval == null ||
         motionInterval == null ||
         keepAll == null ||
+        diskAlert == null ||
+        port == null ||
         // Turning these off is done with the other choices.
         (_regular && interval == 0) ||
         (_older == _Older.hourlyForDays && (keepHourly ?? 0) == 0);
@@ -111,17 +148,84 @@ class _SettingsFormState extends State<SettingsForm> {
       });
       return;
     }
-    final changed = AppSettings(
+    if (_sendAlerts && _alertEmail.trim().isEmpty) {
+      setState(() {
+        _saved = false;
+        _error = _noRecipient;
+      });
+      return;
+    }
+    final changed = _withMail(port).copyWith(
       pictureIntervalMinutes: interval,
       motionPictureSeconds: motionInterval,
       keepAllDays: keepAll,
       keepHourlyDays: keepHourly,
       pictureFolder: _folder.trim().isEmpty ? null : _folder.trim(),
+      diskAlertGigabytes: diskAlert,
     );
     if (_keepsLess(_overview!.settings, changed) && !web.window.confirm(context.texts.confirmKeepLess)) {
       return;
     }
-    if (await _run(() => api.admin.changeSettings(changed)) && mounted) setState(() => _saved = true);
+    final saved = await _run(() => api.admin.changeSettings(changed, smtpPassword: _smtpPassword));
+    if (saved && mounted) setState(() => _saved = true);
+  }
+
+  static int? _number(String text) => int.tryParse(text.trim());
+
+  static String _noRecipient(Texts texts) => texts.inputProblem(InputProblem.emailInvalid);
+
+  /// Settings with what is filled in about alerts. The server tidies it up.
+  AppSettings _withMail(int port) => AppSettings(
+    alertEmail: _sendAlerts ? _alertEmail : null,
+    alertSender: _alertSender,
+    alertLanguage: _alertLanguage,
+    smtpHost: _smtpHost,
+    smtpPort: port,
+    smtpSecurity: _smtpSecurity,
+    smtpUsername: _smtpUsername,
+  );
+
+  /// Also changes the port, if it is the usual one for the choice before.
+  void _chooseSecurity(MailSecurity security) => setState(() {
+    if (_smtpPort.trim() == '${_usualPort(_smtpSecurity)}') {
+      _smtpPort = '${_usualPort(security)}';
+    }
+    _smtpSecurity = security;
+  });
+
+  static int _usualPort(MailSecurity security) => switch (security) {
+    MailSecurity.startTls => 587,
+    MailSecurity.tls => 465,
+    MailSecurity.none => 25,
+  };
+
+  /// Sends a test alert with what is filled in now, before it is saved.
+  Future<void> _testAlert() async {
+    if (_testing) return;
+    setState(() {
+      _testing = true;
+      _tested = null;
+      _error = null;
+      _saved = false;
+    });
+    Message? problem;
+    try {
+      if (_number(_smtpPort) case final port?) {
+        final answer = await api.admin.testAlert(_withMail(port), smtpPassword: _smtpPassword);
+        if (answer != null) problem = (texts) => texts.alertProblem(answer);
+      } else {
+        problem = (texts) => texts.numbersNeeded;
+      }
+    } on InvalidInputException catch (exception) {
+      problem = (texts) => texts.refusal(exception);
+    } catch (_) {
+      problem = (texts) => texts.noContactTryAgain;
+    }
+    if (!mounted) return;
+    setState(() {
+      _testing = false;
+      _tested = (sent: problem == null, text: problem ?? (texts) => texts.alertSent);
+    });
   }
 
   static bool _keepsLess(AppSettings before, AppSettings after) {
@@ -225,6 +329,22 @@ class _SettingsFormState extends State<SettingsForm> {
           ),
           _dockerHelp(texts),
         ]),
+        fieldset([
+          legend([.text(texts.alerts)]),
+          if (overview.alertProblem case final problem?)
+            p(
+              classes: 'error',
+              attributes: {'role': 'alert'},
+              [.text(texts.lastAlertFailed(texts.alertProblem(problem)))],
+            ),
+          CheckField(
+            name: texts.sendAlerts,
+            hint: texts.sendAlertsHint,
+            value: _sendAlerts,
+            onChange: (value) => setState(() => _sendAlerts = value),
+          ),
+          if (_sendAlerts) ..._alertFields(overview, texts),
+        ]),
         if (_error case final error?) p(classes: 'error', attributes: {'role': 'alert'}, [.text(error(texts))]),
         if (_saved) p(classes: 'online', attributes: {'role': 'status'}, [.text(texts.settingsSaved)]),
         div(classes: 'choices', [
@@ -233,6 +353,84 @@ class _SettingsFormState extends State<SettingsForm> {
       ],
     );
   }
+
+  List<Component> _alertFields(SettingsOverview overview, Texts texts) => [
+    div(classes: 'fields', [
+      Field(
+        name: texts.alertEmail,
+        placeholder: 'you@example.com',
+        value: _alertEmail,
+        onInput: (value) => _alertEmail = value,
+      ),
+      ChoiceField(
+        name: texts.alertLanguage,
+        value: _alertLanguage,
+        choices: _alertLanguages,
+        onChange: (value) => setState(() => _alertLanguage = value),
+      ),
+    ]),
+    Field(
+      name: texts.smtpHost,
+      hint: texts.smtpHostHint,
+      value: _smtpHost,
+      onInput: (value) => _smtpHost = value,
+    ),
+    div(classes: 'fields', [
+      ChoiceField(
+        name: texts.smtpSecurity,
+        value: _smtpSecurity,
+        choices: {for (final choice in MailSecurity.values) choice: texts.mailSecurity(choice)},
+        onChange: _chooseSecurity,
+      ),
+      Field(name: texts.smtpPort, value: _smtpPort, onInput: (value) => _smtpPort = value),
+    ]),
+    div(classes: 'fields', [
+      Field(
+        name: texts.smtpUsername,
+        hint: texts.smtpUsernameHint,
+        value: _smtpUsername,
+        onInput: (value) => _smtpUsername = value,
+      ),
+      Field(
+        name: texts.password,
+        secret: true,
+        hint: overview.hasSmtpPassword ? texts.passwordIsSaved : texts.smtpPasswordHint,
+        value: _smtpPassword,
+        onInput: (value) => _smtpPassword = value,
+      ),
+    ]),
+    Field(
+      name: texts.alertSender,
+      hint: texts.alertSenderHint,
+      value: _alertSender,
+      onInput: (value) => _alertSender = value,
+    ),
+    NumberField(
+      name: texts.diskAlert,
+      unit: 'GB',
+      hint: switch (overview.freeBytes) {
+        final free? => texts.freeSpace(texts.bytes(free)),
+        null => null,
+      },
+      value: _diskAlert,
+      onInput: (value) => _diskAlert = value,
+    ),
+    if (_tested case (:final sent, :final text)?)
+      p(
+        classes: sent ? 'online' : 'error',
+        attributes: {'role': sent ? 'status' : 'alert'},
+        [.text(text(texts))],
+      ),
+    div(classes: 'choices', [
+      button(
+        type: ButtonType.button,
+        classes: 'plain',
+        disabled: _testing,
+        onClick: _testAlert,
+        [.text(_testing ? texts.sendingAlert : texts.testAlert)],
+      ),
+    ]),
+  ];
 
   static Component _dockerHelp(Texts texts) => div(classes: 'help', [
     strong([.text(texts.dockerQuestion)]),

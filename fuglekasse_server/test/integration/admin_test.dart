@@ -59,6 +59,7 @@ void main() {
         (s) => endpoints.admin.findStreams(s, input()),
         endpoints.admin.settings,
         (s) => endpoints.admin.changeSettings(s, AppSettings()),
+        (s) => endpoints.admin.testAlert(s, AppSettings()),
         (s) => endpoints.admin.changePassword(s, current: 'a', changed: 'b'),
       ];
       for (final call in calls) {
@@ -195,6 +196,32 @@ void main() {
           AppSettings(motionPictureSeconds: 0),
           InputProblem.motionIntervalOutOfRange,
         ),
+        (
+          AppSettings(diskAlertGigabytes: 0),
+          InputProblem.diskAlertOutOfRange,
+        ),
+        (
+          AppSettings(alertEmail: 'me', smtpHost: 'mail'),
+          InputProblem.emailInvalid,
+        ),
+        (
+          AppSettings(alertEmail: 'a@b.no\nBcc: c@d.no', smtpHost: 'mail'),
+          InputProblem.emailInvalid,
+        ),
+        (AppSettings(alertEmail: 'a@b.no'), InputProblem.smtpHostInvalid),
+        (
+          AppSettings(alertEmail: 'a@b.no', smtpHost: 'https://mail'),
+          InputProblem.smtpHostInvalid,
+        ),
+        (AppSettings(smtpPort: 0), InputProblem.smtpPortOutOfRange),
+        (
+          AppSettings(
+            alertEmail: 'a@b.no',
+            smtpHost: 'mail',
+            smtpUsername: 'bird',
+          ),
+          InputProblem.smtpPasswordNeeded,
+        ),
       ]) {
         await expectLater(
           () => endpoints.admin.changeSettings(admin, wrong),
@@ -204,10 +231,58 @@ void main() {
       await endpoints.admin.changeSettings(admin, AppSettings(keepAllDays: 7));
       final changed = await endpoints.admin.changeSettings(
         admin,
-        AppSettings(keepAllDays: 30, keepHourlyDays: 0),
+        AppSettings(
+          keepAllDays: 30,
+          keepHourlyDays: 0,
+          alertEmail: ' a@b.no ',
+          smtpHost: 'mail',
+          smtpUsername: ' ',
+        ),
       );
+      expect(changed.settings.alertEmail, 'a@b.no');
+      expect(changed.settings.smtpUsername, isNull);
+      expect(changed.hasSmtpPassword, isFalse);
+      expect(changed.freeBytes, greaterThan(0));
       expect(changed.settings.keepAllDays, 30);
       expect(changed.settings.keepHourlyDays, 0);
+    });
+
+    test('the mail password is kept, but not for another server', () async {
+      AppSettings mail({String host = 'mail', String? username = 'bird'}) =>
+          AppSettings(
+            alertEmail: 'a@b.no',
+            smtpHost: host,
+            smtpUsername: username,
+          );
+      final session = sessionBuilder.build();
+      Future<String?> stored() async =>
+          (await AppSettings.db.findFirstRow(session))!.smtpPassword;
+
+      final saved = await endpoints.admin.changeSettings(
+        admin,
+        mail(),
+        smtpPassword: 'p@ss',
+      );
+      expect(saved.hasSmtpPassword, isTrue);
+      expect(cameraPasswords(session).decrypt((await stored())!), 'p@ss');
+      // What the browser gets.
+      final sent = '${saved.toJsonForProtocol()}';
+      expect(sent, isNot(contains('p@ss')));
+      expect(sent, isNot(contains((await stored())!)));
+
+      await endpoints.admin.changeSettings(admin, mail(), smtpPassword: '');
+      expect(cameraPasswords(session).decrypt((await stored())!), 'p@ss');
+      for (final call in [
+        endpoints.admin.changeSettings,
+        endpoints.admin.testAlert,
+      ]) {
+        await expectLater(
+          () => call(admin, mail(host: 'other')),
+          refusedWith(InputProblem.smtpPasswordNeeded),
+        );
+      }
+      await endpoints.admin.changeSettings(admin, mail(username: null));
+      expect(await stored(), isNull);
     });
 
     test('removing a box removes its cameras', () async {

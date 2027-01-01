@@ -4,7 +4,8 @@ import 'dart:typed_data';
 
 import 'package:pointycastle/export.dart';
 
-/// Encrypts camera passwords before they are stored, with AES-256-GCM.
+/// Encrypts the passwords of cameras, and of the mail server for alerts, before
+/// they are stored, with AES-256-GCM.
 class CameraPasswords {
   /// [hexKey] is 32 random bytes as 64 hexadecimal digits.
   CameraPasswords(String hexKey) : _key = _parseKey(hexKey);

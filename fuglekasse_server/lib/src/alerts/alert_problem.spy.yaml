@@ -1,0 +1,12 @@
+### Why an alert could not be sent.
+enum: AlertProblem
+serialized: byName
+values:
+  ### No mail server answers.
+  - unreachable
+  ### The connection could not be encrypted in the chosen way.
+  - notSecure
+  ### The mail server did not accept the username and password.
+  - unauthorized
+  ### The mail server did not accept the email.
+  - rejected

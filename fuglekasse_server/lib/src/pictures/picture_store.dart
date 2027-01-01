@@ -104,6 +104,22 @@ class PictureStore {
     return bytes;
   }
 
+  /// How much space is left on the disk that new pictures are saved on. Throws if
+  /// it cannot be found out, for example when the folder is missing.
+  Future<int> freeBytes() async {
+    final result = await Process.run('df', ['-P', '-k', _folder]);
+    // The first line has the names of the columns, and the fourth is what is left.
+    final lines = '${result.stdout}'.trim().split('\n');
+    final columns = lines.last.split(RegExp(r'\s+'));
+    final kilobytes = lines.length == 2 && columns.length >= 6
+        ? int.tryParse(columns[3])
+        : null;
+    if (result.exitCode != 0 || kilobytes == null) {
+      throw FileSystemException('Cannot see how much space is left', _folder);
+    }
+    return kilobytes * 1024;
+  }
+
   /// Moves all pictures from the folder used before. If it is interrupted, it
   /// can be done again.
   Future<void> moveRemaining() async {

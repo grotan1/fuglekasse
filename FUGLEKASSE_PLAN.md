@@ -162,6 +162,16 @@ MediaMTX's own online status is not enough: tested with a frozen camera, it stil
 
 The viewer count is the number of open status connections in Serverpod.
 
+### Alerts
+Two jobs in Serverpod send alerts by email, through a mail server that the admin enters on the admin page. One looks at the cameras every minute, and the other at the disk with the pictures every 5 minutes.
+
+- **Camera:** an alert after 10 minutes without video, and one when it has been back for 2 minutes. Time when the camera was paused or the server was off does not count. A camera that has never worked gives none.
+- **Disk:** an alert when less than 5 GB is left (a setting), and one when there is 20 % more than that again.
+- Alerts that are sent, and not over yet, are in the database, so a restart does not send them again. If the mail server cannot be reached, the next check tries again, and the admin page shows why.
+- These are the only texts that the server writes itself, in the language chosen on the admin page.
+
+Not covered: if the server or the internet line is down, nothing can be sent. That needs something outside the house that checks the web page.
+
 ### Still pictures
 A Serverpod job runs `ffmpeg` against each online camera every 5 minutes and stores a full-size JPEG, a small thumbnail and a database row. These are also used for the box list, the "last seen" picture for offline boxes, and time-lapses later.
 
@@ -213,6 +223,7 @@ Alternative considered: Frigate can recognise that something is a bird, but it i
 | `Birdhouse` | name, slug, description, visibility (`public` / `private`), approximate area. An owner is added in phase 4 |
 | `Camera` | birdhouseId, streamPath (random), name, enabled, source address, username and encrypted password, online, lastSeenAt, motionEnabled, motionLimit. Cameras elsewhere will also need a publishTokenHash |
 | `Snapshot` | cameraId, takenAt, fileKey, motionEventId (set when something moved) |
+| `OpenAlert` | cameraId (null for the disk). One row for each problem the admin has been told about |
 | `MotionEvent` | cameraId, startedAt, endedAt, peakChange |
 | `BirdhouseViewer` _(phase 4)_ | birdhouseId, userId |
 | `Sighting` _(phase 5)_ | birdhouseId, species, kind (egg, hatched, fledged, visit), note, observedAt, snapshotId |
@@ -226,7 +237,7 @@ Alternative considered: Frigate can recognise that something is a bird, but it i
 | `GET /pictures/<key>.jpg` | Web server route with the picture files | Same rule |
 | `account` | `signIn` | Everyone. There is no sign-up |
 | `motion` _(phase 5)_ | `listEvents` | Same rule |
-| `admin` | `overview`, save and remove boxes and cameras (pausing is part of saving), `testCamera` | Signed-in users with `Scope.admin` |
+| `admin` | `overview`, save and remove boxes and cameras (pausing is part of saving), `testCamera`, `testAlert` | Signed-in users with `Scope.admin` |
 | `POST /internal/mediamtx/auth` | Web server route, not an endpoint | Inside the cluster only |
 
 The viewing rule is in **one** place, `BirdhouseAccess`, and is used everywhere, including in the MediaMTX route. That route also lets Serverpod itself read video and use the control API, with a password of its own. It refuses everything else. MediaMTX asks once per viewer, so Serverpod disconnects the viewers when a box is made private.
@@ -234,7 +245,7 @@ The viewing rule is in **one** place, `BirdhouseAccess`, and is used everywhere,
 ### Web pages
 `/` grid of boxes · `/box/:slug` live player, status, still pictures · `/login` · `/admin`
 
-The pages are in Norwegian and English. All text is in `fuglekasse_web/lib/texts`, with one file per language. The server sends no text to show, only what went wrong as an `InputProblem` or `CameraProblem`, so a new language needs no change there.
+The pages are in Norwegian and English. All text is in `fuglekasse_web/lib/texts`, with one file per language. Apart from alerts, the server sends no text to show, only what went wrong as an `InputProblem` or `CameraProblem`, so a new language needs no change there.
 
 The player is a Jaspr component around a `<video>` element, with `hls.js` called through Dart's JavaScript interop. The video must be `muted` and `playsinline`, otherwise it will not start automatically on iPhones.
 
@@ -292,7 +303,7 @@ If port 8189 is used, it needs its own `LoadBalancer` service, because it bypass
 - Do not expose motionEye or the cameras directly to the internet.
 - Tokens for boxes elsewhere are unique per box, stored hashed, and replaceable.
 - Camera passwords are stored encrypted in the database, and only the encryption key is a cluster secret. Back up the key separately, since the passwords cannot be read without it.
-- A saved camera password is never sent back to the browser, not even to the admin. It can only be replaced.
+- A saved password for a camera or the mail server is never sent back to the browser, not even to the admin. It can only be replaced, and is not used for another machine than the one it was saved for.
 - Only accept `rtsp://` and `rtsps://` camera addresses, so the form cannot be used to reach other services in the homelab.
 - MediaMTX's control API can show camera addresses with passwords. Allow only Serverpod to reach it.
 - Limit login attempts per visitor, since the admin page is reachable from the internet. A limit per email alone lets a stranger lock the admin out. Findings from the security scan are in `SECURITY_SCAN.md`.
@@ -357,7 +368,8 @@ docker compose -f deploy/compose.yaml down      # stop
 - [x] Try it with a real camera: a Reolink works. Its main stream measured about 8.5 Mbit/s (2560×1920, with sound), so lower that before going online
 - [ ] Camera tokens, if any box is elsewhere
 - [x] Image build in GitHub Actions, for amd64
-- [ ] Manifests in `deploy/k8s`, HTTPS, database backup, alert when a camera is offline for more than 10 minutes
+- [ ] Manifests in `deploy/k8s`, HTTPS, database backup
+- [x] Alert when a camera is offline for more than 10 minutes, and when the disk is filling up
 
 **Done when:** a camera added on the admin page is live without editing any file and is still there after MediaMTX restarts, the admin functions refuse anyone who is not an admin, a public box is live on a real address, the stream of a box marked private is refused, and pulling the camera's power shows "offline" within 30 seconds and recovers by itself.
 

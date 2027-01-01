@@ -23,6 +23,8 @@ import 'package:fuglekasse_server/src/generated/admin/camera_streams_result.dart
     as _imgwahw8;
 import 'package:fuglekasse_server/src/generated/admin/camera_test_result.dart'
     as _iamfw5j3;
+import 'package:fuglekasse_server/src/generated/alerts/alert_problem.dart'
+    as _iw1b07my;
 import 'package:fuglekasse_server/src/generated/birdhouses/birdhouse.dart'
     as _icducql2;
 import 'package:fuglekasse_server/src/generated/birdhouses/birdhouse_summary.dart'
@@ -602,8 +604,9 @@ class _AdminEndpoint {
 
   _ida.Future<_ia8aabzm.SettingsOverview> changeSettings(
     _ist.TestSessionBuilder sessionBuilder,
-    _i5db4p5h.AppSettings changed,
-  ) async {
+    _i5db4p5h.AppSettings changed, {
+    String? smtpPassword,
+  }) async {
     return _ist.callAwaitableFunctionAndHandleExceptions(() async {
       var _localUniqueSession =
           (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
@@ -615,7 +618,10 @@ class _AdminEndpoint {
           createSessionCallback: (_) => _localUniqueSession,
           endpointPath: 'admin',
           methodName: 'changeSettings',
-          parameters: _ist.testObjectToJson({'changed': changed}),
+          parameters: _ist.testObjectToJson({
+            'changed': changed,
+            'smtpPassword': smtpPassword,
+          }),
           serializationManager: _serializationManager,
         );
         var _localReturnValue =
@@ -624,6 +630,41 @@ class _AdminEndpoint {
                   _localCallContext.arguments,
                 )
                 as _ida.Future<_ia8aabzm.SettingsOverview>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<_iw1b07my.AlertProblem?> testAlert(
+    _ist.TestSessionBuilder sessionBuilder,
+    _i5db4p5h.AppSettings changed, {
+    String? smtpPassword,
+  }) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'admin',
+            method: 'testAlert',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'admin',
+          methodName: 'testAlert',
+          parameters: _ist.testObjectToJson({
+            'changed': changed,
+            'smtpPassword': smtpPassword,
+          }),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<_iw1b07my.AlertProblem?>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();

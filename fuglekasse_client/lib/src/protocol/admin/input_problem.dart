@@ -59,7 +59,17 @@ enum InputProblem implements _isc.SerializableModel {
 
   /// Too many wrong passwords in a short time.
   tooManyPasswords,
-  newPasswordTooShort;
+  newPasswordTooShort,
+  emailInvalid,
+
+  /// Neither the name nor the IP address of a mail server.
+  smtpHostInvalid,
+  smtpPortOutOfRange,
+
+  /// There is a username but no password, or the mail server is changed, so the
+  /// saved password is not sent there.
+  smtpPasswordNeeded,
+  diskAlertOutOfRange;
 
   static InputProblem fromJson(String name) {
     switch (name) {
@@ -107,6 +117,16 @@ enum InputProblem implements _isc.SerializableModel {
         return InputProblem.tooManyPasswords;
       case 'newPasswordTooShort':
         return InputProblem.newPasswordTooShort;
+      case 'emailInvalid':
+        return InputProblem.emailInvalid;
+      case 'smtpHostInvalid':
+        return InputProblem.smtpHostInvalid;
+      case 'smtpPortOutOfRange':
+        return InputProblem.smtpPortOutOfRange;
+      case 'smtpPasswordNeeded':
+        return InputProblem.smtpPasswordNeeded;
+      case 'diskAlertOutOfRange':
+        return InputProblem.diskAlertOutOfRange;
       default:
         throw ArgumentError(
           'Value "$name" cannot be converted to "InputProblem"',

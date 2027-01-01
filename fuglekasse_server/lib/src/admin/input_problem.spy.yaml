@@ -37,3 +37,11 @@ values:
   ### Too many wrong passwords in a short time.
   - tooManyPasswords
   - newPasswordTooShort
+  - emailInvalid
+  ### Neither the name nor the IP address of a mail server.
+  - smtpHostInvalid
+  - smtpPortOutOfRange
+  ### There is a username but no password, or the mail server is changed, so the
+  ### saved password is not sent there.
+  - smtpPasswordNeeded
+  - diskAlertOutOfRange

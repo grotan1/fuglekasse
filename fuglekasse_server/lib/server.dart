@@ -7,6 +7,7 @@ import 'package:serverpod_auth_idp_server/providers/email.dart';
 import 'src/accounts/admin_account.dart';
 import 'src/accounts/signed_in.dart';
 import 'src/addresses.dart';
+import 'src/alerts/alert_job.dart';
 import 'src/cameras/camera_monitor.dart';
 import 'src/cameras/camera_passwords.dart';
 import 'src/cameras/media_mtx_auth_route.dart';
@@ -130,6 +131,24 @@ void _startJobs(Serverpod pod, String serverPassword) {
     'Moving pictures',
     const Duration(minutes: 1),
     (session) => movePictures(session, pictureStore),
+  )..start();
+
+  final alerts = alertJob = AlertJob(
+    videoServerOnline: () => monitor.videoServerOnline,
+    freeBytes: pictureStore.freeBytes,
+  );
+  cameraAlertJob = RepeatingJob(
+    pod,
+    'Alerts about cameras',
+    const Duration(minutes: 1),
+    alerts.checkCameras,
+  )..start();
+  // On its own, since a network disk that hangs must not stop the other alerts.
+  diskAlertJob = RepeatingJob(
+    pod,
+    'Alerts about disk space',
+    const Duration(minutes: 5),
+    alerts.checkDisk,
   )..start();
 }
 

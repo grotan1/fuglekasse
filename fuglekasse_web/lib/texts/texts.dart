@@ -280,6 +280,32 @@ abstract class Texts {
   String get dockerMount;
   String get dockerKubernetes;
   String get dockerEnterPath;
+  String get alerts;
+  String get sendAlerts;
+  String get sendAlertsHint;
+  String get alertEmail;
+  String get smtpHost;
+  String get smtpHostHint;
+  String get smtpSecurity;
+  String mailSecurity(MailSecurity security);
+  String get smtpPort;
+  String get smtpUsername;
+  String get smtpUsernameHint;
+  String get smtpPasswordHint;
+  String get alertSender;
+  String get alertSenderHint;
+  String get alertLanguage;
+  String get diskAlert;
+
+  /// How much is free on the disk with the pictures.
+  String freeSpace(String size);
+  String get testAlert;
+  String get sendingAlert;
+  String get alertSent;
+  String alertProblem(AlertProblem problem);
+
+  /// Shown when the last alert did not get through.
+  String lastAlertFailed(String problem);
   String get saveSettings;
   String get settingsSaved;
   String get numbersNeeded;

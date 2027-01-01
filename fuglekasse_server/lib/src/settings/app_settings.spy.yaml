@@ -13,5 +13,21 @@ fields:
   keepHourlyDays: int?
   ### Where the pictures are stored, seen from the server. Null is the default.
   pictureFolder: String?
+  ### Who gets alerts by email. Null is no alerts.
+  alertEmail: String?
+  ### Who they are from. Null is the username, if that is an email address, or
+  ### else the one who gets them.
+  alertSender: String?
+  ### The mail server that sends them.
+  smtpHost: String?
+  smtpPort: int, default=587
+  smtpSecurity: MailSecurity, default=startTls
+  ### Null if the mail server needs no login.
+  smtpUsername: String?
+  ### Encrypted, see CameraPasswords.
+  smtpPassword: String?, scope=serverOnly
+  alertLanguage: AlertLanguage, default=en
+  ### Sends an alert when the disk with the pictures has less space left.
+  diskAlertGigabytes: int, default=5
   ### Set while pictures are being moved from the folder used before.
   movingPicturesFrom: String?, scope=serverOnly

@@ -11,3 +11,9 @@ fields:
   pictureFolderProblem: InputProblem?
   ### True while pictures are being moved to a new folder.
   movingPictures: bool
+  ### How much space is left where the pictures are stored. Null if unknown.
+  freeBytes: int?
+  ### Whether a password for the mail server is saved.
+  hasSmtpPassword: bool
+  ### Why the last alert could not be sent. Null if it was.
+  alertProblem: AlertProblem?

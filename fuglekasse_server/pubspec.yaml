@@ -19,6 +19,7 @@ dependencies:
   # breaks database migrations in Serverpod 4.2.0. Remove this line when a
   # newer Serverpod works without it.
   postgres: '>=3.5.16 <3.9.0'
+  mailer: ^7.4.0
 
 dev_dependencies:
   lints: '>=3.0.0 <7.0.0'

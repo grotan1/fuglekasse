@@ -1,8 +1,12 @@
+import 'dart:async';
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:serverpod/serverpod.dart';
 
 import '../accounts/admin_account.dart';
+import '../alerts/alert_texts.dart';
+import '../alerts/mail.dart';
 import '../cameras/camera_source.dart';
 import '../cameras/frame_grabber.dart';
 import '../cameras/onvif.dart' as onvif;
@@ -229,6 +233,12 @@ class AdminEndpoint extends Endpoint {
     } on InvalidInputException catch (error) {
       problem = error.problem;
     }
+    int? freeBytes;
+    try {
+      freeBytes = await pictureStore.freeBytes();
+    } on IOException {
+      // The page then leaves it out. The folder has a problem of its own.
+    }
     return SettingsOverview(
       settings: settings,
       pictureCount: await Snapshot.db.count(session),
@@ -237,23 +247,64 @@ class AdminEndpoint extends Endpoint {
       defaultPictureFolder: pictureStore.defaultFolder,
       pictureFolderProblem: problem,
       movingPictures: pictureStore.isMoving,
+      freeBytes: freeBytes,
+      hasSmtpPassword: settings.smtpPassword != null,
+      alertProblem: alertJob?.problem,
     );
   }
 
   /// Saves the settings, and removes pictures that are now too old at once.
   Future<SettingsOverview> changeSettings(
     Session session,
-    AppSettings changed,
-  ) async {
-    await saveSettings(session, changed, pictureStore);
+    AppSettings changed, {
+    String? smtpPassword,
+  }) async {
+    await saveSettings(
+      session,
+      changed,
+      pictureStore,
+      smtpPassword: smtpPassword,
+    );
+    alertJob?.settingsChanged();
     await pictureCleanUpJob?.runNow();
     await cameraMonitorJob?.runNow();
+    // Sending can take a while if the mail server does not answer.
+    unawaited(diskAlertJob?.runNow());
     // Many pictures take a while to move, and that goes on without waiting.
     await pictureMoveJob?.runNow().timeout(
       const Duration(seconds: 5),
       onTimeout: () {},
     );
     return settings(session);
+  }
+
+  /// Sends a test alert with the settings in [changed], without saving anything.
+  /// Returns why it did not work, or null if it did.
+  Future<AlertProblem?> testAlert(
+    Session session,
+    AppSettings changed, {
+    String? smtpPassword,
+  }) async {
+    final passwords = cameraPasswords(session);
+    final settings = checkedMail(
+      changed,
+      await loadSettings(session),
+      passwords,
+      password: smtpPassword,
+    );
+    if (settings.alertEmail == null) {
+      throw InvalidInputException(problem: InputProblem.emailInvalid);
+    }
+    return sendMail(
+      settings,
+      passwords,
+      AlertTexts.of(settings.alertLanguage).test,
+      onError: (error) => session.log(
+        'The test alert could not be sent',
+        level: LogLevel.warning,
+        exception: error,
+      ),
+    );
   }
 
   /// The address and login to use for [input], with the saved password if no

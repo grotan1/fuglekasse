@@ -306,6 +306,11 @@ class Endpoints extends _is.EndpointDispatch {
               type: _is.getType<_i5db4p5h.AppSettings>(),
               nullable: false,
             ),
+            'smtpPassword': _is.ParameterDescription(
+              name: 'smtpPassword',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
           },
           call:
               (
@@ -315,6 +320,32 @@ class Endpoints extends _is.EndpointDispatch {
                   .changeSettings(
                     session,
                     params['changed'],
+                    smtpPassword: params['smtpPassword'],
+                  ),
+        ),
+        'testAlert': _is.MethodConnector(
+          name: 'testAlert',
+          params: {
+            'changed': _is.ParameterDescription(
+              name: 'changed',
+              type: _is.getType<_i5db4p5h.AppSettings>(),
+              nullable: false,
+            ),
+            'smtpPassword': _is.ParameterDescription(
+              name: 'smtpPassword',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['admin'] as _ido5l6pj.AdminEndpoint).testAlert(
+                    session,
+                    params['changed'],
+                    smtpPassword: params['smtpPassword'],
                   ),
         ),
       },

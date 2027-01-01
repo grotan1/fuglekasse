@@ -1,0 +1,7 @@
+### The languages alerts can be sent in. Named like the first of the codes that
+### the web app has for each language.
+enum: AlertLanguage
+serialized: byName
+values:
+  - nb
+  - en
