@@ -542,6 +542,18 @@ install_here() {
   printf '[Journal]\nSystemMaxUse=200M\n' >/etc/systemd/journald.conf.d/fuglekasse.conf
   systemctl restart systemd-journald
 
+  # Debian leaves these out for root, and some of them for everyone. What somebody has in
+  # their own .bashrc still counts.
+  if ! grep -q '^# From Fuglekasse' /etc/bash.bashrc; then
+    cat >>/etc/bash.bashrc <<'END'
+
+# From Fuglekasse: colors that tell folders, programs and links apart, and short names.
+eval "$(dircolors -b)"
+alias ls='ls --color=auto' grep='grep --color=auto' diff='diff --color=auto'
+alias ll='ls -alF' la='ls -A' l='ls -CF'
+END
+  fi
+
   # The same number as in Docker, if it is free, so that a folder fits both.
   id fuglekasse >/dev/null 2>&1 ||
     useradd --uid 1000 --user-group --no-create-home --home-dir /nonexistent --shell /usr/sbin/nologin fuglekasse 2>/dev/null ||

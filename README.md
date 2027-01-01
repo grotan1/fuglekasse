@@ -234,6 +234,11 @@ adduser kari sudo
 
 The password for the admin page is another one, in `/opt/fuglekasse/deploy/.env`.
 
+`ls` shows folders in blue, programs in green and links in light blue. `ll` shows
+everything with details, `la` also hidden files, and `l` a short list. A container from
+before version 0.13.0 gets this when you run `bash /opt/fuglekasse/lxc.sh` in it after an
+update. That keeps all settings.
+
 ### Automatic updates
 
 The script asks about two kinds. Both look for updates every day:
