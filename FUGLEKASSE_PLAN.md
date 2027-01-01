@@ -460,7 +460,8 @@ Most cameras also send a small video, often called the substream, for example 64
 - [x] Use the large video for live video, clips and all pictures, as now
 - [x] Use the large video for the detector when the camera has no small one, or when the small one does not work. Show in the form which one is used
 - [x] Check the sensitivity with test videos: the same limit fits both, also with much noise
-- [ ] Try it with a real camera: how much it saves, false alarms at night, and the pictures
+- [x] Try it with real cameras: with two of them, the processor use of the whole LXC container went from 12 % to 3–4 %
+- [ ] Check false alarms at night, and the pictures of movement, with the real cameras
 
 **Measured 2027-01-01** with version 0.18.0 and test videos in the two formats the Reolink has, 2560×1920 at 30 pictures per second (8.5 Mbit/s) and 640×480 at 15 (0.5 Mbit/s):
 
