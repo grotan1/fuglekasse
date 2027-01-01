@@ -44,6 +44,6 @@ class SnapshotEndpoint extends Endpoint {
       limit: min(max(limit, 1), _mostAtOnce),
       include: Snapshot.include(camera: Camera.include()),
     );
-    return [for (final s in snapshots) pictureOf(session, s)];
+    return [for (final s in snapshots) pictureOf(session, birdhouse, s)];
   }
 }

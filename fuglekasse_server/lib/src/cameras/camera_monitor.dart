@@ -1,6 +1,5 @@
 import 'package:serverpod/serverpod.dart';
 
-import '../birdhouses/birdhouse_access.dart';
 import '../birdhouses/status_hub.dart';
 import '../generated/protocol.dart';
 import 'camera_passwords.dart';
@@ -84,7 +83,8 @@ class CameraMonitor {
         );
       }
     }
-    for (final box in await BirdhouseAccess.listVisible(session)) {
+    // Also the private ones, which the admin can watch.
+    for (final box in await Birdhouse.db.find(session)) {
       _statusHub.update(
         box.id!,
         cameras.where((c) => c.enabled && c.birdhouseId == box.id).toList(),

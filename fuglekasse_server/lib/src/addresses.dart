@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'birdhouses/private_address.dart';
 import 'cameras/stream_password.dart';
 
 final _environment = Platform.environment;
@@ -28,8 +29,11 @@ final pictureDirectory = Directory(_environment['PICTURE_DIR'] ?? 'snapshots');
 /// The user name the server itself uses in MediaMTX.
 const mediaMtxUser = 'fuglekasse';
 
-/// The address of the HLS playlist for a path in MediaMTX.
-String hlsUrlFor(String streamPath) => '$_videoBaseUrl/$streamPath/index.m3u8';
+/// The address of the HLS playlist for a path in MediaMTX. MediaMTX adds
+/// [access] to the addresses of the video itself.
+String hlsUrlFor(String streamPath, {String? access}) => Uri.parse(
+  '$_videoBaseUrl/$streamPath/index.m3u8',
+).replace(queryParameters: accessQuery(access)).toString();
 
 /// The address the server uses to read a path in MediaMTX, or to send to it.
 /// It has a password that only works for this path.

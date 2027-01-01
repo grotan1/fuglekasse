@@ -319,7 +319,8 @@ class NorwegianTexts extends Texts {
   @override
   String get showToAll => 'Vis kassen for alle';
   @override
-  String get showToAllHint => 'Alle som åpner nettsiden, kan se video og bilder. Uten dette er kassen skjult.';
+  String get showToAllHint =>
+      'Alle som åpner nettsiden, kan se video og bilder. Uten dette ser bare du dem, når du er logget inn.';
   @override
   String get showDayByDay => 'Vis «$dayByDay»';
   @override

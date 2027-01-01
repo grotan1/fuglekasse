@@ -4,11 +4,12 @@ import 'package:jaspr/jaspr.dart';
 import 'package:jaspr_router/jaspr_router.dart';
 
 import '../api.dart';
+import '../components/box_details.dart';
 import '../components/live_cover.dart';
 import '../components/loader.dart';
 import '../language.dart';
 
-/// All bird boxes the visitor may see.
+/// All bird boxes the visitor may see. The admin also sees the hidden ones.
 class HomePage extends StatelessComponent {
   const HomePage({super.key});
 
@@ -37,7 +38,7 @@ class HomePage extends StatelessComponent {
       child: .fragment([
         LiveCover(summary: summary),
         h2([.text(box.name)]),
-        if (box.area case final area?) p(classes: 'muted', [.text(area)]),
+        BoxDetails(box: box),
         if (box.description case final description?) p([.text(description)]),
       ]),
     );

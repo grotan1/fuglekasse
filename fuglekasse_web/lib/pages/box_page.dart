@@ -2,6 +2,7 @@ import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
 
 import '../api.dart';
+import '../components/box_details.dart';
 import '../components/day_view.dart';
 import '../components/gallery.dart';
 import '../components/live_view.dart';
@@ -36,7 +37,7 @@ class _BoxPageState extends State<BoxPage> {
         if (box == null) return nothingHere;
         return .fragment([
           h1([.text(box.name)]),
-          if (box.area case final area?) p(classes: 'muted', [.text(area)]),
+          BoxDetails(box: box),
           LiveView(
             slug: component.slug,
             onGone: () => setState(() => _gone = true),

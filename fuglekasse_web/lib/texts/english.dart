@@ -307,7 +307,7 @@ class EnglishTexts extends Texts {
   String get showToAll => 'Show the box to everyone';
   @override
   String get showToAllHint =>
-      'Everyone who opens the web page can see video and pictures. Without this, the box is hidden.';
+      'Everyone who opens the web page can see video and pictures. Without this, only you see them, when you are signed in.';
   @override
   String get showDayByDay => 'Show “$dayByDay”';
   @override

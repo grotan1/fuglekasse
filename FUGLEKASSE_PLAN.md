@@ -134,14 +134,23 @@ Start at 1280×720, 15–20 fps, 2 Mbit/s, one keyframe every 2 seconds, no audi
 
 ### Watching
 1. The browser calls `stream.open(boxId)` on Serverpod.
-2. Serverpod checks access and returns the HLS address. Private boxes also get a short-lived token.
+2. Serverpod checks access and returns the HLS address. For a private box it ends with `?access=…`, see [Private boxes](#private-boxes).
 3. The player loads the stream from MediaMTX through Traefik. It uses `hls.js`, or the browser's own HLS player on iPhones that are too old for it.
 4. MediaMTX asks Serverpod (`authMethod: http`) whether to allow the viewer.
 5. On an error, the player asks for a new address and retries with increasing delay.
 
 If Serverpod is down, new viewers are refused. That is the correct way to fail.
 
-To check before phase 4: Safari's own HLS player cannot send an `Authorization` header, so find out how MediaMTX accepts the token there. Public boxes are not affected.
+### Private boxes
+The admin sees private boxes like any other, with "Hidden from visitors" below the name. Everyone else gets the same answer as for a box that does not exist.
+
+Browsers do not tell who is signed in when they fetch a picture or a video, and Safari's own HLS player cannot send an `Authorization` header. So the addresses of these files end with `?access=…` when they are from a private box. It is made in `private_address.dart`, and:
+
+- works for one picture, clip or camera only
+- works until the end of the next day (UTC), and is the same all day, so that the browser can keep the pictures
+- stops working when the admin signs out
+
+Anyone who is given such an address can open it until then. MediaMTX passes it on to Serverpod, and adds it to the addresses of the playlists and the video parts. It asks only once per viewer, so a stream that is already playing goes on after the admin has signed out, until the player is closed.
 
 ### Adding a camera
 The database is the master list of cameras. MediaMTX only gets a copy.
@@ -253,7 +262,7 @@ Alternative considered: Frigate can recognise that something is a bird, but it i
 
 | Endpoint | Methods | Access |
 |---|---|---|
-| `birdhouse` | `list`, `getBySlug` | Public boxes for everyone, private boxes for owner and viewers |
+| `birdhouse` | `list`, `getBySlug` | Public boxes for everyone, private boxes for the admin. Owner and viewers come in phase 4 |
 | `stream` | `open`, `watchStatus` (live updates) | Same rule |
 | `snapshot` | `list` (newest N, optionally only motion, within a time, or before a picture) | Same rule |
 | `clip` | `list` (newest N, or before a clip) | Same rule |
@@ -410,7 +419,8 @@ docker compose -f deploy/compose.yaml down      # stop
 
 ### Phase 4: accounts and private boxes
 - [ ] Accounts for other users (needs an email provider for codes)
-- [ ] Private boxes and invited viewers, with short-lived viewing tokens
+- [x] The admin can see private boxes, with short-lived addresses for files and video
+- [ ] Invited viewers
 - [ ] Admin page for invited viewers
 
 **Done when:** tests confirm that a stranger cannot reach a private box through the API, the snapshots or the stream.

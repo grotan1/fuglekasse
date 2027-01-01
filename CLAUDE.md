@@ -51,6 +51,8 @@ making something new.
 ## Server
 
 - Everything that shows a box, its pictures or its video goes through `BirdhouseAccess`.
+- Files and video are fetched without the sign-in. Make their addresses with
+  `picture_address.dart` and `hlsUrlFor`, so that they also work for private boxes.
 - Everything only the admin may do is in `AdminEndpoint`.
 - Pictures are deleted with `deletePictures` and clips with `deleteClips`, which also tell
   the pages that are open.

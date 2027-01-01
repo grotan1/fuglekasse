@@ -1,6 +1,7 @@
 import 'package:serverpod/serverpod.dart';
 
 import '../birdhouses/birdhouse_access.dart';
+import '../birdhouses/private_address.dart';
 import '../pictures/picture_route.dart';
 import '../pictures/picture_store.dart';
 
@@ -24,6 +25,7 @@ class ClipRoute extends Route {
     final clip = await BirdhouseAccess.findVisibleClip(
       session,
       UuidValue.fromString(name[1]!),
+      access: accessIn(request.url.query),
     );
     if (clip == null) return notAvailable();
 

@@ -152,7 +152,7 @@ what stands there, since the server only looks for a change.
 
 1. Choose **Add box**, and give the box a name.
 2. Turn on **Show the box to everyone** if visitors should see it. It is hidden until
-   you do.
+   you do. You can still see a hidden box yourself, when you are signed in.
 3. Choose **Save and add camera**, and enter the IP address, username and
    password of the camera.
 4. Choose **Find video**, and pick one of the videos that the camera has. This

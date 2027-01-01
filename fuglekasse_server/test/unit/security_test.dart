@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:fuglekasse_server/src/birdhouses/private_address.dart';
 import 'package:fuglekasse_server/src/birdhouses/status_hub.dart';
 import 'package:fuglekasse_server/src/cameras/stream_password.dart';
 import 'package:fuglekasse_server/src/generated/protocol.dart';
@@ -13,6 +14,53 @@ void main() {
     name: 'Inne',
     sourceUrl: 'rtsp://192.0.2.1/a',
   );
+
+  group('access to something from a private box', () {
+    final now = DateTime.utc(2027, 5, 1, 12);
+    final access = makeAccess('password', 'sign-in', 'picture:1', now: now);
+    String? read(String text, {String name = 'picture:1', DateTime? at}) =>
+        readAccess('password', text, name, now: at ?? now);
+
+    test('works for what it was made for', () {
+      expect(read(access), 'sign-in');
+      expect(read(access, name: 'picture:2'), isNull);
+      expect(read(access, name: 'clip:1'), isNull);
+      expect(readAccess('other', access, 'picture:1', now: now), isNull);
+    });
+
+    test('lasts until the end of the next day, and is the same all day', () {
+      final later = now.add(const Duration(hours: 11));
+      expect(
+        makeAccess('password', 'sign-in', 'picture:1', now: later),
+        access,
+      );
+      expect(read(access, at: DateTime.utc(2027, 5, 2, 23, 59)), 'sign-in');
+      expect(read(access, at: DateTime.utc(2027, 5, 3)), isNull);
+    });
+
+    test('cannot be changed', () {
+      final [signIn, day, signed] = access.split('.');
+      for (final changed in [
+        'other.$day.$signed',
+        '$signIn.${int.parse(day) + 1}.$signed',
+        '$signIn.+$day.$signed',
+        '$signIn.$day.',
+        '$signIn.$day',
+        '$access.',
+        '',
+        '..',
+      ]) {
+        expect(read(changed), isNull, reason: changed);
+      }
+    });
+
+    test('is found in an address, and nonsense is ignored', () {
+      expect(accessIn('a=1&access=$access'), access);
+      for (final query in ['', 'a=1', 'access', 'access=%', 'access=%ff']) {
+        expect(accessIn(query), anyOf(isNull, isEmpty), reason: query);
+      }
+    });
+  });
 
   test('a box that is hidden while someone opens it is not shown', () async {
     final hub = StatusHub();

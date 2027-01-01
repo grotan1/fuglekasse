@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:serverpod/serverpod.dart';
 
 import '../birdhouses/birdhouse_access.dart';
+import '../birdhouses/private_address.dart';
 import 'picture_store.dart';
 
 /// The same answer whether something is hidden or does not exist. Not 404,
@@ -38,6 +39,7 @@ class PictureRoute extends Route {
     final snapshot = await BirdhouseAccess.findVisibleSnapshot(
       session,
       UuidValue.fromString(name[1]!),
+      access: accessIn(request.url.query),
     );
     if (snapshot == null) return notAvailable();
 

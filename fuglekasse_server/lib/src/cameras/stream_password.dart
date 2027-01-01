@@ -7,10 +7,15 @@ import 'package:pointycastle/export.dart';
 ///
 /// ffmpeg shows the address it sends video to in the list of programs. This one
 /// only works for that path, and does not reveal the password of the server.
-String streamPassword(String serverPassword, String streamPath) {
+String streamPassword(String serverPassword, String streamPath) =>
+    signature(serverPassword, 'stream:$streamPath');
+
+/// Shows that [text] comes from someone who knows [password], without revealing
+/// it. Each use must begin its text with a word of its own.
+String signature(String password, String text) {
   final hmac = HMac(SHA256Digest(), 64)
-    ..init(KeyParameter(utf8.encode(serverPassword)));
-  final bytes = hmac.process(utf8.encode('stream:$streamPath'));
+    ..init(KeyParameter(utf8.encode(password)));
+  final bytes = hmac.process(utf8.encode(text));
   return [
     for (final byte in bytes) byte.toRadixString(16).padLeft(2, '0'),
   ].join();

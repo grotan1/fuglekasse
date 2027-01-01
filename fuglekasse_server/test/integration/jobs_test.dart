@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
@@ -23,6 +24,7 @@ void main() {
     late FakeMediaMtx fake;
     late CameraMonitor monitor;
     late FakeSilentVideo silent;
+    late StatusHub hub;
     late Birdhouse box;
 
     setUp(() async {
@@ -30,7 +32,7 @@ void main() {
       monitor = CameraMonitor(
         MediaMtx(fake.url, password: 'secret'),
         CameraPasswords('ab' * 32),
-        StatusHub(),
+        hub = StatusHub(),
         silent = FakeSilentVideo(),
       );
       box = await addBox(sessionBuilder.build(), 'garden', public: true);
@@ -146,6 +148,22 @@ void main() {
       await monitor.check(session);
       expect((await camera()).online, isFalse);
       expect(monitor.videoServerOnline, isFalse);
+    });
+
+    test('the page of a private box is told when its camera goes on', () async {
+      final session = sessionBuilder.build();
+      final secret = await addBox(session, 'secret');
+      final camera = await addCamera(session, secret, 'hidden');
+      final statuses = StreamIterator(
+        hub.watch(secret.id!, [camera], checkedAt: hub.now),
+      );
+      await statuses.moveNext();
+      expect(statuses.current.cameras.single.online, isFalse);
+      fake.online.add('hidden');
+      await monitor.check(session);
+      await statuses.moveNext();
+      expect(statuses.current.cameras.single.online, isTrue);
+      await statuses.cancel();
     });
 
     test('only public cameras in use may be watched', () async {

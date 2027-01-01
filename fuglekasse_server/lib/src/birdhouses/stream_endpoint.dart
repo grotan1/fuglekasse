@@ -4,6 +4,7 @@ import '../addresses.dart';
 import '../generated/protocol.dart';
 import '../services.dart';
 import 'birdhouse_access.dart';
+import 'private_address.dart';
 
 /// Gives players access to live video.
 class StreamEndpoint extends Endpoint {
@@ -23,7 +24,13 @@ class StreamEndpoint extends Endpoint {
         ? cameras.where((c) => c.online).firstOrNull ?? cameras.firstOrNull
         : cameras.where((c) => c.id == cameraId).firstOrNull;
     if (camera == null) return null;
-    return StreamInfo(hlsUrl: hlsUrlFor(camera.streamPath));
+    final path = camera.streamPath;
+    return StreamInfo(
+      hlsUrl: hlsUrlFor(
+        path,
+        access: accessTo(session, birdhouse, streamName(path)),
+      ),
+    );
   }
 
   /// The status of a box now and each time it changes.

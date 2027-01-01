@@ -28,7 +28,7 @@ class BirdhouseEndpoint extends Endpoint {
       birdhouse: box,
       hasCamera: cameras.isNotEmpty,
       online: cameras.any((camera) => camera.online),
-      picture: newest == null ? null : pictureOf(session, newest),
+      picture: newest == null ? null : pictureOf(session, box, newest),
     );
   }
 }

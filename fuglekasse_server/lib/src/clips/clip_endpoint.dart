@@ -31,6 +31,8 @@ class ClipEndpoint extends Endpoint {
       limit: min(max(limit, 1), _mostAtOnce),
       include: Clip.include(camera: Camera.include()),
     );
-    return [for (final clip in clips) pictureOfClip(session, clip)];
+    return [
+      for (final clip in clips) pictureOfClip(session, birdhouse, clip),
+    ];
   }
 }

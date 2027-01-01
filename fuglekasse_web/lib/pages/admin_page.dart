@@ -172,12 +172,11 @@ class _AdminPageState extends State<AdminPage> {
         div(classes: 'row', [
           div([
             h2([.text(box.name)]),
-            p(
-              classes: 'muted',
-              box.visibility == BirdhouseVisibility.public
-                  ? [.text('${texts.visibleToAll} · '), Link(to: '/box/${box.slug}', child: .text(texts.seeThePage))]
-                  : [.text(texts.hiddenFromVisitors)],
-            ),
+            p(classes: 'muted', [
+              .text(box.visibility == BirdhouseVisibility.public ? texts.visibleToAll : texts.hiddenFromVisitors),
+              .text(' · '),
+              Link(to: '/box/${box.slug}', child: .text(texts.seeThePage)),
+            ]),
           ]),
           if (form == null) _editButton(texts.editBox, box.name, _BoxForm(box)),
         ]),

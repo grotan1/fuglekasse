@@ -4,6 +4,7 @@ import 'package:serverpod/serverpod.dart';
 
 import '../addresses.dart';
 import '../birdhouses/birdhouse_access.dart';
+import '../birdhouses/private_address.dart';
 import 'stream_password.dart';
 
 /// MediaMTX asks here before it lets anyone watch, send video or use its
@@ -55,8 +56,14 @@ class MediaMtxAuthRoute extends Route {
 
   Future<bool> _isVisitor(Session session, Map question) async {
     final path = question['path'];
+    final query = question['query'];
     return question['protocol'] == 'hls' &&
         path is String &&
-        await BirdhouseAccess.mayWatch(session, path);
+        await BirdhouseAccess.mayWatch(
+          session,
+          path,
+          // What the viewer had after the question mark in the address.
+          access: query is String ? accessIn(query) : null,
+        );
   }
 }

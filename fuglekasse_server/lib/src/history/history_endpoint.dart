@@ -81,7 +81,12 @@ class HistoryEndpoint extends Endpoint {
         for (final snapshot in _spread(snapshots, start))
           TimeLapseFrame(
             takenAt: snapshot.takenAt,
-            url: pictureAddress(session, snapshot, PictureSize.medium),
+            url: pictureAddress(
+              session,
+              birdhouse,
+              snapshot,
+              PictureSize.medium,
+            ),
           ),
       ],
     );
