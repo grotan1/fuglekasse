@@ -48,3 +48,8 @@ values:
   ### saved password is not sent there.
   - smtpPasswordNeeded
   - diskAlertOutOfRange
+  ### The picture or clip has been deleted.
+  - pictureGone
+  ### Something in the diary that is no longer there.
+  - diaryEntryGone
+  - diaryNoteTooLong

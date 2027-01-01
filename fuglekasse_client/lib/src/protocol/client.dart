@@ -31,6 +31,10 @@ import 'package:fuglekasse_client/src/protocol/birdhouses/box_status.dart'
     as _irrlohtg;
 import 'package:fuglekasse_client/src/protocol/birdhouses/stream_info.dart'
     as _i5vm8qiu;
+import 'package:fuglekasse_client/src/protocol/diary/diary_kind.dart'
+    as _id029ne9;
+import 'package:fuglekasse_client/src/protocol/diary/diary_note.dart'
+    as _i2ngennl;
 import 'package:fuglekasse_client/src/protocol/history/day_history.dart'
     as _iapwfyxp;
 import 'package:fuglekasse_client/src/protocol/pictures/picture.dart'
@@ -178,6 +182,44 @@ class EndpointAdmin extends _isc.EndpointRef {
         'deleteClip',
         {'key': key},
       );
+
+  /// Notes in the diary of the box what happened in a picture or clip.
+  _ida.Future<void> addToDiary(
+    _isc.UuidValue key,
+    _id029ne9.DiaryKind kind,
+    String? note,
+  ) => caller.callServerEndpoint<void>(
+    'admin',
+    'addToDiary',
+    {
+      'key': key,
+      'kind': kind,
+      'note': note,
+    },
+  );
+
+  /// Changes something in the diary.
+  _ida.Future<void> changeDiary(
+    int id,
+    _id029ne9.DiaryKind kind,
+    String? note,
+  ) => caller.callServerEndpoint<void>(
+    'admin',
+    'changeDiary',
+    {
+      'id': id,
+      'kind': kind,
+      'note': note,
+    },
+  );
+
+  /// Removes something from the diary, but not its picture or clip. Does nothing
+  /// if it is already gone.
+  _ida.Future<void> removeFromDiary(int id) => caller.callServerEndpoint<void>(
+    'admin',
+    'removeFromDiary',
+    {'id': id},
+  );
 
   /// Fetches a picture straight from the camera, without saving anything.
   _ida.Future<_imz54d89.CameraTestResult> testCamera(
@@ -335,6 +377,23 @@ class EndpointClip extends _isc.EndpointRef {
   );
 }
 
+/// What has happened in a box, for visitors. Changed in [AdminEndpoint].
+/// {@category Endpoint}
+class EndpointDiary extends _isc.EndpointRef {
+  EndpointDiary(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'diary';
+
+  /// Newest first. Empty if the caller may not see the box.
+  _ida.Future<List<_i2ngennl.DiaryNote>> list(String slug) =>
+      caller.callServerEndpoint<List<_i2ngennl.DiaryNote>>(
+        'diary',
+        'list',
+        {'slug': slug},
+      );
+}
+
 /// Earlier days in a box, for visitors.
 /// {@category Endpoint}
 class EndpointHistory extends _isc.EndpointRef {
@@ -449,6 +508,8 @@ class Client extends _isc.ServerpodClientShared {
 
   late final EndpointClip clip = EndpointClip(this);
 
+  late final EndpointDiary diary = EndpointDiary(this);
+
   late final EndpointHistory history = EndpointHistory(this);
 
   late final EndpointSnapshot snapshot = EndpointSnapshot(this);
@@ -463,6 +524,7 @@ class Client extends _isc.ServerpodClientShared {
     'birdhouse': birdhouse,
     'stream': stream,
     'clip': clip,
+    'diary': diary,
     'history': history,
     'snapshot': snapshot,
   };

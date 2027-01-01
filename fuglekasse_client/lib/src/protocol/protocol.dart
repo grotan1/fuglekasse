@@ -13,6 +13,8 @@
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:fuglekasse_client/src/protocol/birdhouses/birdhouse_summary.dart'
     as _iyvmq20k;
+import 'package:fuglekasse_client/src/protocol/diary/diary_note.dart'
+    as _i2ngennl;
 import 'package:fuglekasse_client/src/protocol/pictures/picture.dart'
     as _ibo6nshf;
 import 'package:serverpod_auth_core_client/serverpod_auth_core_client.dart'
@@ -40,6 +42,8 @@ import 'birdhouses/box_status.dart' as _i6t77kub;
 import 'birdhouses/camera_status.dart' as _iuf4f60h;
 import 'birdhouses/film_interval.dart' as _i68vsmtl;
 import 'birdhouses/stream_info.dart' as _icq6bnw1;
+import 'diary/diary_kind.dart' as _irga6p7h;
+import 'diary/diary_note.dart' as _im6e6sou;
 import 'history/day_camera.dart' as _i96lb0h9;
 import 'history/day_history.dart' as _ih0p9zye;
 import 'history/time_lapse_frame.dart' as _i8k4mqoe;
@@ -66,6 +70,8 @@ export 'birdhouses/box_status.dart';
 export 'birdhouses/camera_status.dart';
 export 'birdhouses/film_interval.dart';
 export 'birdhouses/stream_info.dart';
+export 'diary/diary_kind.dart';
+export 'diary/diary_note.dart';
 export 'history/day_camera.dart';
 export 'history/day_history.dart';
 export 'history/time_lapse_frame.dart';
@@ -107,6 +113,8 @@ class Protocol extends _isc.SerializationManager
           _isc.getType<_iuf4f60h.CameraStatus>,
           _isc.getType<_i68vsmtl.FilmInterval>,
           _isc.getType<_icq6bnw1.StreamInfo>,
+          _isc.getType<_irga6p7h.DiaryKind>,
+          _isc.getType<_im6e6sou.DiaryNote>,
           _isc.getType<_i96lb0h9.DayCamera>,
           _isc.getType<_ih0p9zye.DayHistory>,
           _isc.getType<_i8k4mqoe.TimeLapseFrame>,
@@ -133,6 +141,8 @@ class Protocol extends _isc.SerializationManager
           _isc.getType<_iuf4f60h.CameraStatus?>,
           _isc.getType<_i68vsmtl.FilmInterval?>,
           _isc.getType<_icq6bnw1.StreamInfo?>,
+          _isc.getType<_irga6p7h.DiaryKind?>,
+          _isc.getType<_im6e6sou.DiaryNote?>,
           _isc.getType<_i96lb0h9.DayCamera?>,
           _isc.getType<_ih0p9zye.DayHistory?>,
           _isc.getType<_i8k4mqoe.TimeLapseFrame?>,
@@ -148,6 +158,7 @@ class Protocol extends _isc.SerializationManager
           _isc.getType<List<_i8k4mqoe.TimeLapseFrame>>,
           _isc.getType<List<_iyvmq20k.BirdhouseSummary>>,
           _isc.getType<List<_ibo6nshf.Picture>>,
+          _isc.getType<List<_i2ngennl.DiaryNote>>,
         ],
         modules: const [
           _iaic.Protocol.new,
@@ -174,6 +185,8 @@ class Protocol extends _isc.SerializationManager
           'CameraStatus',
           'FilmInterval',
           'StreamInfo',
+          'DiaryKind',
+          'DiaryNote',
           'DayCamera',
           'DayHistory',
           'TimeLapseFrame',
@@ -266,6 +279,12 @@ class Protocol extends _isc.SerializationManager
     }
     if (t == _icq6bnw1.StreamInfo) {
       return _icq6bnw1.StreamInfo.fromJson(data) as T;
+    }
+    if (t == _irga6p7h.DiaryKind) {
+      return _irga6p7h.DiaryKind.fromJson(data) as T;
+    }
+    if (t == _im6e6sou.DiaryNote) {
+      return _im6e6sou.DiaryNote.fromJson(data) as T;
     }
     if (t == _i96lb0h9.DayCamera) {
       return _i96lb0h9.DayCamera.fromJson(data) as T;
@@ -360,6 +379,12 @@ class Protocol extends _isc.SerializationManager
     if (t == _isc.getType<_icq6bnw1.StreamInfo?>()) {
       return (data != null ? _icq6bnw1.StreamInfo.fromJson(data) : null) as T;
     }
+    if (t == _isc.getType<_irga6p7h.DiaryKind?>()) {
+      return (data != null ? _irga6p7h.DiaryKind.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_im6e6sou.DiaryNote?>()) {
+      return (data != null ? _im6e6sou.DiaryNote.fromJson(data) : null) as T;
+    }
     if (t == _isc.getType<_i96lb0h9.DayCamera?>()) {
       return (data != null ? _i96lb0h9.DayCamera.fromJson(data) : null) as T;
     }
@@ -431,6 +456,12 @@ class Protocol extends _isc.SerializationManager
               .toList()
           as T;
     }
+    if (t == List<_i2ngennl.DiaryNote>) {
+      return (data as List)
+              .map((e) => deserialize<_i2ngennl.DiaryNote>(e))
+              .toList()
+          as T;
+    }
     final modules = deserializationMetadata.modulesForDeserialization(
       t,
       className: rawDataClassName,
@@ -466,6 +497,8 @@ class Protocol extends _isc.SerializationManager
       _iuf4f60h.CameraStatus => 'CameraStatus',
       _i68vsmtl.FilmInterval => 'FilmInterval',
       _icq6bnw1.StreamInfo => 'StreamInfo',
+      _irga6p7h.DiaryKind => 'DiaryKind',
+      _im6e6sou.DiaryNote => 'DiaryNote',
       _i96lb0h9.DayCamera => 'DayCamera',
       _ih0p9zye.DayHistory => 'DayHistory',
       _i8k4mqoe.TimeLapseFrame => 'TimeLapseFrame',
@@ -526,6 +559,10 @@ class Protocol extends _isc.SerializationManager
         return 'FilmInterval';
       case _icq6bnw1.StreamInfo():
         return 'StreamInfo';
+      case _irga6p7h.DiaryKind():
+        return 'DiaryKind';
+      case _im6e6sou.DiaryNote():
+        return 'DiaryNote';
       case _i96lb0h9.DayCamera():
         return 'DayCamera';
       case _ih0p9zye.DayHistory():
@@ -619,6 +656,12 @@ class Protocol extends _isc.SerializationManager
     }
     if (dataClassName == 'StreamInfo') {
       return deserialize<_icq6bnw1.StreamInfo>(data['data']);
+    }
+    if (dataClassName == 'DiaryKind') {
+      return deserialize<_irga6p7h.DiaryKind>(data['data']);
+    }
+    if (dataClassName == 'DiaryNote') {
+      return deserialize<_im6e6sou.DiaryNote>(data['data']);
     }
     if (dataClassName == 'DayCamera') {
       return deserialize<_i96lb0h9.DayCamera>(data['data']);

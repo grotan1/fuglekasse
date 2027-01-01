@@ -72,7 +72,14 @@ enum InputProblem implements _isc.SerializableModel {
   /// There is a username but no password, or the mail server is changed, so the
   /// saved password is not sent there.
   smtpPasswordNeeded,
-  diskAlertOutOfRange;
+  diskAlertOutOfRange,
+
+  /// The picture or clip has been deleted.
+  pictureGone,
+
+  /// Something in the diary that is no longer there.
+  diaryEntryGone,
+  diaryNoteTooLong;
 
   static InputProblem fromJson(String name) {
     switch (name) {
@@ -136,6 +143,12 @@ enum InputProblem implements _isc.SerializableModel {
         return InputProblem.smtpPasswordNeeded;
       case 'diskAlertOutOfRange':
         return InputProblem.diskAlertOutOfRange;
+      case 'pictureGone':
+        return InputProblem.pictureGone;
+      case 'diaryEntryGone':
+        return InputProblem.diaryEntryGone;
+      case 'diaryNoteTooLong':
+        return InputProblem.diaryNoteTooLong;
       default:
         throw ArgumentError(
           'Value "$name" cannot be converted to "InputProblem"',

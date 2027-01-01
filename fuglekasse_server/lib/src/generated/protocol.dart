@@ -13,6 +13,8 @@
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:fuglekasse_server/src/generated/birdhouses/birdhouse_summary.dart'
     as _ii4iwve2;
+import 'package:fuglekasse_server/src/generated/diary/diary_note.dart'
+    as _i3z7nlg9;
 import 'package:fuglekasse_server/src/generated/pictures/picture.dart'
     as _i2yryuc8;
 import 'package:serverpod/protocol.dart' as _isp;
@@ -45,6 +47,9 @@ import 'birdhouses/camera_status.dart' as _iuf4f60h;
 import 'birdhouses/film_interval.dart' as _i68vsmtl;
 import 'birdhouses/stream_info.dart' as _icq6bnw1;
 import 'clips/clip.dart' as _ifpu6qhw;
+import 'diary/diary_entry.dart' as _i66aqed4;
+import 'diary/diary_kind.dart' as _irga6p7h;
+import 'diary/diary_note.dart' as _im6e6sou;
 import 'history/day_camera.dart' as _i96lb0h9;
 import 'history/day_history.dart' as _ih0p9zye;
 import 'history/time_lapse_frame.dart' as _i8k4mqoe;
@@ -77,6 +82,9 @@ export 'birdhouses/camera_status.dart';
 export 'birdhouses/film_interval.dart';
 export 'birdhouses/stream_info.dart';
 export 'clips/clip.dart';
+export 'diary/diary_entry.dart';
+export 'diary/diary_kind.dart';
+export 'diary/diary_note.dart';
 export 'history/day_camera.dart';
 export 'history/day_history.dart';
 export 'history/time_lapse_frame.dart';
@@ -123,6 +131,9 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<_i68vsmtl.FilmInterval>,
           _is.getType<_icq6bnw1.StreamInfo>,
           _is.getType<_ifpu6qhw.Clip>,
+          _is.getType<_i66aqed4.DiaryEntry>,
+          _is.getType<_irga6p7h.DiaryKind>,
+          _is.getType<_im6e6sou.DiaryNote>,
           _is.getType<_i96lb0h9.DayCamera>,
           _is.getType<_ih0p9zye.DayHistory>,
           _is.getType<_i8k4mqoe.TimeLapseFrame>,
@@ -155,6 +166,9 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<_i68vsmtl.FilmInterval?>,
           _is.getType<_icq6bnw1.StreamInfo?>,
           _is.getType<_ifpu6qhw.Clip?>,
+          _is.getType<_i66aqed4.DiaryEntry?>,
+          _is.getType<_irga6p7h.DiaryKind?>,
+          _is.getType<_im6e6sou.DiaryNote?>,
           _is.getType<_i96lb0h9.DayCamera?>,
           _is.getType<_ih0p9zye.DayHistory?>,
           _is.getType<_i8k4mqoe.TimeLapseFrame?>,
@@ -172,6 +186,7 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<List<_i8k4mqoe.TimeLapseFrame>>,
           _is.getType<List<_ii4iwve2.BirdhouseSummary>>,
           _is.getType<List<_i2yryuc8.Picture>>,
+          _is.getType<List<_i3z7nlg9.DiaryNote>>,
         ],
         modules: const [
           _iais.Protocol.new,
@@ -203,6 +218,9 @@ class Protocol extends _is.DatabaseSerializationManager
           'FilmInterval',
           'StreamInfo',
           'Clip',
+          'DiaryEntry',
+          'DiaryKind',
+          'DiaryNote',
           'DayCamera',
           'DayHistory',
           'TimeLapseFrame',
@@ -697,6 +715,135 @@ class Protocol extends _is.DatabaseSerializationManager
       managed: true,
     ),
     _isp.TableDefinition(
+      name: 'diary_entry',
+      dartName: 'DiaryEntry',
+      schema: 'public',
+      module: 'fuglekasse',
+      columns: [
+        _isp.ColumnDefinition(
+          name: 'id',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int?',
+          columnDefault: 'serial',
+        ),
+        _isp.ColumnDefinition(
+          name: 'birdhouseId',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+        ),
+        _isp.ColumnDefinition(
+          name: 'kind',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'protocol:DiaryKind',
+        ),
+        _isp.ColumnDefinition(
+          name: 'happenedAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: false,
+          dartType: 'DateTime',
+        ),
+        _isp.ColumnDefinition(
+          name: 'note',
+          columnType: _isp.ColumnType.text,
+          isNullable: true,
+          dartType: 'String?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'snapshotId',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: true,
+          dartType: 'int?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'clipId',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: true,
+          dartType: 'int?',
+        ),
+      ],
+      foreignKeys: [
+        _isp.ForeignKeyDefinition(
+          constraintName: 'diary_entry_fk_0',
+          columns: ['birdhouseId'],
+          referenceTable: 'birdhouse',
+          referenceTableSchema: 'public',
+          referenceColumns: ['id'],
+          onUpdate: _isp.ForeignKeyAction.noAction,
+          onDelete: _isp.ForeignKeyAction.cascade,
+          matchType: null,
+        ),
+        _isp.ForeignKeyDefinition(
+          constraintName: 'diary_entry_fk_1',
+          columns: ['snapshotId'],
+          referenceTable: 'snapshot',
+          referenceTableSchema: 'public',
+          referenceColumns: ['id'],
+          onUpdate: _isp.ForeignKeyAction.noAction,
+          onDelete: _isp.ForeignKeyAction.setNull,
+          matchType: null,
+        ),
+        _isp.ForeignKeyDefinition(
+          constraintName: 'diary_entry_fk_2',
+          columns: ['clipId'],
+          referenceTable: 'clip',
+          referenceTableSchema: 'public',
+          referenceColumns: ['id'],
+          onUpdate: _isp.ForeignKeyAction.noAction,
+          onDelete: _isp.ForeignKeyAction.setNull,
+          matchType: null,
+        ),
+      ],
+      indexes: [
+        _isp.IndexDefinition(
+          indexName: 'diary_entry_birdhouse_idx',
+          tableSpace: null,
+          elements: [
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'birdhouseId',
+            ),
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'happenedAt',
+            ),
+          ],
+          type: 'btree',
+          isUnique: false,
+          isPrimary: false,
+        ),
+        _isp.IndexDefinition(
+          indexName: 'diary_entry_snapshot_idx',
+          tableSpace: null,
+          elements: [
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'snapshotId',
+            ),
+          ],
+          type: 'btree',
+          isUnique: true,
+          isPrimary: false,
+        ),
+        _isp.IndexDefinition(
+          indexName: 'diary_entry_clip_idx',
+          tableSpace: null,
+          elements: [
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'clipId',
+            ),
+          ],
+          type: 'btree',
+          isUnique: true,
+          isPrimary: false,
+        ),
+      ],
+      managed: true,
+    ),
+    _isp.TableDefinition(
       name: 'motion_event',
       dartName: 'MotionEvent',
       schema: 'public',
@@ -994,6 +1141,15 @@ class Protocol extends _is.DatabaseSerializationManager
     if (t == _ifpu6qhw.Clip) {
       return _ifpu6qhw.Clip.fromJson(data) as T;
     }
+    if (t == _i66aqed4.DiaryEntry) {
+      return _i66aqed4.DiaryEntry.fromJson(data) as T;
+    }
+    if (t == _irga6p7h.DiaryKind) {
+      return _irga6p7h.DiaryKind.fromJson(data) as T;
+    }
+    if (t == _im6e6sou.DiaryNote) {
+      return _im6e6sou.DiaryNote.fromJson(data) as T;
+    }
     if (t == _i96lb0h9.DayCamera) {
       return _i96lb0h9.DayCamera.fromJson(data) as T;
     }
@@ -1105,6 +1261,15 @@ class Protocol extends _is.DatabaseSerializationManager
     if (t == _is.getType<_ifpu6qhw.Clip?>()) {
       return (data != null ? _ifpu6qhw.Clip.fromJson(data) : null) as T;
     }
+    if (t == _is.getType<_i66aqed4.DiaryEntry?>()) {
+      return (data != null ? _i66aqed4.DiaryEntry.fromJson(data) : null) as T;
+    }
+    if (t == _is.getType<_irga6p7h.DiaryKind?>()) {
+      return (data != null ? _irga6p7h.DiaryKind.fromJson(data) : null) as T;
+    }
+    if (t == _is.getType<_im6e6sou.DiaryNote?>()) {
+      return (data != null ? _im6e6sou.DiaryNote.fromJson(data) : null) as T;
+    }
     if (t == _is.getType<_i96lb0h9.DayCamera?>()) {
       return (data != null ? _i96lb0h9.DayCamera.fromJson(data) : null) as T;
     }
@@ -1182,6 +1347,12 @@ class Protocol extends _is.DatabaseSerializationManager
               .toList()
           as T;
     }
+    if (t == List<_i3z7nlg9.DiaryNote>) {
+      return (data as List)
+              .map((e) => deserialize<_i3z7nlg9.DiaryNote>(e))
+              .toList()
+          as T;
+    }
     final modules = deserializationMetadata.modulesForDeserialization(
       t,
       className: rawDataClassName,
@@ -1221,6 +1392,9 @@ class Protocol extends _is.DatabaseSerializationManager
       _i68vsmtl.FilmInterval => 'FilmInterval',
       _icq6bnw1.StreamInfo => 'StreamInfo',
       _ifpu6qhw.Clip => 'Clip',
+      _i66aqed4.DiaryEntry => 'DiaryEntry',
+      _irga6p7h.DiaryKind => 'DiaryKind',
+      _im6e6sou.DiaryNote => 'DiaryNote',
       _i96lb0h9.DayCamera => 'DayCamera',
       _ih0p9zye.DayHistory => 'DayHistory',
       _i8k4mqoe.TimeLapseFrame => 'TimeLapseFrame',
@@ -1291,6 +1465,12 @@ class Protocol extends _is.DatabaseSerializationManager
         return 'StreamInfo';
       case _ifpu6qhw.Clip():
         return 'Clip';
+      case _i66aqed4.DiaryEntry():
+        return 'DiaryEntry';
+      case _irga6p7h.DiaryKind():
+        return 'DiaryKind';
+      case _im6e6sou.DiaryNote():
+        return 'DiaryNote';
       case _i96lb0h9.DayCamera():
         return 'DayCamera';
       case _ih0p9zye.DayHistory():
@@ -1405,6 +1585,15 @@ class Protocol extends _is.DatabaseSerializationManager
     if (dataClassName == 'Clip') {
       return deserialize<_ifpu6qhw.Clip>(data['data']);
     }
+    if (dataClassName == 'DiaryEntry') {
+      return deserialize<_i66aqed4.DiaryEntry>(data['data']);
+    }
+    if (dataClassName == 'DiaryKind') {
+      return deserialize<_irga6p7h.DiaryKind>(data['data']);
+    }
+    if (dataClassName == 'DiaryNote') {
+      return deserialize<_im6e6sou.DiaryNote>(data['data']);
+    }
     if (dataClassName == 'DayCamera') {
       return deserialize<_i96lb0h9.DayCamera>(data['data']);
     }
@@ -1486,6 +1675,8 @@ class Protocol extends _is.DatabaseSerializationManager
         return _i34dlj7l.Camera.t;
       case _ifpu6qhw.Clip:
         return _ifpu6qhw.Clip.t;
+      case _i66aqed4.DiaryEntry:
+        return _i66aqed4.DiaryEntry.t;
       case _ie9vew0d.MotionEvent:
         return _ie9vew0d.MotionEvent.t;
       case _ijphdlwj.Snapshot:

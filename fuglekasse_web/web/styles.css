@@ -122,9 +122,10 @@ button svg { display: block; width: 1.25rem; fill: none; stroke: currentColor; s
   button.tab:enabled:hover { color: var(--text); }
   .boxes a:hover { border-color: var(--accent); }
   .icon:hover { background: #333c; }
-  .thumbnails button:hover img { outline: 2px solid var(--accent); }
+  .thumbnails button:hover img, .entry .picture:hover img { outline: 2px solid var(--accent); }
   .thumbnails .icon:hover { background: var(--red); }
   .strip button:hover { opacity: 1; }
+  .viewer .plain:enabled:hover { border-color: #fff; }
 }
 
 .row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem 1rem; }
@@ -269,6 +270,22 @@ button.tab[aria-pressed=true] { border-color: var(--accent); color: var(--accent
 
 .badge.live { background: var(--red); }
 
+/* What has happened in a box, one thing below the other. */
+.diary { margin: 2rem 0; }
+.diary ul { margin: 0; padding: 0; list-style: none; }
+.diary li + li { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border); }
+.diary ul + button { margin-top: 1rem; }
+.diary .panel > p { margin: 0; }
+.entry { display: flex; flex-wrap: wrap; gap: 1rem; }
+.entry > div { display: grid; flex: 1 1 14rem; gap: .25rem; align-content: start; min-width: 0; }
+.entry p { margin: 0; overflow-wrap: anywhere; }
+.entry .choices { margin-top: .5rem; }
+form .entry > div { gap: 1rem; }
+.entry img { display: block; width: 11rem; border-radius: var(--corner); background: #000; aspect-ratio: 16 / 9; object-fit: cover; }
+.entry > img { align-self: start; }
+.entry .picture { position: relative; align-self: start; padding: 0; background: none; }
+.entry .picture svg { position: absolute; inset: 0; width: 2rem; margin: auto; filter: drop-shadow(0 0 .25rem #000); color: #fff; }
+
 /* A day as a time-lapse, with a chart of the movement beside it. */
 .day { margin: 2rem 0; }
 .day .pick, .day .pick div { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
@@ -336,6 +353,8 @@ button.tab[aria-pressed=true] { border-color: var(--accent); color: var(--accent
 .stage { position: relative; min-height: 0; }
 .stage img, .stage video { width: 100%; height: 100%; object-fit: contain; }
 .viewer p { margin: 0; padding: .5rem; text-align: center; }
+.caption { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0 .5rem; padding: .25rem .5rem; }
+.viewer .plain { border-color: #fff8; color: #fff; }
 .stage .icon { position: absolute; width: 3rem; height: 3rem; }
 .stage .icon svg { width: 1.5rem; }
 .viewer button:focus-visible { outline-color: #fff; }

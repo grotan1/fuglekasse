@@ -10,6 +10,9 @@ admin:
   - deleteCamera:
   - deletePicture:
   - deleteClip:
+  - addToDiary:
+  - changeDiary:
+  - removeFromDiary:
   - testCamera:
   - findStreams:
   - changePassword:
@@ -23,6 +26,8 @@ stream:
   - open:
   - watchStatus:
 clip:
+  - list:
+diary:
   - list:
 history:
   - day:

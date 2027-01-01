@@ -52,6 +52,12 @@ abstract class Texts {
     return '$day$separator${clock(time)}'.trimLeft();
   }
 
+  /// A time always with its date, such as "28 Dec 19:40".
+  String dateAndTime(DateTime time) {
+    final local = time.toLocal();
+    return '${date(local, withYear: local.year != DateTime.now().year)} ${clock(time)}';
+  }
+
   /// Only the time of day, such as "19:40".
   String clock(DateTime time) {
     final local = time.toLocal();
@@ -163,6 +169,23 @@ abstract class Texts {
   /// The length of a clip in little space.
   String shortSeconds(int seconds);
   String get signInAgain;
+
+  // What has happened in a box
+
+  String get diary;
+  String get diaryEmpty;
+  String get addToDiary;
+  String get editDiary;
+  String get whatHappened;
+  String get diaryText;
+  String get diaryTextExample;
+  String get diaryTextHint;
+  String get saveDiary;
+  String get deleteFromDiary;
+  String get change;
+  String get showDay;
+  String diaryKind(DiaryKind kind);
+  String confirmDeleteFromDiary(String name, String when);
 
   // Earlier days in a box
 

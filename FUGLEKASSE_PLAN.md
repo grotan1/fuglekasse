@@ -223,6 +223,14 @@ The page of a box shows one day at a time for one camera: a time-lapse, and a ch
 - **Time-lapse:** the browser shows the still pictures one after another, at most one from every 5 minutes and 12 per second. The admin can choose every 15, 5, 2 or 1 minutes for each box. With one every minute, a day is 1440 pictures, or about 85 MB with the Reolink. No video is made, so the server needs no video encoder, earlier days work too, and the access check is the one for pictures. Each picture is also saved 960 pixels wide for this, which adds about a sixth to the space. Older pictures are sent in full size instead.
 - **Chart:** a minute counts if something moved at any time in it, so that short visits show. An hour without pictures is shown as unknown and not as quiet, since the camera was probably off.
 
+### The diary
+The admin can note what happened in a picture or clip, such as the first egg. Visitors see it on the page of the box, newest first.
+
+- It always starts from a picture or clip, so the time is right and there is something to see.
+- Pictures and clips in the diary are not deleted when they get old.
+- If the admin deletes the picture, what is written about it stays.
+- A picture can be in the diary only once. Adding it again changes what is there.
+
 ### Motion detection
 A small detector per camera uses `ffmpeg` to look at two frames per second in low resolution, and measures how much of the picture changed since the previous one.
 
@@ -259,7 +267,7 @@ Alternative considered: Frigate can recognise that something is a bird, but it i
 | `MotionEvent` | cameraId, startedAt, endedAt, peakChange |
 | `Clip` | cameraId, startedAt, seconds, fileKey |
 | `BirdhouseViewer` _(phase 4)_ | birdhouseId, userId |
-| `Sighting` _(phase 5)_ | birdhouseId, species, kind (egg, hatched, fledged, visit), note, observedAt, snapshotId |
+| `DiaryEntry` | birdhouseId, kind (nest, firstEgg, eggs, hatched, fledged, visit, other), happenedAt, note, and snapshotId or clipId (empty when the picture has been deleted) |
 
 | Endpoint | Methods | Access |
 |---|---|---|
@@ -270,8 +278,9 @@ Alternative considered: Frigate can recognise that something is a bird, but it i
 | `GET /pictures/<key>.jpg` | Web server route with the picture files | Same rule |
 | `GET /clips/<key>.mp4` | Web server route with the clips and their pictures | Same rule |
 | `account` | `signIn` | Everyone. There is no sign-up |
+| `diary` | `list` (what has happened in a box) | Same rule |
 | `history` | `day` (pictures for a time-lapse, and movement per hour) | Same rule |
-| `admin` | `overview`, save and remove boxes and cameras (pausing is part of saving), `deletePicture`, `deleteClip`, `testCamera`, `testAlert` | Signed-in users with `Scope.admin` |
+| `admin` | `overview`, save and remove boxes and cameras (pausing is part of saving), `deletePicture`, `deleteClip`, `addToDiary`, `changeDiary`, `removeFromDiary`, `testCamera`, `testAlert` | Signed-in users with `Scope.admin` |
 | `POST /internal/mediamtx/auth` | Web server route, not an endpoint | Inside the cluster only |
 
 The viewing rule is in **one** place, `BirdhouseAccess`, and is used everywhere, including in the MediaMTX route. That route also lets Serverpod itself read video and use the control API, with a password of its own. It refuses everything else. MediaMTX asks once per viewer, so Serverpod disconnects the viewers when a box is made private.
@@ -428,7 +437,7 @@ docker compose -f deploy/compose.yaml down      # stop
 
 ### Phase 5: history
 - [x] Daily time-lapse, and an activity chart per day from the motion events
-- [ ] Sightings: first egg, hatching, fledging
+- [x] A diary for each box: first egg, hatching, the young leaving
 - [x] A short video clip of each movement, chosen for each box
 
 ### Phase 6 (optional): Flutter apps

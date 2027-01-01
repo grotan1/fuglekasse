@@ -14,6 +14,8 @@ import 'package:fuglekasse_server/src/generated/admin/camera_input.dart'
     as _i9xnmasx;
 import 'package:fuglekasse_server/src/generated/birdhouses/birdhouse.dart'
     as _icducql2;
+import 'package:fuglekasse_server/src/generated/diary/diary_kind.dart'
+    as _iagge22g;
 import 'package:fuglekasse_server/src/generated/settings/app_settings.dart'
     as _i5db4p5h;
 import 'package:serverpod/serverpod.dart' as _is;
@@ -27,6 +29,7 @@ import '../admin/admin_endpoint.dart' as _ido5l6pj;
 import '../birdhouses/birdhouse_endpoint.dart' as _ium34570;
 import '../birdhouses/stream_endpoint.dart' as _iakmr8vo;
 import '../clips/clip_endpoint.dart' as _iobxpk09;
+import '../diary/diary_endpoint.dart' as _izynjeez;
 import '../history/history_endpoint.dart' as _iqb2o93i;
 import '../pictures/snapshot_endpoint.dart' as _ihxaiis9;
 
@@ -77,6 +80,12 @@ class Endpoints extends _is.EndpointDispatch {
         ..initialize(
           server,
           'clip',
+          null,
+        ),
+      'diary': _izynjeez.DiaryEndpoint()
+        ..initialize(
+          server,
+          'diary',
           null,
         ),
       'history': _iqb2o93i.HistoryEndpoint()
@@ -275,6 +284,87 @@ class Endpoints extends _is.EndpointDispatch {
                   (endpoints['admin'] as _ido5l6pj.AdminEndpoint).deleteClip(
                     session,
                     params['key'],
+                  ),
+        ),
+        'addToDiary': _is.MethodConnector(
+          name: 'addToDiary',
+          params: {
+            'key': _is.ParameterDescription(
+              name: 'key',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+            'kind': _is.ParameterDescription(
+              name: 'kind',
+              type: _is.getType<_iagge22g.DiaryKind>(),
+              nullable: false,
+            ),
+            'note': _is.ParameterDescription(
+              name: 'note',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['admin'] as _ido5l6pj.AdminEndpoint).addToDiary(
+                    session,
+                    params['key'],
+                    params['kind'],
+                    params['note'],
+                  ),
+        ),
+        'changeDiary': _is.MethodConnector(
+          name: 'changeDiary',
+          params: {
+            'id': _is.ParameterDescription(
+              name: 'id',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'kind': _is.ParameterDescription(
+              name: 'kind',
+              type: _is.getType<_iagge22g.DiaryKind>(),
+              nullable: false,
+            ),
+            'note': _is.ParameterDescription(
+              name: 'note',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['admin'] as _ido5l6pj.AdminEndpoint).changeDiary(
+                    session,
+                    params['id'],
+                    params['kind'],
+                    params['note'],
+                  ),
+        ),
+        'removeFromDiary': _is.MethodConnector(
+          name: 'removeFromDiary',
+          params: {
+            'id': _is.ParameterDescription(
+              name: 'id',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['admin'] as _ido5l6pj.AdminEndpoint)
+                  .removeFromDiary(
+                    session,
+                    params['id'],
                   ),
         ),
         'testCamera': _is.MethodConnector(
@@ -521,6 +611,30 @@ class Endpoints extends _is.EndpointDispatch {
                 params['slug'],
                 limit: params['limit'],
                 before: params['before'],
+              ),
+        ),
+      },
+    );
+    connectors['diary'] = _is.EndpointConnector(
+      name: 'diary',
+      endpoint: endpoints['diary']!,
+      methodConnectors: {
+        'list': _is.MethodConnector(
+          name: 'list',
+          params: {
+            'slug': _is.ParameterDescription(
+              name: 'slug',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['diary'] as _izynjeez.DiaryEndpoint).list(
+                session,
+                params['slug'],
               ),
         ),
       },

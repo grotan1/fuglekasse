@@ -172,7 +172,46 @@ class EnglishTexts extends Texts {
   @override
   String shortSeconds(int seconds) => '$seconds s';
   @override
-  String get signInAgain => 'You are no longer signed in. Sign in again to delete.';
+  String get signInAgain => 'You are no longer signed in. Sign in again.';
+
+  @override
+  String get diary => 'Diary';
+  @override
+  String get diaryEmpty =>
+      'Nothing is noted yet. Open a picture or clip below and choose “$addToDiary”, for example for the first egg.';
+  @override
+  String get addToDiary => 'Add to the diary';
+  @override
+  String get editDiary => 'Edit the diary';
+  @override
+  String get whatHappened => 'What happened';
+  @override
+  String get diaryText => 'Text';
+  @override
+  String get diaryTextExample => 'for example: Two blue tits looked inside';
+  @override
+  String get diaryTextHint => 'Can be empty. The picture is kept for as long as it is in the diary.';
+  @override
+  String get saveDiary => 'Save';
+  @override
+  String get deleteFromDiary => 'Delete from the diary';
+  @override
+  String get change => 'Edit';
+  @override
+  String get showDay => 'Show the day';
+  @override
+  String diaryKind(DiaryKind kind) => switch (kind) {
+    DiaryKind.nest => 'Nest building',
+    DiaryKind.firstEgg => 'First egg',
+    DiaryKind.eggs => 'More eggs',
+    DiaryKind.hatched => 'Hatching',
+    DiaryKind.fledged => 'The young have left',
+    DiaryKind.visit => 'Visit',
+    DiaryKind.other => 'Something else',
+  };
+  @override
+  String confirmDeleteFromDiary(String name, String when) =>
+      'Do you want to delete “$name” ($when) from the diary? The picture is not deleted now, but when it gets old, like other pictures. This cannot be undone.';
 
   @override
   String get dayByDay => 'Day by day';
@@ -691,6 +730,9 @@ class EnglishTexts extends Texts {
       InputProblem.smtpPasswordNeeded =>
         'Enter the password for the mail server. It is also needed again when you change the server.',
       InputProblem.diskAlertOutOfRange => outOfRange(diskLimit, 'GB'),
+      InputProblem.pictureGone => 'The picture or clip has been deleted.',
+      InputProblem.diaryEntryGone => 'This is no longer in the diary.',
+      InputProblem.diaryNoteTooLong => 'The text can have at most $highest characters.',
       InputProblem.currentPasswordWrong => 'The current password is wrong.',
       InputProblem.tooManyPasswords => 'Too many wrong passwords. Wait a few minutes and try again.',
       InputProblem.newPasswordTooShort => 'The new password must have at least $lowest characters.',

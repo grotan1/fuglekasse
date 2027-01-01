@@ -58,6 +58,7 @@ making something new.
 - Everything only the admin may do is in `AdminEndpoint`.
 - Pictures are deleted with `deletePictures` and clips with `deleteClips`, which also tell
   the pages that are open.
+- What deletes old pictures or clips must leave those in the diary (`keptForDiary`).
 - What the server asks `ffmpeg` to do must be in `tool/build_ffmpeg.sh` too, or it only
   works on your machine.
 - After changing a `.spy.yaml` file, run `serverpod generate` in `fuglekasse_server`, and

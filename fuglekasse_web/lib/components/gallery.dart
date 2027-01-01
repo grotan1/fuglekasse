@@ -10,6 +10,7 @@ import '../api.dart';
 import '../browser_storage.dart';
 import '../language.dart';
 import 'icon_button.dart';
+import 'picture_viewer.dart';
 
 enum _Choice {
   last20(limit: 20),
@@ -36,20 +37,19 @@ enum _Choice {
   };
 }
 
-/// When a picture was taken and why, and by which camera if [all] are not from
-/// the same one.
-String _caption(Picture picture, List<Picture> all, Texts texts) => [
-  texts.time(picture.takenAt),
-  if (all.any((other) => other.cameraName != picture.cameraName)) picture.cameraName,
-  if (picture.videoSeconds case final seconds?) texts.shortSeconds(seconds) else if (picture.isMotion) texts.isMoving,
-].join(' · ');
-
 /// Still pictures from a box, or its video clips, newest first.
 class Gallery extends StatefulComponent {
-  const Gallery.pictures({required this.slug, required this.deletions, super.key}) : ofClips = false, showEmpty = true;
+  const Gallery.pictures({required this.slug, required this.deletions, required this.onAddToDiary, super.key})
+    : ofClips = false,
+      showEmpty = true;
 
-  const Gallery.clips({required this.slug, required this.showEmpty, required this.deletions, super.key})
-    : ofClips = true;
+  const Gallery.clips({
+    required this.slug,
+    required this.showEmpty,
+    required this.deletions,
+    required this.onAddToDiary,
+    super.key,
+  }) : ofClips = true;
 
   final String slug;
   final bool ofClips;
@@ -59,6 +59,9 @@ class Gallery extends StatefulComponent {
 
   /// The pictures are fetched again when this changes.
   final int deletions;
+
+  /// Called when the admin wants to note in the diary what a picture shows.
+  final void Function(Picture picture) onAddToDiary;
 
   @override
   State<Gallery> createState() => _GalleryState();
@@ -242,7 +245,8 @@ class _GalleryState extends State<Gallery> {
     final pictures = _pictures;
     if (!component.showEmpty && (pictures?.isEmpty ?? true)) return const .empty();
     // Only the admin has an account. The server checks it again.
-    final onDelete = api.auth.isAuthenticated ? _delete : null;
+    final isAdmin = api.auth.isAuthenticated;
+    final onDelete = isAdmin ? _delete : null;
     return section(key: _sectionKey, classes: 'gallery', styles: Styles(minHeight: _minHeight?.px), [
       div(classes: 'row', [
         h2([.text(component.ofClips ? texts.videoClips : texts.pictures)]),
@@ -273,12 +277,12 @@ class _GalleryState extends State<Gallery> {
                 [
                   img(src: picture.thumbnailUrl, alt: '', loading: MediaLoading.lazy),
                   if (picture.videoUrl != null) const Drawing(Drawing.play),
-                  span([.text(_caption(picture, pictures, texts))]),
+                  span([.text(pictureCaption(picture, pictures, texts))]),
                 ],
               ),
               if (onDelete != null)
                 IconButton(
-                  name: _nameOf(picture, texts.deletePictureTaken, texts.deleteClipFrom, texts),
+                  name: pictureName(picture, texts.deletePictureTaken, texts.deleteClipFrom, texts),
                   shape: 'M6 6l12 12M18 6L6 18',
                   onClick: (_) => onDelete(picture),
                 ),
@@ -286,209 +290,22 @@ class _GalleryState extends State<Gallery> {
         ]),
         if (_mayHaveMore) button(classes: 'plain', disabled: _changing, onClick: _showMore, [.text(texts.showMore)]),
         if (_open case final open?)
-          _Viewer(
+          PictureViewer(
             pictures: pictures,
+            captionOf: (picture) => pictureCaption(picture, pictures, texts),
             index: open,
             error: _deleteError,
             onDelete: onDelete,
+            onAddToDiary: isAdmin
+                ? (picture) {
+                    setState(() => _open = null);
+                    component.onAddToDiary(picture);
+                  }
+                : null,
             onChoose: (index) => setState(() => _open = index),
             onClose: () => setState(() => _open = null),
           ),
       ],
     ]);
   }
-}
-
-/// What to call [picture], which can be from a clip.
-String _nameOf(
-  Picture picture,
-  String Function(String when) ifPicture,
-  String Function(String when) ifClip,
-  Texts texts,
-) => (picture.videoUrl == null ? ifPicture : ifClip)(texts.when(picture.takenAt));
-
-/// A picture or clip that fills the window, with a strip of the others below. The arrows
-/// follow the order of the list, and a tap on the picture closes it.
-class _Viewer extends StatefulComponent {
-  const _Viewer({
-    required this.pictures,
-    required this.index,
-    required this.error,
-    required this.onDelete,
-    required this.onChoose,
-    required this.onClose,
-  });
-
-  final List<Picture> pictures;
-
-  /// The picture that is shown.
-  final int index;
-
-  /// Why the last picture was not deleted.
-  final Message? error;
-
-  /// Null if the visitor may not delete pictures.
-  final void Function(Picture picture)? onDelete;
-  final void Function(int index) onChoose;
-  final void Function() onClose;
-
-  @override
-  State<_Viewer> createState() => _ViewerState();
-}
-
-class _ViewerState extends State<_Viewer> {
-  final _dialogKey = GlobalNodeKey<web.HTMLDialogElement>();
-  final _stripKey = GlobalNodeKey<web.HTMLDivElement>();
-
-  /// The browser marks the dialog as open. Jaspr must know, or it removes the
-  /// mark again the next time it builds this.
-  var _shown = false;
-
-  /// The clip that the browser could not play.
-  String? _notPlayed;
-
-  @override
-  void initState() {
-    super.initState();
-    context.binding.addPostFrameCallback(() {
-      if (!mounted) return;
-      _dialogKey.currentNode?.showModal();
-      _centerInStrip('instant');
-      setState(() => _shown = true);
-    });
-  }
-
-  @override
-  void didUpdateComponent(_Viewer oldComponent) {
-    super.didUpdateComponent(oldComponent);
-    if (component.index == oldComponent.index) return;
-    context.binding.addPostFrameCallback(() => _centerInStrip('smooth'));
-  }
-
-  /// Scrolls only the strip, never the page behind.
-  void _centerInStrip(String behavior) {
-    final strip = _stripKey.currentNode;
-    final current = strip?.children.item(component.index) as web.HTMLElement?;
-    if (strip == null || current == null) return;
-    strip.scrollTo(
-      web.ScrollToOptions(
-        left: current.offsetLeft - (strip.clientWidth - current.offsetWidth) / 2,
-        behavior: behavior,
-      ),
-    );
-  }
-
-  /// Does nothing past the ends of the list.
-  void _go(int index) {
-    if (index >= 0 && index < component.pictures.length) component.onChoose(index);
-  }
-
-  void _onKey(web.Event event) {
-    final step = switch ((event as web.KeyboardEvent).key) {
-      'ArrowLeft' => -1,
-      'ArrowRight' => 1,
-      _ => 0,
-    };
-    if (step == 0) return;
-    // Otherwise the browser also scrolls the strip.
-    event.preventDefault();
-    _go(component.index + step);
-  }
-
-  @override
-  Component build(BuildContext context) {
-    final texts = context.texts;
-    final _Viewer(:pictures, :index) = component;
-    final picture = pictures[index];
-    final name = _nameOf(picture, texts.pictureTaken, texts.clipFrom, texts);
-    final isClip = picture.videoUrl != null;
-    return dialog(
-      key: _dialogKey,
-      open: _shown,
-      classes: 'viewer',
-      attributes: {'aria-label': name},
-      events: {
-        'close': (_) => component.onClose(),
-        'click': (_) => _dialogKey.currentNode?.close(),
-        'keydown': _onKey,
-      },
-      [
-        div(classes: 'stage', [
-          if (picture.videoUrl case final videoUrl?)
-            video(
-              // A new one each time, or the one before goes on until this is here.
-              key: ValueKey(videoUrl),
-              src: videoUrl,
-              poster: picture.url,
-              autoplay: true,
-              controls: true,
-              attributes: {'playsinline': '', 'aria-label': name},
-              events: {
-                // The buttons of the video must not close the viewer.
-                'click': (event) => event.stopPropagation(),
-                'error': (_) => setState(() => _notPlayed = videoUrl),
-              },
-              [],
-            )
-          else
-            img(src: picture.url, alt: name),
-          // A click on this one also reaches the dialog, which closes.
-          IconButton(classes: 'close', name: texts.close, shape: 'M6 6l12 12M18 6L6 18'),
-          if (component.onDelete case final onDelete?)
-            IconButton(
-              classes: 'delete',
-              name: isClip ? texts.deleteClip : texts.deletePicture,
-              shape: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5',
-              onClick: (event) {
-                event.stopPropagation();
-                onDelete(picture);
-              },
-            ),
-          _arrow('previous', isClip ? texts.previousClip : texts.previousPicture, Drawing.left, index - 1),
-          _arrow('next', isClip ? texts.nextClip : texts.nextPicture, Drawing.right, index + 1),
-        ]),
-        p([.text(_caption(picture, pictures, texts))]),
-        if (_notPlayed case final url? when url == picture.videoUrl)
-          p(
-            key: const ValueKey('not played'),
-            classes: 'error',
-            attributes: {'role': 'alert'},
-            [.text(texts.clipNotPlayed)],
-          ),
-        if (component.error case final error?)
-          p(key: const ValueKey('error'), classes: 'error', attributes: {'role': 'alert'}, [.text(error(texts))]),
-        div(
-          key: _stripKey,
-          classes: 'strip',
-          // A tap between two pictures must not close the viewer.
-          events: {'click': (event) => event.stopPropagation()},
-          [
-            for (final (place, picture) in pictures.indexed)
-              button(
-                key: ValueKey(picture.url),
-                attributes: {
-                  'aria-label': _nameOf(picture, texts.showPictureTaken, texts.showClipFrom, texts),
-                  if (place == index) 'aria-current': 'true',
-                },
-                onClick: () => _go(place),
-                [img(src: picture.thumbnailUrl, alt: '', loading: MediaLoading.lazy)],
-              ),
-          ],
-        ),
-      ],
-    );
-  }
-
-  /// Not disabled at the ends of the list, since the browser would then stop
-  /// listening to the arrow keys.
-  Component _arrow(String classes, String name, String shape, int target) => IconButton(
-    classes: classes,
-    name: name,
-    shape: shape,
-    attributes: {'aria-disabled': '${target < 0 || target >= component.pictures.length}'},
-    onClick: (event) {
-      event.stopPropagation();
-      _go(target);
-    },
-  );
 }

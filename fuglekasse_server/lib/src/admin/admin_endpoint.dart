@@ -10,6 +10,7 @@ import '../alerts/mail.dart';
 import '../cameras/camera_source.dart';
 import '../cameras/frame_grabber.dart';
 import '../cameras/onvif.dart' as onvif;
+import '../diary/diary.dart' as diary;
 import '../generated/protocol.dart';
 import '../pictures/delete_pictures.dart';
 import '../pictures/picture_store.dart';
@@ -19,6 +20,9 @@ import '../settings/settings_store.dart';
 /// Everything on the admin page. Refuses everyone who is not an admin.
 class AdminEndpoint extends Endpoint {
   static final _slug = RegExp(r'^[a-z0-9]+(-[a-z0-9]+)*$');
+
+  /// The most characters in a note in the diary.
+  static const _longestNote = 500;
 
   @override
   bool get requireLogin => true;
@@ -209,6 +213,46 @@ class AdminEndpoint extends Endpoint {
     statusHub,
     (t) => t.fileKey.equals(key),
   );
+
+  /// Notes in the diary of the box what happened in a picture or clip.
+  Future<void> addToDiary(
+    Session session,
+    UuidValue key,
+    DiaryKind kind,
+    String? note,
+  ) => diary.addToDiary(session, key, kind, _diaryNote(note));
+
+  /// Changes something in the diary.
+  Future<void> changeDiary(
+    Session session,
+    int id,
+    DiaryKind kind,
+    String? note,
+  ) async {
+    final entry =
+        await DiaryEntry.db.findById(session, id) ??
+        (throw InvalidInputException(problem: InputProblem.diaryEntryGone));
+    await DiaryEntry.db.updateRow(
+      session,
+      entry.copyWith(kind: kind, note: _diaryNote(note)),
+    );
+  }
+
+  /// Removes something from the diary, but not its picture or clip. Does nothing
+  /// if it is already gone.
+  Future<void> removeFromDiary(Session session, int id) =>
+      DiaryEntry.db.deleteWhere(session, where: (t) => t.id.equals(id));
+
+  static String? _diaryNote(String? text) {
+    final note = _optional(text);
+    if (note != null && note.length > _longestNote) {
+      throw InvalidInputException(
+        problem: InputProblem.diaryNoteTooLong,
+        highest: _longestNote.toDouble(),
+      );
+    }
+    return note;
+  }
 
   /// Fetches a picture straight from the camera, without saving anything.
   Future<CameraTestResult> testCamera(

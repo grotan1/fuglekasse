@@ -1,0 +1,14 @@
+### What happened in a box. The web app has a text for each.
+enum: DiaryKind
+serialized: byName
+values:
+  ### Birds build a nest.
+  - nest
+  - firstEgg
+  ### More eggs, or how many there are.
+  - eggs
+  - hatched
+  ### The young have left the box.
+  - fledged
+  - visit
+  - other

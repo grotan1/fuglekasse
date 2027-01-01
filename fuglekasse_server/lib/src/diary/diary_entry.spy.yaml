@@ -1,0 +1,23 @@
+### Something the admin has noted about a box. Its picture or clip is not
+### deleted when it gets old.
+class: DiaryEntry
+table: diary_entry
+serverOnly: true
+fields:
+  birdhouse: Birdhouse?, relation(onDelete=Cascade)
+  kind: DiaryKind
+  ### When the picture was taken, or the clip started.
+  happenedAt: DateTime
+  note: String?
+  ### Only one of these is set, and none if it has been deleted.
+  snapshot: Snapshot?, relation(optional, onDelete=SetNull)
+  clip: Clip?, relation(optional, onDelete=SetNull)
+indexes:
+  diary_entry_birdhouse_idx:
+    fields: birdhouseId, happenedAt
+  diary_entry_snapshot_idx:
+    fields: snapshotId
+    unique: true
+  diary_entry_clip_idx:
+    fields: clipId
+    unique: true

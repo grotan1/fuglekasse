@@ -33,6 +33,10 @@ import 'package:fuglekasse_server/src/generated/birdhouses/box_status.dart'
     as _id5ukzqb;
 import 'package:fuglekasse_server/src/generated/birdhouses/stream_info.dart'
     as _iwu8w2ub;
+import 'package:fuglekasse_server/src/generated/diary/diary_kind.dart'
+    as _iagge22g;
+import 'package:fuglekasse_server/src/generated/diary/diary_note.dart'
+    as _i3z7nlg9;
 import 'package:fuglekasse_server/src/generated/history/day_history.dart'
     as _i155m65v;
 import 'package:fuglekasse_server/src/generated/pictures/picture.dart'
@@ -190,6 +194,8 @@ class TestEndpoints {
 
   late final _ClipEndpoint clip;
 
+  late final _DiaryEndpoint diary;
+
   late final _HistoryEndpoint history;
 
   late final _SnapshotEndpoint snapshot;
@@ -223,6 +229,10 @@ class _InternalTestEndpoints extends TestEndpoints
       serializationManager,
     );
     clip = _ClipEndpoint(
+      endpoints,
+      serializationManager,
+    );
+    diary = _DiaryEndpoint(
       endpoints,
       serializationManager,
     );
@@ -536,6 +546,111 @@ class _AdminEndpoint {
           endpointPath: 'admin',
           methodName: 'deleteClip',
           parameters: _ist.testObjectToJson({'key': key}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<void>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<void> addToDiary(
+    _ist.TestSessionBuilder sessionBuilder,
+    _is.UuidValue key,
+    _iagge22g.DiaryKind kind,
+    String? note,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'admin',
+            method: 'addToDiary',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'admin',
+          methodName: 'addToDiary',
+          parameters: _ist.testObjectToJson({
+            'key': key,
+            'kind': kind,
+            'note': note,
+          }),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<void>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<void> changeDiary(
+    _ist.TestSessionBuilder sessionBuilder,
+    int id,
+    _iagge22g.DiaryKind kind,
+    String? note,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'admin',
+            method: 'changeDiary',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'admin',
+          methodName: 'changeDiary',
+          parameters: _ist.testObjectToJson({
+            'id': id,
+            'kind': kind,
+            'note': note,
+          }),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<void>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<void> removeFromDiary(
+    _ist.TestSessionBuilder sessionBuilder,
+    int id,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'admin',
+            method: 'removeFromDiary',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'admin',
+          methodName: 'removeFromDiary',
+          parameters: _ist.testObjectToJson({'id': id}),
           serializationManager: _serializationManager,
         );
         var _localReturnValue =
@@ -939,6 +1054,48 @@ class _ClipEndpoint {
                   _localCallContext.arguments,
                 )
                 as _ida.Future<List<_i2yryuc8.Picture>>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+}
+
+class _DiaryEndpoint {
+  _DiaryEndpoint(
+    this._endpointDispatch,
+    this._serializationManager,
+  );
+
+  final _is.EndpointDispatch _endpointDispatch;
+
+  final _is.SerializationManager _serializationManager;
+
+  _ida.Future<List<_i3z7nlg9.DiaryNote>> list(
+    _ist.TestSessionBuilder sessionBuilder,
+    String slug,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'diary',
+            method: 'list',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'diary',
+          methodName: 'list',
+          parameters: _ist.testObjectToJson({'slug': slug}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<List<_i3z7nlg9.DiaryNote>>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();

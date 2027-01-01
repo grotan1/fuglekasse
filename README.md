@@ -346,6 +346,18 @@ For each box you can take pictures regularly, when something moves, or both. **L
 movement** must be on for the camera to get pictures and clips of movement. The form of the
 box tells you if it is not.
 
+## Write a diary
+
+The page of each box has a part called **Diary** for what has happened there, such as the
+first egg. Visitors do not see it until there is something in it.
+
+Sign in, open the page of the box, and open a picture or a clip. Choose **Add to the
+diary**, then what happened, and write a line if you want to. Choose **Edit** to change or
+delete it later.
+
+Pictures and clips in the diary are not deleted when they get old. If you delete one
+yourself, what you wrote stays in the diary without it.
+
 ## Save video clips
 
 The server can save a short video clip each time something moves. Choose **Edit box** on
@@ -369,10 +381,10 @@ under **Settings**, which is 5 GB unless you change it.
 
 ## Delete pictures and clips
 
-Old pictures and clips are deleted by themselves. How long they are kept is chosen for
-each box. To delete one yourself, sign in and open the page
-of the box. Each picture and clip then has a ✕, and one that fills the
-window has a bin. It cannot be undone.
+Old pictures and clips are deleted by themselves, except those in the diary. How long they
+are kept is chosen for each box. To delete one yourself, sign in and open the page of the
+box. Each picture and clip then has a ✕, and one that fills the window has a bin. It
+cannot be undone.
 
 Pages that others have open stop showing the picture at once, and the list of boxes
 within a minute. Someone who has already seen it can still have a copy in their browser.

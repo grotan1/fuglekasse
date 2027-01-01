@@ -185,7 +185,46 @@ class NorwegianTexts extends Texts {
   @override
   String shortSeconds(int seconds) => '$seconds s';
   @override
-  String get signInAgain => 'Du er ikke logget inn lenger. Logg inn igjen for å slette.';
+  String get signInAgain => 'Du er ikke logget inn lenger. Logg inn igjen.';
+
+  @override
+  String get diary => 'Dagbok';
+  @override
+  String get diaryEmpty =>
+      'Ingenting er notert ennå. Åpne et bilde eller klipp nedenfor og velg «$addToDiary», for eksempel for det første egget.';
+  @override
+  String get addToDiary => 'Legg til i dagboken';
+  @override
+  String get editDiary => 'Rediger dagboken';
+  @override
+  String get whatHappened => 'Hva skjedde';
+  @override
+  String get diaryText => 'Tekst';
+  @override
+  String get diaryTextExample => 'for eksempel: To blåmeiser tittet inn';
+  @override
+  String get diaryTextHint => 'Kan være tom. Bildet blir ikke slettet så lenge det er i dagboken.';
+  @override
+  String get saveDiary => 'Lagre';
+  @override
+  String get deleteFromDiary => 'Slett fra dagboken';
+  @override
+  String get change => 'Rediger';
+  @override
+  String get showDay => 'Vis dagen';
+  @override
+  String diaryKind(DiaryKind kind) => switch (kind) {
+    DiaryKind.nest => 'Reirbygging',
+    DiaryKind.firstEgg => 'Første egg',
+    DiaryKind.eggs => 'Flere egg',
+    DiaryKind.hatched => 'Klekking',
+    DiaryKind.fledged => 'Ungene har flydd ut',
+    DiaryKind.visit => 'Besøk',
+    DiaryKind.other => 'Noe annet',
+  };
+  @override
+  String confirmDeleteFromDiary(String name, String when) =>
+      'Vil du slette «$name» ($when) fra dagboken? Bildet slettes ikke nå, men når det blir gammelt, som andre bilder. Det kan ikke angres.';
 
   @override
   String get dayByDay => 'Dag for dag';
@@ -706,6 +745,9 @@ class NorwegianTexts extends Texts {
       InputProblem.smtpPasswordNeeded =>
         'Skriv passordet til e-postserveren. Det må også skrives på nytt når du bytter server.',
       InputProblem.diskAlertOutOfRange => outOfRange(diskLimit, 'GB'),
+      InputProblem.pictureGone => 'Bildet eller klippet er slettet.',
+      InputProblem.diaryEntryGone => 'Dette er ikke lenger i dagboken.',
+      InputProblem.diaryNoteTooLong => 'Teksten kan ha høyst $highest tegn.',
       InputProblem.currentPasswordWrong => 'Passordet du har nå, er feil.',
       InputProblem.tooManyPasswords => 'For mange feil passord. Vent noen minutter og prøv igjen.',
       InputProblem.newPasswordTooShort => 'Det nye passordet må ha minst $lowest tegn.',

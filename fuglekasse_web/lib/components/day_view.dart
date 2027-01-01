@@ -12,14 +12,28 @@ import 'activity_chart.dart';
 import 'icon_button.dart';
 import 'time_lapse.dart';
 
+/// A wish to see the day of [time], from elsewhere on the page. Make a new one each
+/// time, also for the same day.
+class DayRequest {
+  const DayRequest(this.time, this.cameraId);
+
+  final DateTime time;
+
+  /// Null for any camera.
+  final int? cameraId;
+}
+
 /// One day in a box: a time-lapse, and when there was movement. Starts with today.
 class DayView extends StatefulComponent {
-  const DayView({required this.slug, required this.deletions, super.key});
+  const DayView({required this.slug, required this.deletions, this.request, super.key});
 
   final String slug;
 
   /// The day is fetched again when this changes.
   final int deletions;
+
+  /// This day is shown when it changes.
+  final DayRequest? request;
 
   @override
   State<DayView> createState() => _DayViewState();
@@ -29,6 +43,9 @@ class _DayViewState extends State<DayView> {
   /// Midnight where the visitor is.
   var _day = _midnight(DateTime.now());
   int? _cameraId;
+
+  /// The time to show when the day is here.
+  DateTime? _wantedTime;
   DayHistory? _history;
   var _failed = false;
 
@@ -41,6 +58,8 @@ class _DayViewState extends State<DayView> {
   var _index = 0;
   var _playing = false;
   late final Timer _refresh;
+
+  final _sectionKey = GlobalNodeKey<web.HTMLElement>();
 
   /// Goes up with each load, so that a slow answer to an earlier choice does not
   /// replace a newer one.
@@ -59,7 +78,17 @@ class _DayViewState extends State<DayView> {
   @override
   void didUpdateComponent(DayView oldComponent) {
     super.didUpdateComponent(oldComponent);
-    if (component.deletions != oldComponent.deletions) _load();
+    if (component.request case final request? when !identical(request, oldComponent.request)) {
+      _day = _midnight(request.time.toLocal());
+      _cameraId = request.cameraId ?? _cameraId;
+      _wantedTime = request.time;
+      _playing = false;
+      _changing = true;
+      _load();
+      _sectionKey.currentNode?.scrollIntoView(web.ScrollIntoViewOptions(behavior: 'smooth'));
+    } else if (component.deletions != oldComponent.deletions) {
+      _load();
+    }
   }
 
   @override
@@ -92,13 +121,14 @@ class _DayViewState extends State<DayView> {
     }
     if (!mounted || load != _loads) return;
     // Where the visitor is in the day, if it is the same one as before.
-    final place = _changing || _atEnd ? null : _history!.frames[_index].takenAt;
+    final place = _wantedTime ?? (_changing || _atEnd ? null : _history!.frames[_index].takenAt);
     setState(() {
       // What is shown already is better than nothing, if it is the right day.
       if (!failed || _changing) _history = history;
       _failed = failed;
       _turnedOff = !failed && history == null;
       _changing = false;
+      _wantedTime = null;
       if (history != null) {
         // The last picture, until the visitor plays the day.
         final index = place == null ? -1 : history.frames.indexWhere((frame) => !frame.takenAt.isBefore(place));
@@ -111,6 +141,7 @@ class _DayViewState extends State<DayView> {
     setState(() {
       _day = day;
       _cameraId = cameraId ?? _cameraId;
+      _wantedTime = null;
       _playing = false;
       _changing = true;
     });
@@ -139,7 +170,7 @@ class _DayViewState extends State<DayView> {
     final texts = context.texts;
     final history = _history;
     if (_turnedOff) return .fragment([]);
-    return section(classes: 'day', [
+    return section(key: _sectionKey, classes: 'day', [
       div(classes: 'row', [
         h2([.text(texts.dayByDay)]),
         div(classes: 'pick', [

@@ -1,0 +1,11 @@
+### Something that happened in a box, as visitors see it.
+class: DiaryNote
+fields:
+  id: int
+  kind: DiaryKind
+  happenedAt: DateTime
+  note: String?
+  ### Null if it has been deleted.
+  picture: Picture?
+  ### The camera that took it.
+  cameraId: int?
