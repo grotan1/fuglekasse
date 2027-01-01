@@ -330,7 +330,7 @@ If port 8189 is used, it needs its own `LoadBalancer` service, because it bypass
 - A saved password for a camera or the mail server is never sent back to the browser, not even to the admin. It can only be replaced, and is not used for another machine than the one it was saved for.
 - Only accept `rtsp://` and `rtsps://` camera addresses, so the form cannot be used to reach other services in the homelab.
 - MediaMTX's control API can show camera addresses with passwords. Allow only Serverpod to reach it.
-- Limit login attempts per visitor, since the admin page is reachable from the internet. A limit per email alone lets a stranger lock the admin out. Findings from the security scan are in `SECURITY_SCAN.md`.
+- Limit login attempts per visitor, since the admin page is reachable from the internet. A limit per email alone lets a stranger lock the admin out. What is still worth knowing is in [SECURITY.md](SECURITY.md).
 - The admin login is set with the secrets `adminEmail` and `adminPassword`. Changing them and restarting replaces the login and signs the old one out. The admin can also change the password on the admin page. The server remembers a hash of the last `adminPassword` it used (`admin_login`), so a restart only replaces the chosen password when the secret is new.
 - Sign-in is kept in a cookie that scripts cannot read. Production needs `authCookie` and `allowedOrigins` in `config/production.yaml`.
 - Do not route `/internal/*` in Traefik. Keep secrets out of git.
