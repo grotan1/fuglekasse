@@ -227,6 +227,8 @@ abstract class Texts {
   String webAddressHint(String address);
   String get showToAll;
   String get showToAllHint;
+  String get showDayByDay;
+  String get showDayByDayHint;
   String get saveAndAddCamera;
   String get saveBox;
   String get deleteBox;

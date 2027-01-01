@@ -27,6 +27,9 @@ class _DayViewState extends State<DayView> {
   DayHistory? _history;
   var _failed = false;
 
+  /// Whether this was turned off for the box after the page was opened.
+  var _turnedOff = false;
+
   /// True while [_history] is still from the choice made before. It stays until
   /// the new one is here, so that the page does not jump.
   var _changing = false;
@@ -81,6 +84,7 @@ class _DayViewState extends State<DayView> {
       // What is shown already is better than nothing, if it is the right day.
       if (!failed || _changing) _history = history;
       _failed = failed;
+      _turnedOff = !failed && history == null;
       _changing = false;
       if (history != null) {
         // The last picture, until the visitor plays the day.
@@ -120,6 +124,7 @@ class _DayViewState extends State<DayView> {
   Component build(BuildContext context) {
     final texts = context.texts;
     final history = _history;
+    if (_turnedOff) return .fragment([]);
     return section(classes: 'day', [
       div(classes: 'row', [
         h2([.text(texts.dayByDay)]),

@@ -325,6 +325,9 @@ The film has at most one picture from every 5 minutes, so it is smoothest when p
 are taken that often. Of older days, only one picture per hour is kept unless you change
 that under **Settings**, and then the film is short.
 
+To leave this part out for a box, choose **Edit box** on the admin page and turn off
+**Show “Day by day”**.
+
 ## Get alerts by email
 
 The server can send an email when a camera has sent no video for 10 minutes, when it

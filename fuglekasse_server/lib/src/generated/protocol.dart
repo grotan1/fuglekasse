@@ -396,6 +396,13 @@ class Protocol extends _is.DatabaseSerializationManager
           columnDefault: '\'private\'',
         ),
         _isp.ColumnDefinition(
+          name: 'showDayByDay',
+          columnType: _isp.ColumnType.boolean,
+          isNullable: false,
+          dartType: 'bool',
+          columnDefault: 'true',
+        ),
+        _isp.ColumnDefinition(
           name: 'area',
           columnType: _isp.ColumnType.text,
           isNullable: true,

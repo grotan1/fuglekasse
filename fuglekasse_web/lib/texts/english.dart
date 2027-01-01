@@ -275,6 +275,10 @@ class EnglishTexts extends Texts {
   String get showToAllHint =>
       'Everyone who opens the web page can see video and pictures. Without this, the box is hidden.';
   @override
+  String get showDayByDay => 'Show “$dayByDay”';
+  @override
+  String get showDayByDayHint => 'Visitors can play a day as a time-lapse, and see a chart of when something moved.';
+  @override
   String get saveAndAddCamera => 'Save and add camera';
   @override
   String get saveBox => 'Save box';

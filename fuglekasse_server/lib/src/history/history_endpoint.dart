@@ -18,7 +18,8 @@ class HistoryEndpoint extends Endpoint {
 
   /// What happened between [from] and [to], which are a day where the visitor
   /// is. Without [cameraId], or if that camera has nothing from the day, the
-  /// first one that has is used. Null if the caller may not see the box.
+  /// first one that has is used. Null if the caller may not see the box, or if
+  /// this is turned off for it.
   Future<DayHistory?> day(
     Session session,
     String slug, {
@@ -27,7 +28,7 @@ class HistoryEndpoint extends Endpoint {
     int? cameraId,
   }) async {
     final birdhouse = await BirdhouseAccess.findVisible(session, slug);
-    if (birdhouse == null) return null;
+    if (birdhouse == null || !birdhouse.showDayByDay) return null;
     final start = from.toUtc();
     final latest = start.add(_longestDay);
     final end = to.isAfter(latest) ? latest : to.toUtc();

@@ -8,6 +8,9 @@ fields:
   slug: String
   description: String?
   visibility: BirdhouseVisibility, default=private
+  ### Whether visitors can look back at earlier days, with a time-lapse and a
+  ### chart of the movement.
+  showDayByDay: bool, default=true
   ### A rough area. Never the exact location.
   area: String?
 indexes:

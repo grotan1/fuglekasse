@@ -303,7 +303,8 @@ class EndpointHistory extends _isc.EndpointRef {
 
   /// What happened between [from] and [to], which are a day where the visitor
   /// is. Without [cameraId], or if that camera has nothing from the day, the
-  /// first one that has is used. Null if the caller may not see the box.
+  /// first one that has is used. Null if the caller may not see the box, or if
+  /// this is turned off for it.
   _ida.Future<_iapwfyxp.DayHistory?> day(
     String slug, {
     required DateTime from,

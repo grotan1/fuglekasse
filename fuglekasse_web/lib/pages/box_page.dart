@@ -35,7 +35,7 @@ class _BoxPageState extends State<BoxPage> {
           if (box.area case final area?) p(classes: 'muted', [.text(area)]),
           LiveView(slug: component.slug, onGone: () => setState(() => _gone = true)),
           if (box.description case final description?) p([.text(description)]),
-          DayView(slug: component.slug),
+          if (box.showDayByDay) DayView(slug: component.slug),
           Gallery(slug: component.slug),
         ]);
       },

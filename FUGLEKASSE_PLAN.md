@@ -192,7 +192,7 @@ The pictures are at most 1920 pixels wide.
 **Storage:** keep every picture for 14 days, then one per hour. The admin page has settings for this, for how long the hourly ones are kept and for how often pictures are taken, or whether only movement gives pictures. It also shows how much space the pictures use. With the Reolink, a picture was about 350 KB. Timed pictures then take about 100 MB per camera per day, and motion pictures at most 500 MB more.
 
 ### Day by day
-The page of a box shows one day at a time for one camera: a time-lapse, and a chart of the minutes with movement in each hour. The browser says when the day starts and ends, since only it knows the visitor's time zone.
+The page of a box shows one day at a time for one camera: a time-lapse, and a chart of the minutes with movement in each hour. The browser says when the day starts and ends, since only it knows the visitor's time zone. The admin can turn this part off for each box, and then the server does not answer either.
 
 - **Time-lapse:** the browser shows the still pictures one after another, at most one from every 5 minutes and 12 per second. No video is made, so the server needs no video encoder, earlier days work too, and the access check is the one for pictures. Each picture is also saved 960 pixels wide for this, which adds about a sixth to the space. Older pictures are sent in full size instead.
 - **Chart:** a minute counts if something moved at any time in it, so that short visits show. An hour without pictures is shown as unknown and not as quiet, since the camera was probably off.
@@ -226,7 +226,7 @@ Alternative considered: Frigate can recognise that something is a bird, but it i
 
 | Table | Main fields |
 |---|---|
-| `Birdhouse` | name, slug, description, visibility (`public` / `private`), approximate area. An owner is added in phase 4 |
+| `Birdhouse` | name, slug, description, visibility (`public` / `private`), approximate area, whether to show day by day. An owner is added in phase 4 |
 | `Camera` | birdhouseId, streamPath (random), name, enabled, source address, username and encrypted password, online, lastSeenAt, motionEnabled, motionLimit. Cameras elsewhere will also need a publishTokenHash |
 | `Snapshot` | cameraId, takenAt, fileKey, motionEventId (set when something moved) |
 | `OpenAlert` | cameraId (null for the disk). One row for each problem the admin has been told about |

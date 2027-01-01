@@ -163,6 +163,23 @@ void main() {
       await endpoints.admin.saveBirdhouse(admin, box.copyWith(name: 'Tree'));
     });
 
+    test('a box shows its earlier days until that is turned off', () async {
+      final added = await endpoints.admin.saveBirdhouse(
+        admin,
+        Birdhouse(name: 'New', slug: 'new'),
+      );
+      expect(added.showDayByDay, isTrue);
+      await endpoints.admin.saveBirdhouse(
+        admin,
+        added.copyWith(showDayByDay: false),
+      );
+      final boxes = (await endpoints.admin.overview(admin)).boxes;
+      expect(
+        {for (final b in boxes) b.birdhouse.slug: b.birdhouse.showDayByDay},
+        {'garden': true, 'new': false},
+      );
+    });
+
     test('making a box private ends the status streams', () async {
       final statuses = StreamIterator(
         endpoints.stream.watchStatus(sessionBuilder, 'garden'),

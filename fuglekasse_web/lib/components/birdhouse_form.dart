@@ -125,6 +125,12 @@ class _BirdhouseFormState extends State<BirdhouseForm> {
             );
           }),
         ),
+        CheckField(
+          name: texts.showDayByDay,
+          hint: texts.showDayByDayHint,
+          value: _box.showDayByDay,
+          onChange: (value) => setState(() => _box = _box.copyWith(showDayByDay: value)),
+        ),
         if (_error case final error?) p(classes: 'error', attributes: {'role': 'alert'}, [.text(error(texts))]),
         div(classes: 'choices', [
           button(type: ButtonType.submit, disabled: _busy, [

@@ -22,8 +22,10 @@ abstract class Birdhouse
     required this.slug,
     this.description,
     _igwrkmim.BirdhouseVisibility? visibility,
+    bool? showDayByDay,
     this.area,
-  }) : visibility = visibility ?? _igwrkmim.BirdhouseVisibility.private;
+  }) : visibility = visibility ?? _igwrkmim.BirdhouseVisibility.private,
+       showDayByDay = showDayByDay ?? true;
 
   factory Birdhouse({
     int? id,
@@ -31,6 +33,7 @@ abstract class Birdhouse
     required String slug,
     String? description,
     _igwrkmim.BirdhouseVisibility? visibility,
+    bool? showDayByDay,
     String? area,
   }) = _BirdhouseImpl;
 
@@ -45,6 +48,9 @@ abstract class Birdhouse
           : _igwrkmim.BirdhouseVisibility.fromJson(
               (jsonSerialization['visibility'] as String),
             ),
+      showDayByDay: jsonSerialization['showDayByDay'] == null
+          ? null
+          : _isc.BoolJsonExtension.fromJson(jsonSerialization['showDayByDay']),
       area: jsonSerialization['area'] as String?,
     );
   }
@@ -64,6 +70,10 @@ abstract class Birdhouse
 
   _igwrkmim.BirdhouseVisibility visibility;
 
+  /// Whether visitors can look back at earlier days, with a time-lapse and a
+  /// chart of the movement.
+  bool showDayByDay;
+
   /// A rough area. Never the exact location.
   String? area;
 
@@ -76,6 +86,7 @@ abstract class Birdhouse
     String? slug,
     String? description,
     _igwrkmim.BirdhouseVisibility? visibility,
+    bool? showDayByDay,
     String? area,
   });
   @override
@@ -87,6 +98,7 @@ abstract class Birdhouse
       'slug': slug,
       if (description != null) 'description': description,
       'visibility': visibility.toJson(),
+      'showDayByDay': showDayByDay,
       if (area != null) 'area': area,
     };
   }
@@ -100,6 +112,7 @@ abstract class Birdhouse
       'slug': slug,
       if (description != null) 'description': description,
       'visibility': visibility.toJson(),
+      'showDayByDay': showDayByDay,
       if (area != null) 'area': area,
     };
   }
@@ -119,6 +132,7 @@ class _BirdhouseImpl extends Birdhouse {
     required String slug,
     String? description,
     _igwrkmim.BirdhouseVisibility? visibility,
+    bool? showDayByDay,
     String? area,
   }) : super._(
          id: id,
@@ -126,6 +140,7 @@ class _BirdhouseImpl extends Birdhouse {
          slug: slug,
          description: description,
          visibility: visibility,
+         showDayByDay: showDayByDay,
          area: area,
        );
 
@@ -139,6 +154,7 @@ class _BirdhouseImpl extends Birdhouse {
     String? slug,
     Object? description = _Undefined,
     _igwrkmim.BirdhouseVisibility? visibility,
+    bool? showDayByDay,
     Object? area = _Undefined,
   }) {
     return Birdhouse(
@@ -147,6 +163,7 @@ class _BirdhouseImpl extends Birdhouse {
       slug: slug ?? this.slug,
       description: description is String? ? description : this.description,
       visibility: visibility ?? this.visibility,
+      showDayByDay: showDayByDay ?? this.showDayByDay,
       area: area is String? ? area : this.area,
     );
   }

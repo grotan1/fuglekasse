@@ -287,6 +287,11 @@ class NorwegianTexts extends Texts {
   @override
   String get showToAllHint => 'Alle som åpner nettsiden, kan se video og bilder. Uten dette er kassen skjult.';
   @override
+  String get showDayByDay => 'Vis «$dayByDay»';
+  @override
+  String get showDayByDayHint =>
+      'Besøkende kan spille av en dag som en film av bildene, og se et diagram over når noe beveget seg.';
+  @override
   String get saveAndAddCamera => 'Lagre og legg til kamera';
   @override
   String get saveBox => 'Lagre kassen';

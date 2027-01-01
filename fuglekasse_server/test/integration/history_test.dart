@@ -62,6 +62,14 @@ void main() {
       expect(other.frames, isEmpty);
     });
 
+    test('nothing is sent from a box where it is turned off', () async {
+      await addSnapshot(session, lid, at(1));
+      await Birdhouse.db.updateRow(session, box.copyWith(showDayByDay: false));
+      expect(await history(), isNull);
+      await Birdhouse.db.updateRow(session, box.copyWith(showDayByDay: true));
+      expect((await history())!.frames, hasLength(1));
+    });
+
     test('the pictures are spread evenly over the day', () async {
       for (final time in [
         at(-1),
