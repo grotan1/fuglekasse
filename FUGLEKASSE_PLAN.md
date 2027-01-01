@@ -251,7 +251,7 @@ Sensitivity is set per camera on the admin page, which shows the current amount 
 
 - Noise changed at most 0.24 % of the picture with nothing moving. Shapes of 0.5 % of the picture and larger, laid over a recorded clip, always gave more than 0.5 %.
 - The first event was a real car passing on the road.
-- It used 27 % of one CPU core and 144 MB of memory. Nearly all of it is decoding the large video, so a smaller stream from the camera makes it cheaper.
+- It used 27 % of one CPU core and 144 MB of memory. Nearly all of it is decoding the large video, so a smaller stream from the camera makes it cheaper. See phase 7.
 
 The detector starts as part of Serverpod. Move it to its own pod if it uses noticeable CPU. Keep motionEye's motion detection running alongside at first and compare the two.
 
@@ -447,6 +447,21 @@ docker compose -f deploy/compose.yaml down      # stop
 - [ ] Push notifications ("box is active", "camera offline")
 
 Worth doing mainly for notifications. The web app already works on phones and can be added to the home screen.
+
+### Phase 7: look for movement in a smaller video
+Most cameras also send a small video, often called the substream, for example 640×360. The detector only needs a picture that is 320 pixels wide, but today it decodes the large video. That is nearly all of the 27 % of a CPU core that one camera used in the test in section 5.
+
+- [ ] Measure first: CPU and memory for one camera with the large and the small video, on the same machine
+- [ ] Let the admin choose the small video in the form of the camera, from the list that **Find video** already gets from the camera. Suggest the smallest one that is at least 320 pixels wide
+- [ ] Save its address with the camera. The login is the same, and it must be on the same machine as the large video, so that the saved password is not sent elsewhere
+- [ ] Read it through MediaMTX on a path of its own, which visitors can never watch
+- [ ] Use the large video for live video, clips and all pictures, as now. Pictures of movement come from the detector's own video today, so they need another way to get a large one
+- [ ] Use the large video for the detector when the camera has no small one, or when the small one does not work. Show on the admin page which one is used
+- [ ] Check the sensitivity again. A small video is compressed harder, so the same limit may not fit
+
+**To find out:** how to get the large picture of a movement without decoding the large video all the time. Fetching one when something moves is simple, but it can come a second or two late and miss a short visit. Another way is to take it from the seconds of large video that are kept in memory for clips, but those are only kept when clips are turned on.
+
+**Done when:** a camera with a small video uses clearly less CPU than before, test movements are still found, an empty box gives no more false alarms than with the large video, and pictures of movement are as sharp as now and show what moved.
 
 ## 11. Main risks
 
