@@ -13,7 +13,7 @@ dependencies:
   pointycastle: ^4.0.0
   serverpod: 4.2.0
   serverpod_auth_idp_server: 4.2.0
-  xml: ^6.5.0
+  xml: ^7.1.0
 
   # Not used directly. postgres 3.9.0 changed how lists are returned, which
   # breaks database migrations in Serverpod 4.2.0. Remove this line when a
