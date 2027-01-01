@@ -44,11 +44,9 @@ class EnglishTexts extends Texts {
   @override
   String get toTheBoxes => 'Go to the bird boxes';
   @override
-  String get allRightsReserved => 'All rights reserved';
-  @override
   String get sourceCode => 'Source code on GitHub';
   @override
-  String madeBy(String name) => 'Developed with ❤️ by $name';
+  String madeBy(String name) => 'Made with ❤️ by $name';
 
   @override
   String get boxes => 'Bird boxes';

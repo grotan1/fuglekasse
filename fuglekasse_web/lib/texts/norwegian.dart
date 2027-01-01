@@ -57,11 +57,9 @@ class NorwegianTexts extends Texts {
   @override
   String get toTheBoxes => 'Gå til fuglekassene';
   @override
-  String get allRightsReserved => 'Alle rettigheter forbeholdt';
-  @override
   String get sourceCode => 'Kildekode på GitHub';
   @override
-  String madeBy(String name) => 'Utviklet med ❤️ av $name';
+  String madeBy(String name) => 'Laget med ❤️ av $name';
 
   @override
   String get boxes => 'Fuglekasser';

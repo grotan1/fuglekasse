@@ -78,7 +78,7 @@ class _Pages extends StatelessComponent {
     main_([child]),
     footer([
       div([
-        p([.text('© ${DateTime.now().year} Fuglekasse - ${texts.allRightsReserved}')]),
+        p([.text('© ${DateTime.now().year} Fuglekasse')]),
         p([.text(texts.madeBy('Geir Rune Grøtan'))]),
       ]),
       div(classes: 'links', [
