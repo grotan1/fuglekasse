@@ -174,14 +174,14 @@ tested on version 9.
    | Question | What to answer | For example |
    |---|---|---|
    | Number of the container | Press Enter for the next free one | `105` |
-   | Storage for its disk | One of the storages in Proxmox | `local-lvm` |
+   | Storage for its disk | One from the list that is shown, with the free space on each | `local-lvm` |
    | Size of its disk in GB | 20 is enough for most, if the pictures are kept there too | `20` |
    | Folder on this host for the pictures | Press Enter to keep them on the container's own disk, or see below | `/tank/fuglekasse` |
-   | Network bridge | The one that can reach the cameras | `vmbr0` |
-   | IP address of the container | A free address with the size of the network, or `dhcp` | `192.168.1.50/24` |
+   | Network bridge | One from the list that is shown. It must reach the cameras and your reverse proxy | `vmbr0` |
+   | IP address of the new container | Its own address, not the one of your proxy. Write a free address with the size of the network, or `dhcp` to let your router choose. Then reserve it in the router, since it must stay the same | `192.168.1.50/24` |
    | IP address of your router | Only asked with a fixed address | `192.168.1.1` |
    | Address that visitors open | The address from 1, without `https://` | `fuglekasse.example.com` |
-   | IP address of your reverse proxy | The address it connects from. Several with commas between them | `192.168.1.11` |
+   | IP address of your reverse proxy | The IP address of the machine it runs on. With two or more, as in an HA setup, write the address of each, but not one that they share | `192.168.1.11,192.168.1.12` |
    | Your email | What you sign in to the admin page with. Nothing is sent to it | `you@example.com` |
 
 4. After a minute or two it shows where your reverse proxy should send visitors, and the

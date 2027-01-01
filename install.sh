@@ -50,6 +50,8 @@ make_settings() {
   echo "  On this machine:     press Enter"
   echo "  On another machine:  write its IP address, such as 192.168.1.11"
   echo "  On several machines: write the IP address of each, such as 192.168.1.11,192.168.1.12"
+  echo "                       If they share an extra address, for example with keepalived,"
+  echo "                       leave that one out. They connect from their own addresses."
   ask proxies "IP address of your reverse proxy" 127.0.0.1 "^$ip( *, *$ip)*\$" \
     "Write an IP address, or several with commas between them, such as 192.168.1.11,192.168.1.12"
   ask port "Free port on this machine, which your reverse proxy sends visitors to" 8080 '^[1-9][0-9]{1,4}$' "Write a number, such as 8080"

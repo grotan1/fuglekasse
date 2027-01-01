@@ -218,39 +218,91 @@ ask_about_fuglekasse() {
   ask WEB_HOST "Address that visitors open, without https:// (such as fuglekasse.example.com)" "" \
     '^([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z0-9-]+$' \
     "Write only the name in small letters, such as fuglekasse.example.com"
-  ask PROXIES "IP address of your reverse proxy, or several with commas between them" "" \
+  # Answered already when the Proxmox host runs this script in the container.
+  [[ -n ${PROXIES:-} ]] || cat <<'END'
+
+Where does your reverse proxy run? Fuglekasse only answers that one, and refuses all others.
+  On one machine:       write its IP address, such as 192.168.1.11
+  On two or more (HA):  write the IP address of each, such as 192.168.1.11,192.168.1.12
+                        If they share an extra address, for example with keepalived, leave
+                        that one out. They connect from their own addresses.
+END
+  ask PROXIES "IP address of your reverse proxy" "" \
     "^$ip(/[0-9]{1,2})?( *, *$ip(/[0-9]{1,2})?)*\$" \
     "Write an IP address, such as 192.168.1.11, or several: 192.168.1.11,192.168.1.12"
   PROXIES=${PROXIES// /}
+  [[ -n ${ADMIN_EMAIL:-} ]] || echo
   ask ADMIN_EMAIL "Your email, to sign in to the admin page with" "" \
     "^[^[:space:]@'\"\$\\]+@[^[:space:]@'\"\$\\]+$" "That is not an email address"
 }
 
 # ---- On a Proxmox host ----
 
+# ask_which NAME QUESTION DEFAULT LIST shows a list, where each line is a name and what
+# there is to say about it, and asks for one of the names.
+ask_which() {
+  local names name about first=$3
+  names=$(cut -d ' ' -f 1 <<<"$4")
+  grep -qxF -- "$first" <<<"$names" || first=${names%%$'\n'*}
+  while read -r name about; do printf '  %-16s %s\n' "$name" "$about"; done <<<"$4"
+  ask "$1" "$2" "$first" "^(${names//$'\n'/|})\$" "Choose one of: ${names//$'\n'/ }"
+}
+
+# The bridges of this host, with their addresses and network cards.
+list_bridges() {
+  local name port address cards
+  {
+    for name in /sys/class/net/*/bridge; do
+      [[ ! -d $name ]] || basename "$(dirname "$name")"
+    done
+    # Open vSwitch has its own.
+    ovs-vsctl list-br 2>/dev/null || true
+    # Proxmox makes fwbr for its firewall, one for each machine.
+  } | { grep -v '^fwbr' || true; } | sort -Vu | while read -r name; do
+    address=$(ip -4 -o addr show dev "$name" | awk '{ print $4; exit }')
+    cards=
+    for port in "/sys/class/net/$name/brif"/*; do
+      port=${port##*/}
+      case $port in
+        # These go to containers and virtual machines.
+        '*' | veth* | tap* | fwpr*) ;;
+        *) cards+=" $port" ;;
+      esac
+    done
+    echo "$name ${address:-no address on this host}${cards:+, network card$cards}"
+  done
+}
+
 make_container() {
-  local id storage disk bridge address router='' pictures templates template cores options=()
+  local id storage storages disk bridge bridges address router='' pictures templates template cores options=()
   [[ -f $0 ]] || fail "Save this script to a file first, and run that. See README.md."
   echo "This makes an LXC container with Fuglekasse. Press Enter to use the answer in brackets."
   echo
   ask id "Number of the container" "$(pvesh get /cluster/nextid)" '^[1-9][0-9]{2,8}$' "Write a number from 100"
   if pct config "$id" >/dev/null 2>&1 || qm config "$id" >/dev/null 2>&1; then fail "$id is in use already."; fi
-  storage=$(pvesm status --content rootdir --enabled 1 | awk 'NR > 1 && $3 == "active" { print $1 }')
-  [[ -n $storage ]] || fail "No storage in Proxmox is set up for containers."
-  local storages="^(${storage//$'\n'/|})\$" first=${storage%%$'\n'*}
-  # The usual one, where there are several.
-  [[ $storage != *local-lvm* ]] || first=local-lvm
-  storage=
-  ask storage "Storage for its disk" "$first" "$storages" "Choose one of: $(tr -d '^()$' <<<"$storages" | tr '|' ' ')"
+  storages=$(pvesm status --content rootdir --enabled 1 |
+    awk 'NR > 1 && $3 == "active" { printf "%s %s, %d GB free\n", $1, $2, $6 / 1048576 }')
+  [[ -n $storages ]] || fail "No storage in Proxmox is set up for containers."
+  echo
+  echo "These storages can have the disk of the container:"
+  ask_which storage "Storage for its disk" local-lvm "$storages"
   ask disk "Size of its disk in GB" 20 '^[1-9][0-9]{1,4}$' "Write a number, at least 10"
   ask pictures "Folder on this host for the pictures, or - to keep them on that disk" - \
     "^(-|/[^'\"\$\\:,]+)\$" "Write the whole path, starting with /, or -"
-  ask bridge "Network bridge" vmbr0 '^[a-zA-Z][a-zA-Z0-9_.-]*$' "Write a name, such as vmbr0"
+  bridges=$(list_bridges)
+  [[ -n $bridges ]] || fail "This host has no network bridge. Make one in Proxmox first."
   echo
-  echo "Your reverse proxy sends visitors to the container, so its address should not change."
-  echo "  A fixed address:   write it with the size of the network, such as 192.168.1.50/24"
-  echo "  From your router:  write dhcp, and reserve the address there afterwards"
-  ask address "IP address of the container" "" "^(dhcp|$ip/[0-9]{1,2})\$" "Write dhcp, or an address such as 192.168.1.50/24"
+  echo "These are the network bridges. Choose one that can reach the cameras and your reverse proxy:"
+  ask_which bridge "Network bridge" vmbr0 "$bridges"
+  echo
+  cat <<'END'
+The new container needs an IP address of its own on your network. This is not the address
+of your reverse proxy, which comes later. It must stay the same, so choose one of these:
+  Choose it yourself:       write a free address and the size of the network, such as
+                            192.168.1.50/24 (most home networks have /24)
+  Let your router choose:   write dhcp, and reserve the address in the router afterwards
+END
+  ask address "IP address of the new container" "" "^(dhcp|$ip/[0-9]{1,2})\$" "Write dhcp, or an address such as 192.168.1.50/24"
   if [[ $address != dhcp ]]; then
     ask router "IP address of your router" "" "^$ip\$" "Write an IP address, such as 192.168.1.1"
   fi
