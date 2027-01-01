@@ -16,18 +16,19 @@ cd /build
 apt-get source ffmpeg
 cd ffmpeg-*/
 
-# What the server asks ffmpeg to do is in lib/src/cameras and lib/src/motion.
+# What the server asks ffmpeg to do is in lib/src/cameras, clips and motion.
 # shellcheck disable=SC2054 # The commas belong to configure.
 parts=(
-  # Cameras, also encrypted (rtsps), and the pipes to and from the server.
-  --enable-protocol=pipe,tcp,tls,rtp,udp
-  --enable-demuxer=concat,rtsp,mjpeg
+  # Cameras, also encrypted (rtsps), the pipes to and from the server, and the
+  # files with video clips.
+  --enable-protocol=pipe,tcp,tls,rtp,udp,file
+  --enable-demuxer=concat,rtsp,mjpeg,mov
   --enable-parser=h264,hevc,mjpeg,aac
   --enable-decoder=h264,hevc,mjpeg
   --enable-bsf=h264_mp4toannexb,hevc_mp4toannexb,extract_extradata
-  # Pictures, video without sound, and measuring movement.
+  # Pictures, video clips, video without sound, and measuring movement.
   --enable-encoder=mjpeg,wrapped_avframe
-  --enable-muxer=mjpeg,rtsp,framecrc,null
+  --enable-muxer=mjpeg,mp4,rtsp,framecrc,null
   --enable-filter=scale,fps,split,gblur,format,tblend,lut,signalstats,metadata
 )
 if ! ./configure --prefix=/usr --disable-everything --disable-autodetect \

@@ -33,6 +33,13 @@ abstract final class BirdhouseAccess {
     where: (t) => t.fileKey.equals(fileKey) & _visible(t.camera.birdhouse),
   );
 
+  /// The video clip with this key, or null if the caller may not see it.
+  static Future<Clip?> findVisibleClip(Session session, UuidValue fileKey) =>
+      Clip.db.findFirstRow(
+        session,
+        where: (t) => t.fileKey.equals(fileKey) & _visible(t.camera.birdhouse),
+      );
+
   /// Whether the caller may watch this path in MediaMTX.
   static Future<bool> mayWatch(Session session, String streamPath) async {
     if (!_canBeStored(streamPath)) return false;

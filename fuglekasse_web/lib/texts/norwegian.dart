@@ -135,11 +135,15 @@ class NorwegianTexts extends Texts {
   @override
   String get movement => 'Bevegelse';
   @override
+  String get clips => 'Video';
+  @override
   String get noPictures => 'Det er ingen bilder ennå.';
   @override
   String get noPicturesLast5Hours => 'Det er ikke tatt bilder de siste 5 timene.';
   @override
   String get noMovement => 'Ingen bevegelse er oppdaget ennå.';
+  @override
+  String get noClips => 'Det er ingen videoklipp ennå. De lages når noe beveger seg.';
   @override
   String get picturesFailed => 'Klarte ikke å hente bildene.';
   @override
@@ -163,7 +167,27 @@ class NorwegianTexts extends Texts {
   @override
   String get pictureNotDeleted => 'Bildet ble ikke slettet. Prøv igjen.';
   @override
-  String get signInAgain => 'Du er ikke logget inn lenger. Logg inn igjen for å slette bilder.';
+  String get previousClip => 'Forrige klipp';
+  @override
+  String get nextClip => 'Neste klipp';
+  @override
+  String clipFrom(String when) => 'Videoklipp fra $when';
+  @override
+  String showClipFrom(String when) => 'Vis videoklipp fra $when';
+  @override
+  String get deleteClip => 'Slett klippet';
+  @override
+  String deleteClipFrom(String when) => 'Slett videoklipp fra $when';
+  @override
+  String confirmDeleteClip(String when) => 'Vil du slette videoklippet fra $when? Det kan ikke angres.';
+  @override
+  String get clipNotDeleted => 'Klippet ble ikke slettet. Prøv igjen.';
+  @override
+  String get clipNotPlayed => 'Nettleseren klarte ikke å spille av klippet.';
+  @override
+  String shortSeconds(int seconds) => '$seconds s';
+  @override
+  String get signInAgain => 'Du er ikke logget inn lenger. Logg inn igjen for å slette.';
 
   @override
   String get dayByDay => 'Dag for dag';
@@ -302,13 +326,31 @@ class NorwegianTexts extends Texts {
   String get showDayByDayHint =>
       'Besøkende kan spille av en dag som en film av bildene, og se et diagram over når noe beveget seg.';
   @override
+  String get recordClips => 'Lagre videoklipp når noe beveger seg';
+  @override
+  String get recordClipsHint =>
+      'Klippene er uten lyd og starter noen sekunder før bevegelsen. Et klipp på 20 sekunder bruker ofte 5–20 MB. '
+      'Det lages ingen klipp når disken har mindre ledig enn grensen for varsler.';
+  @override
+  String get longestClip => 'Et klipp kan vare i';
+  @override
+  String get longestClipHint => 'Klippet slutter før hvis bevegelsen gjør det.';
+  @override
+  String get timeBetweenClips => 'Tid mellom klippene';
+  @override
+  String get timeBetweenClipsHint =>
+      'Gjelder for hvert kamera. Uten dette kan en fugl som blir i kassen, fylle disken.';
+  @override
+  String get keepClipsFor => 'Slett klippene etter';
+  @override
   String get saveAndAddCamera => 'Lagre og legg til kamera';
   @override
   String get saveBox => 'Lagre kassen';
   @override
   String get deleteBox => 'Slett kassen';
   @override
-  String confirmDeleteBox(String name) => 'Vil du slette «$name» med kameraer og alle bilder? Det kan ikke angres.';
+  String confirmDeleteBox(String name) =>
+      'Vil du slette «$name» med kameraer, bilder og videoklipp? Det kan ikke angres.';
   @override
   String get boxNotSaved => 'Kassen ble ikke lagret. Prøv igjen.';
   @override
@@ -355,7 +397,8 @@ class NorwegianTexts extends Texts {
   @override
   String get takePicturesOfMovement => 'Ta bilder når noe beveger seg';
   @override
-  String get takePicturesOfMovementHint => 'Bildene får merket «$isMoving» på siden til kassen.';
+  String get takePicturesOfMovementHint =>
+      'Bildene får merket «$isMoving» på siden til kassen. Dette må også være på for å få videoklipp.';
   @override
   String get sensitivity => 'Følsomhet';
   @override
@@ -384,7 +427,7 @@ class NorwegianTexts extends Texts {
   String get deleting => 'Sletter…';
   @override
   String confirmDeleteCamera(String name) =>
-      'Vil du slette kameraet «$name» og alle bildene fra det? Det kan ikke angres.';
+      'Vil du slette kameraet «$name» og alle bilder og videoklipp fra det? Det kan ikke angres.';
   @override
   String findProblem(CameraProblem problem) => switch (problem) {
     CameraProblem.unreachable =>
@@ -465,8 +508,8 @@ class NorwegianTexts extends Texts {
   String get moreDays => 'dager til';
   @override
   String storage({required int pictures, required String size, required String oldest}) =>
-      'Nå er det lagret ${pictures == 1 ? '1 bilde' : '$pictures bilder'}, som bruker $size. '
-      'Det eldste er fra $oldest.';
+      'Nå er det lagret ${pictures == 1 ? '1 bilde' : '$pictures bilder'}. Det eldste er fra $oldest. '
+      'Bilder og videoklipp bruker $size til sammen.';
   @override
   String get whereToKeep => 'Hvor skal bildene lagres?';
   @override
@@ -599,6 +642,9 @@ class NorwegianTexts extends Texts {
       InputProblem.cameraHostInvalid => 'Skriv IP-adressen til kameraet, for eksempel 192.168.1.20.',
       InputProblem.cameraPasswordNeeded => 'Skriv inn passordet til kameraet på nytt, siden adressen er endret.',
       InputProblem.pictureIntervalOutOfRange => outOfRange(timeBetween, minutes),
+      InputProblem.clipSecondsOutOfRange => outOfRange(longestClip, seconds),
+      InputProblem.clipPauseOutOfRange => outOfRange(timeBetweenClips, minutes),
+      InputProblem.keepClipsOutOfRange => outOfRange(keepClipsFor, days),
       InputProblem.motionIntervalOutOfRange => outOfRange(timeBetweenMovement, seconds),
       InputProblem.keepAllDaysOutOfRange => outOfRange(keepAllFor, days),
       InputProblem.keepHourlyDaysOutOfRange => outOfRange(keepHourlyFor, days),

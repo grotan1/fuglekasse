@@ -9,6 +9,7 @@ admin:
   - saveCamera:
   - deleteCamera:
   - deletePicture:
+  - deleteClip:
   - testCamera:
   - findStreams:
   - changePassword:
@@ -21,6 +22,8 @@ birdhouse:
 stream:
   - open:
   - watchStatus:
+clip:
+  - list:
 history:
   - day:
 snapshot:

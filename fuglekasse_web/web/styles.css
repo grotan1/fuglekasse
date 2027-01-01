@@ -318,12 +318,14 @@ button.tab[aria-pressed=true] { border-color: var(--accent); color: var(--accent
 .thumbnails img { display: block; width: 100%; border-radius: var(--corner); background: #000; aspect-ratio: 16 / 9; object-fit: cover; }
 .thumbnails .icon { position: absolute; top: .25rem; right: .25rem; display: grid; width: 2rem; height: 2rem; background: var(--shade); color: #fff; }
 .thumbnails .icon svg { width: 1rem; }
+/* On the picture of a video clip. As high as the picture, which has text below it. */
+.thumbnails button:not(.icon) > svg { position: absolute; top: 0; left: 0; width: 100%; aspect-ratio: 16 / 9; padding: 0 calc(50% - 1rem); filter: drop-shadow(0 0 .25rem #000); color: #fff; }
 
 .viewer { width: 100%; height: 100dvh; max-width: none; max-height: none; padding: 0; border: 0; background: #000; color: #fff; cursor: pointer; }
 .viewer:focus-visible { outline: none; }
 .viewer[open] { display: grid; grid-template: minmax(0, 1fr) auto auto / minmax(0, 1fr); }
 .stage { position: relative; min-height: 0; }
-.stage img { width: 100%; height: 100%; object-fit: contain; }
+.stage img, .stage video { width: 100%; height: 100%; object-fit: contain; }
 .viewer p { margin: 0; padding: .5rem; text-align: center; }
 .stage .icon { position: absolute; width: 3rem; height: 3rem; }
 .stage .icon svg { width: 1.5rem; }

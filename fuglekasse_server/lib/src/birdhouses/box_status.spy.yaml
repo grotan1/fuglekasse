@@ -5,6 +5,6 @@ fields:
   cameras: List<CameraStatus>
   ### How many people have the page of the box open.
   viewers: int
-  ### Goes up when pictures are deleted, so that the page can stop showing them.
+  ### Goes up when pictures or clips are deleted, so that the page can stop showing them.
   ### Starts again from 0 with the server.
   pictureDeletions: int

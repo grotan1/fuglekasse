@@ -52,7 +52,10 @@ making something new.
 
 - Everything that shows a box, its pictures or its video goes through `BirdhouseAccess`.
 - Everything only the admin may do is in `AdminEndpoint`.
-- Pictures are deleted with `deletePictures`, which also tells the pages that are open.
+- Pictures are deleted with `deletePictures` and clips with `deleteClips`, which also tell
+  the pages that are open.
+- What the server asks `ffmpeg` to do must be in `tool/build_ffmpeg.sh` too, or it only
+  works on your machine.
 - After changing a `.spy.yaml` file, run `serverpod generate` in `fuglekasse_server`, and
   `serverpod create-migration` if a table changed. Never change a migration that has been
   pushed.

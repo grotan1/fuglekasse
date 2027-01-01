@@ -93,6 +93,26 @@ class PictureJob {
     if (ids.isNotEmpty) await _remove(session, (t) => t.id.inSet(ids));
   }
 
+  /// Removes the clips that are too old for their box.
+  Future<void> removeOldClips(Session session, {DateTime? now}) async {
+    final time = (now ?? DateTime.now()).toUtc();
+    final cameras = await Camera.db.find(
+      session,
+      include: Camera.include(birdhouse: Birdhouse.include()),
+    );
+    for (final camera in cameras) {
+      final tooOld = time.subtract(
+        Duration(days: camera.birdhouse!.keepClipsDays),
+      );
+      await deleteClips(
+        session,
+        _store,
+        _statusHub,
+        (t) => t.cameraId.equals(camera.id!) & (t.startedAt < tooOld),
+      );
+    }
+  }
+
   Future<void> _remove(
     Session session,
     WhereExpressionBuilder<SnapshotTable> where,

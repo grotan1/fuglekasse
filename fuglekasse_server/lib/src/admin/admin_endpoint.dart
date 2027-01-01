@@ -63,6 +63,14 @@ class AdminEndpoint extends Endpoint {
         1440,
       );
     }
+    checkRange(InputProblem.clipSecondsOutOfRange, box.clipSeconds, 10, 60);
+    checkRange(
+      InputProblem.clipPauseOutOfRange,
+      box.clipPauseMinutes,
+      1,
+      1440,
+    );
+    checkRange(InputProblem.keepClipsOutOfRange, box.keepClipsDays, 1, 3650);
     final sameSlug = await Birdhouse.db.findFirstRow(
       session,
       where: (t) => t.slug.equals(box.slug),
@@ -176,6 +184,14 @@ class AdminEndpoint extends Endpoint {
 
   /// Removes one picture. Does nothing if it is already gone.
   Future<void> deletePicture(Session session, UuidValue key) => deletePictures(
+    session,
+    pictureStore,
+    statusHub,
+    (t) => t.fileKey.equals(key),
+  );
+
+  /// Removes one video clip. Does nothing if it is already gone.
+  Future<void> deleteClip(Session session, UuidValue key) => deleteClips(
     session,
     pictureStore,
     statusHub,

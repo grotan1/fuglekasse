@@ -12,6 +12,7 @@ import 'src/cameras/camera_monitor.dart';
 import 'src/cameras/camera_passwords.dart';
 import 'src/cameras/media_mtx_auth_route.dart';
 import 'src/cameras/silent_video.dart';
+import 'src/clips/clip_route.dart';
 import 'src/development_data.dart';
 import 'src/generated/serverpod.dart' as generated;
 import 'src/motion/motion_monitor.dart';
@@ -55,6 +56,7 @@ void run(List<String> args) async {
     '/internal/mediamtx/auth',
   );
   pod.webServer.addRoute(PictureRoute(pictureStore), picturePath);
+  pod.webServer.addRoute(ClipRoute(pictureStore), clipPath);
   pod.webServer.addRoute(WebConfigRoute(apiBaseUrl), '/config.js');
   _addWebApp(pod);
 
@@ -125,7 +127,11 @@ void _startJobs(Serverpod pod, String serverPassword) {
     pod,
     'Picture clean-up',
     const Duration(hours: 1),
-    pictures.removeOldPictures,
+    (session) async {
+      await pictures.removeOldPictures(session);
+      await pictures.removeOldClips(session);
+      await pictureStore.removeUnfinished();
+    },
   )..start();
   pictureMoveJob = RepeatingJob(
     pod,

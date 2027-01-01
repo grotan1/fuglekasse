@@ -44,7 +44,7 @@ class _BoxPageState extends State<BoxPage> {
           ),
           if (box.description case final description?) p([.text(description)]),
           if (box.showDayByDay) DayView(slug: component.slug, deletions: _deletions),
-          Gallery(slug: component.slug, deletions: _deletions),
+          Gallery(slug: component.slug, recordsClips: box.recordClips, deletions: _deletions),
         ]);
       },
     );

@@ -170,6 +170,14 @@ class EndpointAdmin extends _isc.EndpointRef {
         {'key': key},
       );
 
+  /// Removes one video clip. Does nothing if it is already gone.
+  _ida.Future<void> deleteClip(_isc.UuidValue key) =>
+      caller.callServerEndpoint<void>(
+        'admin',
+        'deleteClip',
+        {'key': key},
+      );
+
   /// Fetches a picture straight from the camera, without saving anything.
   _ida.Future<_imz54d89.CameraTestResult> testCamera(
     _im17elg4.CameraInput input,
@@ -301,6 +309,31 @@ class EndpointStream extends _isc.EndpointRef {
       );
 }
 
+/// Video clips of movement for visitors.
+/// {@category Endpoint}
+class EndpointClip extends _isc.EndpointRef {
+  EndpointClip(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'clip';
+
+  /// Clips from a box, newest first. [before] gives those that started earlier
+  /// than one the caller already has.
+  _ida.Future<List<_ibo6nshf.Picture>> list(
+    String slug, {
+    required int limit,
+    DateTime? before,
+  }) => caller.callServerEndpoint<List<_ibo6nshf.Picture>>(
+    'clip',
+    'list',
+    {
+      'slug': slug,
+      'limit': limit,
+      'before': before,
+    },
+  );
+}
+
 /// Earlier days in a box, for visitors.
 /// {@category Endpoint}
 class EndpointHistory extends _isc.EndpointRef {
@@ -413,6 +446,8 @@ class Client extends _isc.ServerpodClientShared {
 
   late final EndpointStream stream = EndpointStream(this);
 
+  late final EndpointClip clip = EndpointClip(this);
+
   late final EndpointHistory history = EndpointHistory(this);
 
   late final EndpointSnapshot snapshot = EndpointSnapshot(this);
@@ -426,6 +461,7 @@ class Client extends _isc.ServerpodClientShared {
     'admin': admin,
     'birdhouse': birdhouse,
     'stream': stream,
+    'clip': clip,
     'history': history,
     'snapshot': snapshot,
   };

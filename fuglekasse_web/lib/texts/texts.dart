@@ -133,9 +133,13 @@ abstract class Texts {
   String get last20;
   String get last5Hours;
   String get movement;
+
+  /// The choice that shows video clips.
+  String get clips;
   String get noPictures;
   String get noPicturesLast5Hours;
   String get noMovement;
+  String get noClips;
   String get picturesFailed;
   String get showMore;
   String get close;
@@ -147,6 +151,20 @@ abstract class Texts {
   String deletePictureTaken(String when);
   String confirmDeletePicture(String when);
   String get pictureNotDeleted;
+  String get previousClip;
+  String get nextClip;
+  String clipFrom(String when);
+  String showClipFrom(String when);
+  String get deleteClip;
+  String deleteClipFrom(String when);
+  String confirmDeleteClip(String when);
+  String get clipNotDeleted;
+
+  /// For example because the browser does not know the video format.
+  String get clipNotPlayed;
+
+  /// The length of a clip in little space.
+  String shortSeconds(int seconds);
   String get signInAgain;
 
   // Earlier days in a box
@@ -234,6 +252,13 @@ abstract class Texts {
   String get showToAllHint;
   String get showDayByDay;
   String get showDayByDayHint;
+  String get recordClips;
+  String get recordClipsHint;
+  String get longestClip;
+  String get longestClipHint;
+  String get timeBetweenClips;
+  String get timeBetweenClipsHint;
+  String get keepClipsFor;
   String get saveAndAddCamera;
   String get saveBox;
   String get deleteBox;

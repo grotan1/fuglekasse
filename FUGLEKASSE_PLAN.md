@@ -182,6 +182,7 @@ Visitors see them below the live player, newest first:
 | **Last 20** (default) | The 20 newest pictures |
 | **Last 5 hours** | Everything from the last 5 hours, about 60 pictures plus any motion pictures |
 | **Only movement** | Pictures taken because something moved |
+| **Video** | Clips of movement, if the box has any |
 
 The pictures are at most 1920 pixels wide.
 
@@ -190,6 +191,21 @@ The pictures are at most 1920 pixels wide.
 - Pictures from private boxes go through the same access check as the video.
 
 **Storage:** keep every picture for 14 days, then one per hour. The admin page has settings for this and for how long the hourly ones are kept. How often pictures are taken, or whether only movement gives pictures, is chosen for each box. The admin page also shows how much space the pictures use. With the Reolink, a picture was about 350 KB. Timed pictures then take about 100 MB per camera per day, and motion pictures at most 500 MB more.
+
+### Video clips
+The admin can turn this on for each box. Each movement then gives a clip, in addition to the pictures.
+
+1. An `ffmpeg` for each camera copies the video without changing it, as MP4 in parts that each start with a whole picture. It uses about 1 % of a CPU core and 18 MB of memory.
+2. The server keeps the last 5 seconds in memory. Nothing is written to the disk until something moves.
+3. The clip ends 5 seconds after the last movement, or when it is as long as the admin has chosen (20 seconds). The length can be off by about half the time between two whole pictures from the camera.
+4. The next clip from the same camera can start 5 minutes after the one before did (a choice for the box). A limit per hour would be used up in the first minutes by a bird that stays in the box.
+5. `ffmpeg` makes an ordinary MP4 file of it, which browsers can jump around in. Safari needs the server to send parts of a file, which Serverpod's `StaticRoute` does.
+
+Clips are deleted after 14 days (a choice for the box). None are made when the disk has less space left than the limit for alerts, since they fill it much faster than pictures do.
+
+They have no sound. Many cameras send it in a format that browsers cannot play from a file.
+
+MediaMTX can also record, but writes all video to the disk all the time, and needs a folder that it shares with the server. Then everyone would have to change how they run it.
 
 ### Day by day
 The page of a box shows one day at a time for one camera: a time-lapse, and a chart of the minutes with movement in each hour. The browser says when the day starts and ends, since only it knows the visitor's time zone. The admin can turn this part off for each box, and then the server does not answer either.
@@ -226,24 +242,26 @@ Alternative considered: Frigate can recognise that something is a bird, but it i
 
 | Table | Main fields |
 |---|---|
-| `Birdhouse` | name, slug, description, visibility (`public` / `private`), approximate area, whether to show day by day, minutes between pictures. An owner is added in phase 4 |
+| `Birdhouse` | name, slug, description, visibility (`public` / `private`), approximate area, whether to show day by day, minutes between pictures, whether to save clips, and their length, pause and days to keep. An owner is added in phase 4 |
 | `Camera` | birdhouseId, streamPath (random), name, enabled, source address, username and encrypted password, online, lastSeenAt, motionEnabled, motionLimit. Cameras elsewhere will also need a publishTokenHash |
 | `Snapshot` | cameraId, takenAt, fileKey, motionEventId (set when something moved) |
 | `OpenAlert` | cameraId (null for the disk). One row for each problem the admin has been told about |
 | `MotionEvent` | cameraId, startedAt, endedAt, peakChange |
+| `Clip` | cameraId, startedAt, seconds, fileKey |
 | `BirdhouseViewer` _(phase 4)_ | birdhouseId, userId |
 | `Sighting` _(phase 5)_ | birdhouseId, species, kind (egg, hatched, fledged, visit), note, observedAt, snapshotId |
-| `Clip` _(phase 5)_ | cameraId, startedAt, duration, storageKey, title |
 
 | Endpoint | Methods | Access |
 |---|---|---|
 | `birdhouse` | `list`, `getBySlug` | Public boxes for everyone, private boxes for owner and viewers |
 | `stream` | `open`, `watchStatus` (live updates) | Same rule |
 | `snapshot` | `list` (newest N, optionally only motion, within a time, or before a picture) | Same rule |
+| `clip` | `list` (newest N, or before a clip) | Same rule |
 | `GET /pictures/<key>.jpg` | Web server route with the picture files | Same rule |
+| `GET /clips/<key>.mp4` | Web server route with the clips and their pictures | Same rule |
 | `account` | `signIn` | Everyone. There is no sign-up |
 | `history` | `day` (pictures for a time-lapse, and movement per hour) | Same rule |
-| `admin` | `overview`, save and remove boxes and cameras (pausing is part of saving), `deletePicture`, `testCamera`, `testAlert` | Signed-in users with `Scope.admin` |
+| `admin` | `overview`, save and remove boxes and cameras (pausing is part of saving), `deletePicture`, `deleteClip`, `testCamera`, `testAlert` | Signed-in users with `Scope.admin` |
 | `POST /internal/mediamtx/auth` | Web server route, not an endpoint | Inside the cluster only |
 
 The viewing rule is in **one** place, `BirdhouseAccess`, and is used everywhere, including in the MediaMTX route. That route also lets Serverpod itself read video and use the control API, with a password of its own. It refuses everything else. MediaMTX asks once per viewer, so Serverpod disconnects the viewers when a box is made private.
@@ -399,9 +417,8 @@ docker compose -f deploy/compose.yaml down      # stop
 
 ### Phase 5: history
 - [x] Daily time-lapse, and an activity chart per day from the motion events
-- [ ] Recording in MediaMTX with automatic deletion (its default is 1 day), and saved clips
 - [ ] Sightings: first egg, hatching, fledging
-- [ ] Optional: save a short video clip for each motion event
+- [x] A short video clip of each movement, chosen for each box
 
 ### Phase 6 (optional): Flutter apps
 - [ ] Create `fuglekasse_flutter` and add it to the workspace

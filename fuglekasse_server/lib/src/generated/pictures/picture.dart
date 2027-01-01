@@ -12,7 +12,7 @@
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:serverpod/serverpod.dart' as _is;
 
-/// A still picture, as visitors see it.
+/// A still picture, or a picture from a video clip, as visitors see it.
 abstract class Picture
     implements _is.SerializableModel, _is.ProtocolSerialization {
   Picture._({
@@ -22,6 +22,8 @@ abstract class Picture
     required this.thumbnailUrl,
     required this.isMotion,
     required this.cameraName,
+    this.videoUrl,
+    this.videoSeconds,
   });
 
   factory Picture({
@@ -31,6 +33,8 @@ abstract class Picture
     required String thumbnailUrl,
     required bool isMotion,
     required String cameraName,
+    String? videoUrl,
+    int? videoSeconds,
   }) = _PictureImpl;
 
   factory Picture.fromJson(Map<String, dynamic> jsonSerialization) {
@@ -41,10 +45,12 @@ abstract class Picture
       thumbnailUrl: jsonSerialization['thumbnailUrl'] as String,
       isMotion: _is.BoolJsonExtension.fromJson(jsonSerialization['isMotion']),
       cameraName: jsonSerialization['cameraName'] as String,
+      videoUrl: jsonSerialization['videoUrl'] as String?,
+      videoSeconds: jsonSerialization['videoSeconds'] as int?,
     );
   }
 
-  /// Tells the server which picture it is.
+  /// Tells the server which picture or clip it is.
   _is.UuidValue key;
 
   DateTime takenAt;
@@ -59,6 +65,12 @@ abstract class Picture
   /// The name of the camera that took it.
   String cameraName;
 
+  /// Where the clip is. Null for a still picture.
+  String? videoUrl;
+
+  /// How long the clip is.
+  int? videoSeconds;
+
   /// Returns a shallow copy of this [Picture]
   /// with some or all fields replaced by the given arguments.
   @_is.useResult
@@ -69,6 +81,8 @@ abstract class Picture
     String? thumbnailUrl,
     bool? isMotion,
     String? cameraName,
+    String? videoUrl,
+    int? videoSeconds,
   });
   @override
   Map<String, dynamic> toJson() {
@@ -80,6 +94,8 @@ abstract class Picture
       'thumbnailUrl': thumbnailUrl,
       'isMotion': isMotion,
       'cameraName': cameraName,
+      if (videoUrl != null) 'videoUrl': videoUrl,
+      if (videoSeconds != null) 'videoSeconds': videoSeconds,
     };
   }
 
@@ -93,6 +109,8 @@ abstract class Picture
       'thumbnailUrl': thumbnailUrl,
       'isMotion': isMotion,
       'cameraName': cameraName,
+      if (videoUrl != null) 'videoUrl': videoUrl,
+      if (videoSeconds != null) 'videoSeconds': videoSeconds,
     };
   }
 
@@ -102,6 +120,8 @@ abstract class Picture
   }
 }
 
+class _Undefined {}
+
 class _PictureImpl extends Picture {
   _PictureImpl({
     required _is.UuidValue key,
@@ -110,6 +130,8 @@ class _PictureImpl extends Picture {
     required String thumbnailUrl,
     required bool isMotion,
     required String cameraName,
+    String? videoUrl,
+    int? videoSeconds,
   }) : super._(
          key: key,
          takenAt: takenAt,
@@ -117,6 +139,8 @@ class _PictureImpl extends Picture {
          thumbnailUrl: thumbnailUrl,
          isMotion: isMotion,
          cameraName: cameraName,
+         videoUrl: videoUrl,
+         videoSeconds: videoSeconds,
        );
 
   /// Returns a shallow copy of this [Picture]
@@ -130,6 +154,8 @@ class _PictureImpl extends Picture {
     String? thumbnailUrl,
     bool? isMotion,
     String? cameraName,
+    Object? videoUrl = _Undefined,
+    Object? videoSeconds = _Undefined,
   }) {
     return Picture(
       key: key ?? this.key,
@@ -138,6 +164,8 @@ class _PictureImpl extends Picture {
       thumbnailUrl: thumbnailUrl ?? this.thumbnailUrl,
       isMotion: isMotion ?? this.isMotion,
       cameraName: cameraName ?? this.cameraName,
+      videoUrl: videoUrl is String? ? videoUrl : this.videoUrl,
+      videoSeconds: videoSeconds is int? ? videoSeconds : this.videoSeconds,
     );
   }
 }

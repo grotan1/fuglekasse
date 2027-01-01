@@ -1,7 +1,7 @@
-### A still picture, as visitors see it.
+### A still picture, or a picture from a video clip, as visitors see it.
 class: Picture
 fields:
-  ### Tells the server which picture it is.
+  ### Tells the server which picture or clip it is.
   key: UuidValue
   takenAt: DateTime
   url: String
@@ -10,3 +10,7 @@ fields:
   isMotion: bool
   ### The name of the camera that took it.
   cameraName: String
+  ### Where the clip is. Null for a still picture.
+  videoUrl: String?
+  ### How long the clip is.
+  videoSeconds: int?

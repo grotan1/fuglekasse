@@ -14,7 +14,8 @@ import 'icon_button.dart';
 enum _Choice {
   last20(limit: 20),
   last5Hours(limit: 100, within: Duration(hours: 5)),
-  movement(limit: 20, onlyMotion: true);
+  movement(limit: 20, onlyMotion: true),
+  clips(limit: 20);
 
   const _Choice({required this.limit, this.within, this.onlyMotion = false});
 
@@ -26,6 +27,7 @@ enum _Choice {
     last20 => texts.last20,
     last5Hours => texts.last5Hours,
     movement => texts.movement,
+    clips => texts.clips,
   };
 
   /// Shown when there are no pictures.
@@ -33,6 +35,7 @@ enum _Choice {
     last20 => texts.noPictures,
     last5Hours => texts.noPicturesLast5Hours,
     movement => texts.noMovement,
+    clips => texts.noClips,
   };
 }
 
@@ -41,14 +44,17 @@ enum _Choice {
 String _caption(Picture picture, List<Picture> all, Texts texts) => [
   texts.time(picture.takenAt),
   if (all.any((other) => other.cameraName != picture.cameraName)) picture.cameraName,
-  if (picture.isMotion) texts.isMoving,
+  if (picture.videoSeconds case final seconds?) texts.shortSeconds(seconds) else if (picture.isMotion) texts.isMoving,
 ].join(' · ');
 
-/// Still pictures from a box, newest first.
+/// Still pictures or video clips from a box, newest first.
 class Gallery extends StatefulComponent {
-  const Gallery({required this.slug, required this.deletions, super.key});
+  const Gallery({required this.slug, required this.recordsClips, required this.deletions, super.key});
 
   final String slug;
+
+  /// Whether the box saves new video clips.
+  final bool recordsClips;
 
   /// The pictures are fetched again when this changes.
   final int deletions;
@@ -63,7 +69,15 @@ class _GalleryState extends State<Gallery> {
   /// The server gives no more than this.
   static const _mostAtOnce = 100;
 
-  var _choice = _Choice.values.asNameMap()[BrowserStorage.read(_choiceName)] ?? _Choice.last20;
+  late var _choice = switch (_Choice.values.asNameMap()[BrowserStorage.read(_choiceName)]) {
+    null => _Choice.last20,
+    // It was made on the page of another box.
+    _Choice.clips when !_hasClips => _Choice.last20,
+    final choice => choice,
+  };
+
+  /// Older clips can still be seen after the admin has turned new ones off.
+  late var _hasClips = component.recordsClips;
   List<Picture>? _pictures;
 
   /// How many pictures to show. Goes up when the visitor asks for more.
@@ -91,6 +105,7 @@ class _GalleryState extends State<Gallery> {
   void initState() {
     super.initState();
     _load();
+    if (!_hasClips) _lookForClips();
     _refresh = Timer.periodic(const Duration(minutes: 1), (_) {
       // Not while the visitor looks at a picture or at older ones.
       if (_open == null && _wanted == _choice.limit) _load();
@@ -101,6 +116,15 @@ class _GalleryState extends State<Gallery> {
   void didUpdateComponent(Gallery oldComponent) {
     super.didUpdateComponent(oldComponent);
     if (component.deletions != oldComponent.deletions) _load();
+  }
+
+  Future<void> _lookForClips() async {
+    try {
+      final clips = await api.clip.list(component.slug, limit: 1);
+      if (mounted && clips.isNotEmpty) setState(() => _hasClips = true);
+    } catch (_) {
+      // Then they are not offered.
+    }
   }
 
   /// Gets all that is shown, and not only what is new, since pictures can also
@@ -114,13 +138,16 @@ class _GalleryState extends State<Gallery> {
       var more = true;
       while (more) {
         final limit = min(wanted - loaded.length, _mostAtOnce);
-        final next = await api.snapshot.list(
-          component.slug,
-          limit: limit,
-          within: choice.within,
-          onlyMotion: choice.onlyMotion,
-          before: loaded.lastOrNull?.takenAt,
-        );
+        final before = loaded.lastOrNull?.takenAt;
+        final next = choice == _Choice.clips
+            ? await api.clip.list(component.slug, limit: limit, before: before)
+            : await api.snapshot.list(
+                component.slug,
+                limit: limit,
+                within: choice.within,
+                onlyMotion: choice.onlyMotion,
+                before: before,
+              );
         if (!mounted || load != _loads) return;
         loaded.addAll(next);
         more = next.length == limit && loaded.length < wanted;
@@ -176,17 +203,19 @@ class _GalleryState extends State<Gallery> {
 
   Future<void> _delete(Picture picture) async {
     final texts = context.texts;
-    if (!web.window.confirm(texts.confirmDeletePicture(texts.when(picture.takenAt)))) return;
+    final when = texts.when(picture.takenAt);
+    final isClip = picture.videoUrl != null;
+    if (!web.window.confirm(isClip ? texts.confirmDeleteClip(when) : texts.confirmDeletePicture(when))) return;
     setState(() => _deleteError = null);
     Message? error;
     try {
-      await api.admin.deletePicture(picture.key);
+      await (isClip ? api.admin.deleteClip(picture.key) : api.admin.deletePicture(picture.key));
     } on ServerpodClientUnauthorized {
       error = (texts) => texts.signInAgain;
       // Then the buttons for the admin go away.
       await api.auth.signOutDevice();
     } catch (_) {
-      error = (texts) => texts.pictureNotDeleted;
+      error = (texts) => isClip ? texts.clipNotDeleted : texts.pictureNotDeleted;
     }
     if (!mounted) return;
     setState(() {
@@ -229,12 +258,13 @@ class _GalleryState extends State<Gallery> {
         h2([.text(texts.pictures)]),
         div(classes: 'choices', [
           for (final choice in _Choice.values)
-            button(
-              classes: 'plain',
-              attributes: {'aria-pressed': '${choice == _choice}'},
-              onClick: () => _choose(choice),
-              [.text(choice.label(texts))],
-            ),
+            if (choice != _Choice.clips || _hasClips)
+              button(
+                classes: 'plain',
+                attributes: {'aria-pressed': '${choice == _choice}'},
+                onClick: () => _choose(choice),
+                [.text(choice.label(texts))],
+              ),
         ]),
       ]),
       if (_deleteError case final error?) p(classes: 'error', attributes: {'role': 'alert'}, [.text(error(texts))]),
@@ -252,12 +282,13 @@ class _GalleryState extends State<Gallery> {
                 onClick: () => setState(() => _open = index),
                 [
                   img(src: picture.thumbnailUrl, alt: '', loading: MediaLoading.lazy),
+                  if (picture.videoUrl != null) const Drawing(Drawing.play),
                   span([.text(_caption(picture, pictures, texts))]),
                 ],
               ),
               if (onDelete != null)
                 IconButton(
-                  name: texts.deletePictureTaken(texts.when(picture.takenAt)),
+                  name: _nameOf(picture, texts.deletePictureTaken, texts.deleteClipFrom, texts),
                   shape: 'M6 6l12 12M18 6L6 18',
                   onClick: (_) => onDelete(picture),
                 ),
@@ -278,7 +309,15 @@ class _GalleryState extends State<Gallery> {
   }
 }
 
-/// A picture that fills the window, with a strip of the others below. The arrows
+/// What to call [picture], which can be from a clip.
+String _nameOf(
+  Picture picture,
+  String Function(String when) ifPicture,
+  String Function(String when) ifClip,
+  Texts texts,
+) => (picture.videoUrl == null ? ifPicture : ifClip)(texts.when(picture.takenAt));
+
+/// A picture or clip that fills the window, with a strip of the others below. The arrows
 /// follow the order of the list, and a tap on the picture closes it.
 class _Viewer extends StatefulComponent {
   const _Viewer({
@@ -314,6 +353,9 @@ class _ViewerState extends State<_Viewer> {
   /// The browser marks the dialog as open. Jaspr must know, or it removes the
   /// mark again the next time it builds this.
   var _shown = false;
+
+  /// The clip that the browser could not play.
+  String? _notPlayed;
 
   @override
   void initState() {
@@ -367,12 +409,14 @@ class _ViewerState extends State<_Viewer> {
   Component build(BuildContext context) {
     final texts = context.texts;
     final _Viewer(:pictures, :index) = component;
-    final Picture(:url, :takenAt) = pictures[index];
+    final picture = pictures[index];
+    final name = _nameOf(picture, texts.pictureTaken, texts.clipFrom, texts);
+    final isClip = picture.videoUrl != null;
     return dialog(
       key: _dialogKey,
       open: _shown,
       classes: 'viewer',
-      attributes: {'aria-label': texts.pictureTaken(texts.when(takenAt))},
+      attributes: {'aria-label': name},
       events: {
         'close': (_) => component.onClose(),
         'click': (_) => _dialogKey.currentNode?.close(),
@@ -380,23 +424,47 @@ class _ViewerState extends State<_Viewer> {
       },
       [
         div(classes: 'stage', [
-          img(src: url, alt: texts.pictureTaken(texts.when(takenAt))),
+          if (picture.videoUrl case final videoUrl?)
+            video(
+              // A new one each time, or the one before goes on until this is here.
+              key: ValueKey(videoUrl),
+              src: videoUrl,
+              poster: picture.url,
+              autoplay: true,
+              controls: true,
+              attributes: {'playsinline': '', 'aria-label': name},
+              events: {
+                // The buttons of the video must not close the viewer.
+                'click': (event) => event.stopPropagation(),
+                'error': (_) => setState(() => _notPlayed = videoUrl),
+              },
+              [],
+            )
+          else
+            img(src: picture.url, alt: name),
           // A click on this one also reaches the dialog, which closes.
           IconButton(classes: 'close', name: texts.close, shape: 'M6 6l12 12M18 6L6 18'),
           if (component.onDelete case final onDelete?)
             IconButton(
               classes: 'delete',
-              name: texts.deletePicture,
+              name: isClip ? texts.deleteClip : texts.deletePicture,
               shape: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5',
               onClick: (event) {
                 event.stopPropagation();
-                onDelete(pictures[index]);
+                onDelete(picture);
               },
             ),
-          _arrow('previous', texts.previousPicture, Drawing.left, index - 1),
-          _arrow('next', texts.nextPicture, Drawing.right, index + 1),
+          _arrow('previous', isClip ? texts.previousClip : texts.previousPicture, Drawing.left, index - 1),
+          _arrow('next', isClip ? texts.nextClip : texts.nextPicture, Drawing.right, index + 1),
         ]),
-        p([.text(_caption(pictures[index], pictures, texts))]),
+        p([.text(_caption(picture, pictures, texts))]),
+        if (_notPlayed case final url? when url == picture.videoUrl)
+          p(
+            key: const ValueKey('not played'),
+            classes: 'error',
+            attributes: {'role': 'alert'},
+            [.text(texts.clipNotPlayed)],
+          ),
         if (component.error case final error?)
           p(key: const ValueKey('error'), classes: 'error', attributes: {'role': 'alert'}, [.text(error(texts))]),
         div(
@@ -409,7 +477,7 @@ class _ViewerState extends State<_Viewer> {
               button(
                 key: ValueKey(picture.url),
                 attributes: {
-                  'aria-label': texts.showPictureTaken(texts.when(picture.takenAt)),
+                  'aria-label': _nameOf(picture, texts.showPictureTaken, texts.showClipFrom, texts),
                   if (place == index) 'aria-current': 'true',
                 },
                 onClick: () => _go(place),

@@ -12,7 +12,7 @@ class StatusHub {
   /// The cameras that see movement.
   final _moving = <int>{};
 
-  /// How many times pictures were deleted from each box.
+  /// How many times pictures or clips were deleted from each box.
   final _pictureDeletions = <int, int>{};
 
   /// Goes up each time a box is closed.
@@ -78,7 +78,7 @@ class StatusHub {
     }
   }
 
-  /// Tells the watchers that some pictures are gone.
+  /// Tells the watchers that some pictures or clips are gone.
   void picturesDeleted(int birdhouseId) {
     _pictureDeletions.update(birdhouseId, (n) => n + 1, ifAbsent: () => 1);
     _send(birdhouseId);

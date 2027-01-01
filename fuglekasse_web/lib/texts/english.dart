@@ -122,11 +122,15 @@ class EnglishTexts extends Texts {
   @override
   String get movement => 'Movement';
   @override
+  String get clips => 'Video';
+  @override
   String get noPictures => 'There are no pictures yet.';
   @override
   String get noPicturesLast5Hours => 'No pictures were taken in the last 5 hours.';
   @override
   String get noMovement => 'No movement has been detected yet.';
+  @override
+  String get noClips => 'There are no video clips yet. They are made when something moves.';
   @override
   String get picturesFailed => 'Could not get the pictures.';
   @override
@@ -150,7 +154,27 @@ class EnglishTexts extends Texts {
   @override
   String get pictureNotDeleted => 'The picture was not deleted. Try again.';
   @override
-  String get signInAgain => 'You are no longer signed in. Sign in again to delete pictures.';
+  String get previousClip => 'Previous clip';
+  @override
+  String get nextClip => 'Next clip';
+  @override
+  String clipFrom(String when) => 'Video clip from $when';
+  @override
+  String showClipFrom(String when) => 'Show video clip from $when';
+  @override
+  String get deleteClip => 'Delete the clip';
+  @override
+  String deleteClipFrom(String when) => 'Delete video clip from $when';
+  @override
+  String confirmDeleteClip(String when) => 'Do you want to delete the video clip from $when? This cannot be undone.';
+  @override
+  String get clipNotDeleted => 'The clip was not deleted. Try again.';
+  @override
+  String get clipNotPlayed => 'The browser could not play the clip.';
+  @override
+  String shortSeconds(int seconds) => '$seconds s';
+  @override
+  String get signInAgain => 'You are no longer signed in. Sign in again to delete.';
 
   @override
   String get dayByDay => 'Day by day';
@@ -289,6 +313,22 @@ class EnglishTexts extends Texts {
   @override
   String get showDayByDayHint => 'Visitors can play a day as a time-lapse, and see a chart of when something moved.';
   @override
+  String get recordClips => 'Save video clips when something moves';
+  @override
+  String get recordClipsHint =>
+      'The clips have no sound, and start a few seconds before the movement. A clip of 20 seconds often uses 5–20 MB. '
+      'No clips are made when the disk has less space left than the limit for alerts.';
+  @override
+  String get longestClip => 'A clip can last for';
+  @override
+  String get longestClipHint => 'The clip ends sooner if the movement does.';
+  @override
+  String get timeBetweenClips => 'Time between clips';
+  @override
+  String get timeBetweenClipsHint => 'For each camera. Without this, a bird that stays in the box could fill the disk.';
+  @override
+  String get keepClipsFor => 'Delete the clips after';
+  @override
   String get saveAndAddCamera => 'Save and add camera';
   @override
   String get saveBox => 'Save box';
@@ -296,7 +336,7 @@ class EnglishTexts extends Texts {
   String get deleteBox => 'Delete box';
   @override
   String confirmDeleteBox(String name) =>
-      'Do you want to delete “$name” with its cameras and all pictures? This cannot be undone.';
+      'Do you want to delete “$name” with its cameras, pictures and video clips? This cannot be undone.';
   @override
   String get boxNotSaved => 'The box was not saved. Try again.';
   @override
@@ -343,7 +383,8 @@ class EnglishTexts extends Texts {
   @override
   String get takePicturesOfMovement => 'Take pictures when something moves';
   @override
-  String get takePicturesOfMovementHint => 'The pictures are marked “$isMoving” on the page of the box.';
+  String get takePicturesOfMovementHint =>
+      'The pictures are marked “$isMoving” on the page of the box. This must also be on to get video clips.';
   @override
   String get sensitivity => 'Sensitivity';
   @override
@@ -372,7 +413,7 @@ class EnglishTexts extends Texts {
   String get deleting => 'Deleting…';
   @override
   String confirmDeleteCamera(String name) =>
-      'Do you want to delete the camera “$name” and all pictures from it? This cannot be undone.';
+      'Do you want to delete the camera “$name” and all pictures and video clips from it? This cannot be undone.';
   @override
   String findProblem(CameraProblem problem) => switch (problem) {
     CameraProblem.unreachable =>
@@ -453,8 +494,8 @@ class EnglishTexts extends Texts {
   String get moreDays => 'more days';
   @override
   String storage({required int pictures, required String size, required String oldest}) =>
-      '${pictures == 1 ? '1 picture is' : '$pictures pictures are'} saved now, using $size. '
-      'The oldest was taken $oldest.';
+      '${pictures == 1 ? '1 picture is' : '$pictures pictures are'} saved now. The oldest was taken $oldest. '
+      'Pictures and video clips use $size in total.';
   @override
   String get whereToKeep => 'Where should pictures be saved?';
   @override
@@ -588,6 +629,9 @@ class EnglishTexts extends Texts {
       InputProblem.cameraHostInvalid => 'Enter the IP address of the camera, for example 192.168.1.20.',
       InputProblem.cameraPasswordNeeded => 'Enter the password of the camera again, since the address has changed.',
       InputProblem.pictureIntervalOutOfRange => outOfRange(timeBetween, minutes),
+      InputProblem.clipSecondsOutOfRange => outOfRange(longestClip, seconds),
+      InputProblem.clipPauseOutOfRange => outOfRange(timeBetweenClips, minutes),
+      InputProblem.keepClipsOutOfRange => outOfRange(keepClipsFor, days),
       InputProblem.motionIntervalOutOfRange => outOfRange(timeBetweenMovement, seconds),
       InputProblem.keepAllDaysOutOfRange => outOfRange(keepAllFor, days),
       InputProblem.keepHourlyDaysOutOfRange => outOfRange(keepHourlyFor, days),

@@ -116,7 +116,7 @@ class _TimeLapseState extends State<TimeLapse> {
       div(classes: 'seek', [
         IconButton(
           name: playing ? texts.pause : texts.playDay,
-          shape: playing ? 'M8 5v14M16 5v14' : 'M8 5l11 7-11 7z',
+          shape: playing ? 'M8 5v14M16 5v14' : Drawing.play,
           onClick: (_) => _toggle(),
         ),
         input(

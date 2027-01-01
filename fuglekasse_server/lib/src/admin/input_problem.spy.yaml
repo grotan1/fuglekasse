@@ -23,6 +23,9 @@ values:
   ### The address is changed, so the saved password is not sent there.
   - cameraPasswordNeeded
   - pictureIntervalOutOfRange
+  - clipSecondsOutOfRange
+  - clipPauseOutOfRange
+  - keepClipsOutOfRange
   - motionIntervalOutOfRange
   - keepAllDaysOutOfRange
   - keepHourlyDaysOutOfRange

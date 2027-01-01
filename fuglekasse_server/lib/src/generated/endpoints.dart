@@ -26,6 +26,7 @@ import '../accounts/jwt_refresh_endpoint.dart' as _i2qz6iii;
 import '../admin/admin_endpoint.dart' as _ido5l6pj;
 import '../birdhouses/birdhouse_endpoint.dart' as _ium34570;
 import '../birdhouses/stream_endpoint.dart' as _iakmr8vo;
+import '../clips/clip_endpoint.dart' as _iobxpk09;
 import '../history/history_endpoint.dart' as _iqb2o93i;
 import '../pictures/snapshot_endpoint.dart' as _ihxaiis9;
 
@@ -70,6 +71,12 @@ class Endpoints extends _is.EndpointDispatch {
         ..initialize(
           server,
           'stream',
+          null,
+        ),
+      'clip': _iobxpk09.ClipEndpoint()
+        ..initialize(
+          server,
+          'clip',
           null,
         ),
       'history': _iqb2o93i.HistoryEndpoint()
@@ -247,6 +254,25 @@ class Endpoints extends _is.EndpointDispatch {
                 Map<String, dynamic> params,
               ) async =>
                   (endpoints['admin'] as _ido5l6pj.AdminEndpoint).deletePicture(
+                    session,
+                    params['key'],
+                  ),
+        ),
+        'deleteClip': _is.MethodConnector(
+          name: 'deleteClip',
+          params: {
+            'key': _is.ParameterDescription(
+              name: 'key',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['admin'] as _ido5l6pj.AdminEndpoint).deleteClip(
                     session,
                     params['key'],
                   ),
@@ -460,6 +486,42 @@ class Endpoints extends _is.EndpointDispatch {
                     session,
                     params['slug'],
                   ),
+        ),
+      },
+    );
+    connectors['clip'] = _is.EndpointConnector(
+      name: 'clip',
+      endpoint: endpoints['clip']!,
+      methodConnectors: {
+        'list': _is.MethodConnector(
+          name: 'list',
+          params: {
+            'slug': _is.ParameterDescription(
+              name: 'slug',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'limit': _is.ParameterDescription(
+              name: 'limit',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'before': _is.ParameterDescription(
+              name: 'before',
+              type: _is.getType<DateTime?>(),
+              nullable: true,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['clip'] as _iobxpk09.ClipEndpoint).list(
+                session,
+                params['slug'],
+                limit: params['limit'],
+                before: params['before'],
+              ),
         ),
       },
     );

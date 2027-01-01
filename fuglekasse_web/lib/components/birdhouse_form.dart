@@ -30,6 +30,9 @@ class _BirdhouseFormState extends State<BirdhouseForm> {
     0 => '${Birdhouse(name: '', slug: '').pictureIntervalMinutes}',
     final minutes => '$minutes',
   };
+  late var _clipSeconds = '${_box.clipSeconds}';
+  late var _clipPause = '${_box.clipPauseMinutes}';
+  late var _keepClips = '${_box.keepClipsDays}';
   var _busy = false;
   Message? _error;
 
@@ -51,8 +54,22 @@ class _BirdhouseFormState extends State<BirdhouseForm> {
     if (interval == null || (_regular && interval == 0)) {
       throw InvalidInputException(problem: InputProblem.pictureIntervalOutOfRange, lowest: 1, highest: 1440);
     }
-    return api.admin.saveBirdhouse(_box.copyWith(pictureIntervalMinutes: interval));
+    var box = _box.copyWith(pictureIntervalMinutes: interval);
+    // Otherwise what is saved stays, also if something wrong was written.
+    if (box.recordClips) {
+      box = box.copyWith(
+        clipSeconds: _number(_clipSeconds, InputProblem.clipSecondsOutOfRange, 10, 60),
+        clipPauseMinutes: _number(_clipPause, InputProblem.clipPauseOutOfRange, 1, 1440),
+        keepClipsDays: _number(_keepClips, InputProblem.keepClipsOutOfRange, 1, 3650),
+      );
+    }
+    return api.admin.saveBirdhouse(box);
   }, failed: (texts) => texts.boxNotSaved);
+
+  /// The server checks the limits. They are only here for something that is not a
+  /// number.
+  static int _number(String text, InputProblem problem, double lowest, double highest) =>
+      int.tryParse(text.trim()) ?? (throw InvalidInputException(problem: problem, lowest: lowest, highest: highest));
 
   Future<void> _remove(Birdhouse box) async {
     if (!web.window.confirm(context.texts.confirmDeleteBox(box.name))) {
@@ -157,6 +174,34 @@ class _BirdhouseFormState extends State<BirdhouseForm> {
             value: _interval,
             onInput: (value) => _interval = value,
           ),
+        CheckField(
+          name: texts.recordClips,
+          hint: texts.recordClipsHint,
+          value: _box.recordClips,
+          onChange: (value) => setState(() => _box = _box.copyWith(recordClips: value)),
+        ),
+        if (_box.recordClips) ...[
+          NumberField(
+            name: texts.longestClip,
+            unit: texts.seconds,
+            hint: texts.longestClipHint,
+            value: _clipSeconds,
+            onInput: (value) => _clipSeconds = value,
+          ),
+          NumberField(
+            name: texts.timeBetweenClips,
+            unit: texts.minutes,
+            hint: texts.timeBetweenClipsHint,
+            value: _clipPause,
+            onInput: (value) => _clipPause = value,
+          ),
+          NumberField(
+            name: texts.keepClipsFor,
+            unit: texts.days,
+            value: _keepClips,
+            onInput: (value) => _keepClips = value,
+          ),
+        ],
         if (_error case final error?) p(classes: 'error', attributes: {'role': 'alert'}, [.text(error(texts))]),
         div(classes: 'choices', [
           button(type: ButtonType.submit, disabled: _busy, [

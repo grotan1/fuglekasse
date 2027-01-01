@@ -14,6 +14,14 @@ fields:
   ### Minutes between two pictures from the same camera. With 0, pictures are
   ### only taken when something moves.
   pictureIntervalMinutes: int, default=5
+  ### Whether to save video clips when something moves.
+  recordClips: bool, default=false
+  ### How long a clip can be.
+  clipSeconds: int, default=20
+  ### Minutes from one clip from a camera starts until the next one can.
+  clipPauseMinutes: int, default=5
+  ### How many days clips are kept.
+  keepClipsDays: int, default=14
   ### A rough area. Never the exact location.
   area: String?
 indexes:

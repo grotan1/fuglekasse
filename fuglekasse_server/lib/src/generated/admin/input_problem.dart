@@ -42,6 +42,9 @@ enum InputProblem implements _is.SerializableModel {
   /// The address is changed, so the saved password is not sent there.
   cameraPasswordNeeded,
   pictureIntervalOutOfRange,
+  clipSecondsOutOfRange,
+  clipPauseOutOfRange,
+  keepClipsOutOfRange,
   motionIntervalOutOfRange,
   keepAllDaysOutOfRange,
   keepHourlyDaysOutOfRange,
@@ -97,6 +100,12 @@ enum InputProblem implements _is.SerializableModel {
         return InputProblem.cameraPasswordNeeded;
       case 'pictureIntervalOutOfRange':
         return InputProblem.pictureIntervalOutOfRange;
+      case 'clipSecondsOutOfRange':
+        return InputProblem.clipSecondsOutOfRange;
+      case 'clipPauseOutOfRange':
+        return InputProblem.clipPauseOutOfRange;
+      case 'keepClipsOutOfRange':
+        return InputProblem.keepClipsOutOfRange;
       case 'motionIntervalOutOfRange':
         return InputProblem.motionIntervalOutOfRange;
       case 'keepAllDaysOutOfRange':

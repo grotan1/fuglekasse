@@ -331,11 +331,33 @@ Choose **Edit box** on the admin page to change this for a box:
 - **Take pictures regularly**: choose the time between pictures, or turn it off to only
   take pictures when something moves.
 
-## Delete pictures
+## Save video clips
 
-Old pictures are deleted by themselves, see **Settings** on the admin page. To delete one
-yourself, sign in and open the page of the box. Each picture under **Pictures** then has
-a ✕, and a picture that fills the window has a bin. It cannot be undone.
+The server can save a short video clip each time something moves. Choose **Edit box** on
+the admin page, turn on **Save video clips when something moves**, and choose how long a
+clip can be, the time between clips, and when they are deleted. It is off until you do.
+
+The clips are under **Pictures** on the page of the box, as **Video**. Each starts about
+5 seconds before the movement, and ends 5 seconds after it. They have no sound. The
+camera must also have **Take pictures when something moves** turned on.
+
+Clips need much more space than pictures. This is for clips of 20 seconds, if something
+moves all day and there are 5 minutes between the clips:
+
+| Video from the camera | One clip | Most in a day |
+|---|---|---|
+| 2 Mbit/s | 5 MB | 1.4 GB |
+| 8 Mbit/s | 20 MB | 5.8 GB |
+
+No clips are saved when the disk has less space left than the limit for alerts under
+**Settings**, which is 5 GB unless you change it. That also goes when alerts are off.
+
+## Delete pictures and clips
+
+Old pictures are deleted by themselves, see **Settings** on the admin page. How long
+clips are kept is chosen for each box. To delete one yourself, sign in and open the page
+of the box. Each picture and clip under **Pictures** then has a ✕, and one that fills the
+window has a bin. It cannot be undone.
 
 Pages that others have open stop showing the picture at once, and the list of boxes
 within a minute. Someone who has already seen it can still have a copy in their browser.
@@ -363,19 +385,19 @@ stored encrypted, and is never sent back to the browser.
 Each problem gives one alert, however long it lasts. Cameras that are paused give none.
 If the whole server or its internet line is down, no alert can be sent.
 
-## Where pictures are stored
+## Where pictures and clips are stored
 
 This is for Docker. For LXC, see
 [Pictures in a folder on the host](#pictures-in-a-folder-on-the-host).
 
-The server stores pictures in `/bilder` inside the container, and
+The server stores pictures and video clips in `/bilder` inside the container, and
 [compose.container.yaml](deploy/compose.container.yaml) mounts `PICTURE_FOLDER`
 there. Without a mounted folder, the pictures are lost when the container is
 replaced. User 1000 must be able to write in the folder.
 
 To use another path, mount it and enter it under **Settings** on the admin
-page, as it is inside the container. Pictures that are already stored are moved
-there. How often pictures are taken and how long they are kept is set there too.
+page, as it is inside the container. What is already stored is moved there. How long
+pictures are kept is set there too.
 
 ## Update
 

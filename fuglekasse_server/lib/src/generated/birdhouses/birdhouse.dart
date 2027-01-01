@@ -25,10 +25,18 @@ abstract class Birdhouse
     _igwrkmim.BirdhouseVisibility? visibility,
     bool? showDayByDay,
     int? pictureIntervalMinutes,
+    bool? recordClips,
+    int? clipSeconds,
+    int? clipPauseMinutes,
+    int? keepClipsDays,
     this.area,
   }) : visibility = visibility ?? _igwrkmim.BirdhouseVisibility.private,
        showDayByDay = showDayByDay ?? true,
-       pictureIntervalMinutes = pictureIntervalMinutes ?? 5;
+       pictureIntervalMinutes = pictureIntervalMinutes ?? 5,
+       recordClips = recordClips ?? false,
+       clipSeconds = clipSeconds ?? 20,
+       clipPauseMinutes = clipPauseMinutes ?? 5,
+       keepClipsDays = keepClipsDays ?? 14;
 
   factory Birdhouse({
     int? id,
@@ -38,6 +46,10 @@ abstract class Birdhouse
     _igwrkmim.BirdhouseVisibility? visibility,
     bool? showDayByDay,
     int? pictureIntervalMinutes,
+    bool? recordClips,
+    int? clipSeconds,
+    int? clipPauseMinutes,
+    int? keepClipsDays,
     String? area,
   }) = _BirdhouseImpl;
 
@@ -57,6 +69,12 @@ abstract class Birdhouse
           : _is.BoolJsonExtension.fromJson(jsonSerialization['showDayByDay']),
       pictureIntervalMinutes:
           jsonSerialization['pictureIntervalMinutes'] as int?,
+      recordClips: jsonSerialization['recordClips'] == null
+          ? null
+          : _is.BoolJsonExtension.fromJson(jsonSerialization['recordClips']),
+      clipSeconds: jsonSerialization['clipSeconds'] as int?,
+      clipPauseMinutes: jsonSerialization['clipPauseMinutes'] as int?,
+      keepClipsDays: jsonSerialization['keepClipsDays'] as int?,
       area: jsonSerialization['area'] as String?,
     );
   }
@@ -86,6 +104,18 @@ abstract class Birdhouse
   /// only taken when something moves.
   int pictureIntervalMinutes;
 
+  /// Whether to save video clips when something moves.
+  bool recordClips;
+
+  /// How long a clip can be.
+  int clipSeconds;
+
+  /// Minutes from one clip from a camera starts until the next one can.
+  int clipPauseMinutes;
+
+  /// How many days clips are kept.
+  int keepClipsDays;
+
   /// A rough area. Never the exact location.
   String? area;
 
@@ -103,6 +133,10 @@ abstract class Birdhouse
     _igwrkmim.BirdhouseVisibility? visibility,
     bool? showDayByDay,
     int? pictureIntervalMinutes,
+    bool? recordClips,
+    int? clipSeconds,
+    int? clipPauseMinutes,
+    int? keepClipsDays,
     String? area,
   });
   @override
@@ -116,6 +150,10 @@ abstract class Birdhouse
       'visibility': visibility.toJson(),
       'showDayByDay': showDayByDay,
       'pictureIntervalMinutes': pictureIntervalMinutes,
+      'recordClips': recordClips,
+      'clipSeconds': clipSeconds,
+      'clipPauseMinutes': clipPauseMinutes,
+      'keepClipsDays': keepClipsDays,
       if (area != null) 'area': area,
     };
   }
@@ -131,6 +169,10 @@ abstract class Birdhouse
       'visibility': visibility.toJson(),
       'showDayByDay': showDayByDay,
       'pictureIntervalMinutes': pictureIntervalMinutes,
+      'recordClips': recordClips,
+      'clipSeconds': clipSeconds,
+      'clipPauseMinutes': clipPauseMinutes,
+      'keepClipsDays': keepClipsDays,
       if (area != null) 'area': area,
     };
   }
@@ -174,6 +216,10 @@ class _BirdhouseImpl extends Birdhouse {
     _igwrkmim.BirdhouseVisibility? visibility,
     bool? showDayByDay,
     int? pictureIntervalMinutes,
+    bool? recordClips,
+    int? clipSeconds,
+    int? clipPauseMinutes,
+    int? keepClipsDays,
     String? area,
   }) : super._(
          id: id,
@@ -183,6 +229,10 @@ class _BirdhouseImpl extends Birdhouse {
          visibility: visibility,
          showDayByDay: showDayByDay,
          pictureIntervalMinutes: pictureIntervalMinutes,
+         recordClips: recordClips,
+         clipSeconds: clipSeconds,
+         clipPauseMinutes: clipPauseMinutes,
+         keepClipsDays: keepClipsDays,
          area: area,
        );
 
@@ -198,6 +248,10 @@ class _BirdhouseImpl extends Birdhouse {
     _igwrkmim.BirdhouseVisibility? visibility,
     bool? showDayByDay,
     int? pictureIntervalMinutes,
+    bool? recordClips,
+    int? clipSeconds,
+    int? clipPauseMinutes,
+    int? keepClipsDays,
     Object? area = _Undefined,
   }) {
     return Birdhouse(
@@ -209,6 +263,10 @@ class _BirdhouseImpl extends Birdhouse {
       showDayByDay: showDayByDay ?? this.showDayByDay,
       pictureIntervalMinutes:
           pictureIntervalMinutes ?? this.pictureIntervalMinutes,
+      recordClips: recordClips ?? this.recordClips,
+      clipSeconds: clipSeconds ?? this.clipSeconds,
+      clipPauseMinutes: clipPauseMinutes ?? this.clipPauseMinutes,
+      keepClipsDays: keepClipsDays ?? this.keepClipsDays,
       area: area is String? ? area : this.area,
     );
   }
@@ -249,6 +307,26 @@ class BirdhouseUpdateTable extends _is.UpdateTable<BirdhouseTable> {
         value,
       );
 
+  _is.ColumnValue<bool, bool> recordClips(bool value) => _is.ColumnValue(
+    table.recordClips,
+    value,
+  );
+
+  _is.ColumnValue<int, int> clipSeconds(int value) => _is.ColumnValue(
+    table.clipSeconds,
+    value,
+  );
+
+  _is.ColumnValue<int, int> clipPauseMinutes(int value) => _is.ColumnValue(
+    table.clipPauseMinutes,
+    value,
+  );
+
+  _is.ColumnValue<int, int> keepClipsDays(int value) => _is.ColumnValue(
+    table.keepClipsDays,
+    value,
+  );
+
   _is.ColumnValue<String, String> area(String? value) => _is.ColumnValue(
     table.area,
     value,
@@ -286,6 +364,26 @@ class BirdhouseTable extends _is.Table<int?> {
       this,
       hasDefault: true,
     );
+    recordClips = _is.ColumnBool(
+      'recordClips',
+      this,
+      hasDefault: true,
+    );
+    clipSeconds = _is.ColumnInt(
+      'clipSeconds',
+      this,
+      hasDefault: true,
+    );
+    clipPauseMinutes = _is.ColumnInt(
+      'clipPauseMinutes',
+      this,
+      hasDefault: true,
+    );
+    keepClipsDays = _is.ColumnInt(
+      'keepClipsDays',
+      this,
+      hasDefault: true,
+    );
     area = _is.ColumnString(
       'area',
       this,
@@ -312,6 +410,18 @@ class BirdhouseTable extends _is.Table<int?> {
   /// only taken when something moves.
   late final _is.ColumnInt pictureIntervalMinutes;
 
+  /// Whether to save video clips when something moves.
+  late final _is.ColumnBool recordClips;
+
+  /// How long a clip can be.
+  late final _is.ColumnInt clipSeconds;
+
+  /// Minutes from one clip from a camera starts until the next one can.
+  late final _is.ColumnInt clipPauseMinutes;
+
+  /// How many days clips are kept.
+  late final _is.ColumnInt keepClipsDays;
+
   /// A rough area. Never the exact location.
   late final _is.ColumnString area;
 
@@ -324,6 +434,10 @@ class BirdhouseTable extends _is.Table<int?> {
     visibility,
     showDayByDay,
     pictureIntervalMinutes,
+    recordClips,
+    clipSeconds,
+    clipPauseMinutes,
+    keepClipsDays,
     area,
   ];
 }

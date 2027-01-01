@@ -43,6 +43,7 @@ import 'birdhouses/box_status.dart' as _i6t77kub;
 import 'birdhouses/camera.dart' as _i34dlj7l;
 import 'birdhouses/camera_status.dart' as _iuf4f60h;
 import 'birdhouses/stream_info.dart' as _icq6bnw1;
+import 'clips/clip.dart' as _ifpu6qhw;
 import 'history/day_camera.dart' as _i96lb0h9;
 import 'history/day_history.dart' as _ih0p9zye;
 import 'history/time_lapse_frame.dart' as _i8k4mqoe;
@@ -73,6 +74,7 @@ export 'birdhouses/box_status.dart';
 export 'birdhouses/camera.dart';
 export 'birdhouses/camera_status.dart';
 export 'birdhouses/stream_info.dart';
+export 'clips/clip.dart';
 export 'history/day_camera.dart';
 export 'history/day_history.dart';
 export 'history/time_lapse_frame.dart';
@@ -117,6 +119,7 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<_i34dlj7l.Camera>,
           _is.getType<_iuf4f60h.CameraStatus>,
           _is.getType<_icq6bnw1.StreamInfo>,
+          _is.getType<_ifpu6qhw.Clip>,
           _is.getType<_i96lb0h9.DayCamera>,
           _is.getType<_ih0p9zye.DayHistory>,
           _is.getType<_i8k4mqoe.TimeLapseFrame>,
@@ -147,6 +150,7 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<_i34dlj7l.Camera?>,
           _is.getType<_iuf4f60h.CameraStatus?>,
           _is.getType<_icq6bnw1.StreamInfo?>,
+          _is.getType<_ifpu6qhw.Clip?>,
           _is.getType<_i96lb0h9.DayCamera?>,
           _is.getType<_ih0p9zye.DayHistory?>,
           _is.getType<_i8k4mqoe.TimeLapseFrame?>,
@@ -193,6 +197,7 @@ class Protocol extends _is.DatabaseSerializationManager
           'Camera',
           'CameraStatus',
           'StreamInfo',
+          'Clip',
           'DayCamera',
           'DayHistory',
           'TimeLapseFrame',
@@ -403,6 +408,34 @@ class Protocol extends _is.DatabaseSerializationManager
           columnDefault: '5',
         ),
         _isp.ColumnDefinition(
+          name: 'recordClips',
+          columnType: _isp.ColumnType.boolean,
+          isNullable: false,
+          dartType: 'bool',
+          columnDefault: 'false',
+        ),
+        _isp.ColumnDefinition(
+          name: 'clipSeconds',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+          columnDefault: '20',
+        ),
+        _isp.ColumnDefinition(
+          name: 'clipPauseMinutes',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+          columnDefault: '5',
+        ),
+        _isp.ColumnDefinition(
+          name: 'keepClipsDays',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+          columnDefault: '14',
+        ),
+        _isp.ColumnDefinition(
           name: 'area',
           columnType: _isp.ColumnType.text,
           isNullable: true,
@@ -555,6 +588,90 @@ class Protocol extends _is.DatabaseSerializationManager
           ],
           type: 'btree',
           isUnique: false,
+          isPrimary: false,
+        ),
+      ],
+      managed: true,
+    ),
+    _isp.TableDefinition(
+      name: 'clip',
+      dartName: 'Clip',
+      schema: 'public',
+      module: 'fuglekasse',
+      columns: [
+        _isp.ColumnDefinition(
+          name: 'id',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int?',
+          columnDefault: 'serial',
+        ),
+        _isp.ColumnDefinition(
+          name: 'cameraId',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+        ),
+        _isp.ColumnDefinition(
+          name: 'startedAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: false,
+          dartType: 'DateTime',
+        ),
+        _isp.ColumnDefinition(
+          name: 'seconds',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+        ),
+        _isp.ColumnDefinition(
+          name: 'fileKey',
+          columnType: _isp.ColumnType.uuid,
+          isNullable: false,
+          dartType: 'UuidValue',
+        ),
+      ],
+      foreignKeys: [
+        _isp.ForeignKeyDefinition(
+          constraintName: 'clip_fk_0',
+          columns: ['cameraId'],
+          referenceTable: 'camera',
+          referenceTableSchema: 'public',
+          referenceColumns: ['id'],
+          onUpdate: _isp.ForeignKeyAction.noAction,
+          onDelete: _isp.ForeignKeyAction.cascade,
+          matchType: null,
+        ),
+      ],
+      indexes: [
+        _isp.IndexDefinition(
+          indexName: 'clip_camera_started_idx',
+          tableSpace: null,
+          elements: [
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'cameraId',
+            ),
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'startedAt',
+            ),
+          ],
+          type: 'btree',
+          isUnique: false,
+          isPrimary: false,
+        ),
+        _isp.IndexDefinition(
+          indexName: 'clip_file_key_idx',
+          tableSpace: null,
+          elements: [
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'fileKey',
+            ),
+          ],
+          type: 'btree',
+          isUnique: true,
           isPrimary: false,
         ),
       ],
@@ -852,6 +969,9 @@ class Protocol extends _is.DatabaseSerializationManager
     if (t == _icq6bnw1.StreamInfo) {
       return _icq6bnw1.StreamInfo.fromJson(data) as T;
     }
+    if (t == _ifpu6qhw.Clip) {
+      return _ifpu6qhw.Clip.fromJson(data) as T;
+    }
     if (t == _i96lb0h9.DayCamera) {
       return _i96lb0h9.DayCamera.fromJson(data) as T;
     }
@@ -956,6 +1076,9 @@ class Protocol extends _is.DatabaseSerializationManager
     }
     if (t == _is.getType<_icq6bnw1.StreamInfo?>()) {
       return (data != null ? _icq6bnw1.StreamInfo.fromJson(data) : null) as T;
+    }
+    if (t == _is.getType<_ifpu6qhw.Clip?>()) {
+      return (data != null ? _ifpu6qhw.Clip.fromJson(data) : null) as T;
     }
     if (t == _is.getType<_i96lb0h9.DayCamera?>()) {
       return (data != null ? _i96lb0h9.DayCamera.fromJson(data) : null) as T;
@@ -1071,6 +1194,7 @@ class Protocol extends _is.DatabaseSerializationManager
       _i34dlj7l.Camera => 'Camera',
       _iuf4f60h.CameraStatus => 'CameraStatus',
       _icq6bnw1.StreamInfo => 'StreamInfo',
+      _ifpu6qhw.Clip => 'Clip',
       _i96lb0h9.DayCamera => 'DayCamera',
       _ih0p9zye.DayHistory => 'DayHistory',
       _i8k4mqoe.TimeLapseFrame => 'TimeLapseFrame',
@@ -1137,6 +1261,8 @@ class Protocol extends _is.DatabaseSerializationManager
         return 'CameraStatus';
       case _icq6bnw1.StreamInfo():
         return 'StreamInfo';
+      case _ifpu6qhw.Clip():
+        return 'Clip';
       case _i96lb0h9.DayCamera():
         return 'DayCamera';
       case _ih0p9zye.DayHistory():
@@ -1245,6 +1371,9 @@ class Protocol extends _is.DatabaseSerializationManager
     if (dataClassName == 'StreamInfo') {
       return deserialize<_icq6bnw1.StreamInfo>(data['data']);
     }
+    if (dataClassName == 'Clip') {
+      return deserialize<_ifpu6qhw.Clip>(data['data']);
+    }
     if (dataClassName == 'DayCamera') {
       return deserialize<_i96lb0h9.DayCamera>(data['data']);
     }
@@ -1324,6 +1453,8 @@ class Protocol extends _is.DatabaseSerializationManager
         return _icncvgiz.Birdhouse.t;
       case _i34dlj7l.Camera:
         return _i34dlj7l.Camera.t;
+      case _ifpu6qhw.Clip:
+        return _ifpu6qhw.Clip.t;
       case _ie9vew0d.MotionEvent:
         return _ie9vew0d.MotionEvent.t;
       case _ijphdlwj.Snapshot:

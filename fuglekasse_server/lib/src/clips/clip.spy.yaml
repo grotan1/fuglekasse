@@ -1,0 +1,16 @@
+### A video clip of something that moved. The files are on disk, see PictureStore.
+class: Clip
+table: clip
+serverOnly: true
+fields:
+  camera: Camera?, relation(onDelete=Cascade)
+  startedAt: DateTime
+  seconds: int
+  ### Name of the files, and used in the address of the clip.
+  fileKey: UuidValue
+indexes:
+  clip_camera_started_idx:
+    fields: cameraId, startedAt
+  clip_file_key_idx:
+    fields: fileKey
+    unique: true

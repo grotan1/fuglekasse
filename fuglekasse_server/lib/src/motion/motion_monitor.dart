@@ -6,6 +6,8 @@ import 'dart:typed_data';
 import 'package:serverpod/serverpod.dart';
 
 import '../birdhouses/status_hub.dart';
+import '../clips/clip_recorder.dart';
+import '../clips/save_clip.dart';
 import '../generated/protocol.dart';
 import '../pictures/picture_store.dart';
 import '../pictures/save_picture.dart';
@@ -16,7 +18,8 @@ import 'motion_video.dart';
 /// How much of the picture changes, in percent.
 typedef MotionLevel = ({double now, double peakLastMinute});
 
-/// Looks for movement in the video of every camera that has it turned on.
+/// Looks for movement in the video of every camera that has it turned on, and
+/// saves pictures and video clips of it.
 class MotionMonitor {
   MotionMonitor(
     this._pod,
@@ -46,10 +49,9 @@ class MotionMonitor {
           t.enabled.equals(true) &
           t.online.equals(true) &
           t.motionEnabled.equals(true),
+      include: Camera.include(birdhouse: Birdhouse.include()),
     );
-    final pictureInterval = Duration(
-      seconds: (await loadSettings(session)).motionPictureSeconds,
-    );
+    final settings = await loadSettings(session);
     final wanted = {for (final camera in cameras) camera.id!};
     for (final id in _watches.keys.toList()) {
       if (!wanted.contains(id)) _watches[id]!.stop();
@@ -57,16 +59,17 @@ class MotionMonitor {
     for (final camera in cameras) {
       final watch = _watches[camera.id!];
       if (watch != null) {
-        watch.configure(camera.motionLimit, pictureInterval);
+        watch.configure(camera, settings);
       } else {
-        await _start(camera, pictureInterval);
+        await _start(camera, settings);
       }
     }
   }
 
-  Future<void> _start(Camera camera, Duration pictureInterval) async {
-    final watch = _CameraWatch(this, camera, pictureInterval);
+  Future<void> _start(Camera camera, AppSettings settings) async {
+    final watch = _CameraWatch(this, camera, settings);
     await watch.start();
+    watch.configure(camera, settings);
     _watches[camera.id!] = watch;
     unawaited(watch.done.then((_) => _watches.remove(camera.id!)));
   }
@@ -86,12 +89,12 @@ class MotionMonitor {
 
 /// The detector for one camera.
 class _CameraWatch {
-  _CameraWatch(this._monitor, Camera camera, Duration pictureInterval)
+  _CameraWatch(this._monitor, Camera camera, AppSettings settings)
     : _cameraId = camera.id!,
       _streamPath = camera.streamPath,
       _tracker = MotionTracker(
         limit: camera.motionLimit,
-        pictureInterval: pictureInterval,
+        pictureInterval: Duration(seconds: settings.motionPictureSeconds),
         start: DateTime.now().add(const Duration(seconds: 5)),
       );
 
@@ -107,9 +110,39 @@ class _CameraWatch {
   /// Database work, one thing at a time and in the right order.
   Future<void> _work = Future.value();
 
-  void configure(double limit, Duration pictureInterval) => _tracker
-    ..limit = limit
-    ..pictureInterval = pictureInterval;
+  late final _clips = ClipRecorder(
+    _monitor._store,
+    cameraId: _cameraId,
+    streamUrl: _monitor.streamUrl(_streamPath),
+    onRecorded: (recording) => _do(
+      (session) => saveClip(
+        session,
+        _monitor._store,
+        cameraId: _cameraId,
+        recording: recording,
+      ),
+    ),
+    onFailed: (error, stackTrace) =>
+        _do((_) => Error.throwWithStackTrace(error, stackTrace)),
+  );
+
+  /// Uses what the admin has chosen now. [camera] must include its box.
+  void configure(Camera camera, AppSettings settings) {
+    _tracker
+      ..limit = camera.motionLimit
+      ..pictureInterval = Duration(seconds: settings.motionPictureSeconds);
+    final box = camera.birdhouse!;
+    _clips.configure(
+      box.recordClips
+          ? (
+              longest: Duration(seconds: box.clipSeconds),
+              pause: Duration(minutes: box.clipPauseMinutes),
+            )
+          : null,
+      // The same as when the admin gets an alert.
+      leaveFree: settings.diskAlertGigabytes * 1000 * 1000 * 1000,
+    );
+  }
 
   MotionLevel? get level => _lastMinute.isEmpty
       ? null
@@ -126,9 +159,10 @@ class _CameraWatch {
       _monitor.streamUrl(_streamPath),
       _onMeasured,
     );
-    done = _video.done.then((_) {
+    done = _video.done.then((_) async {
       if (_tracker.isMoving) _onEnded();
-      return _work;
+      await _clips.stop();
+      await _work;
     });
   }
 
@@ -149,9 +183,11 @@ class _CameraWatch {
       case null:
     }
     final picture = _video.latestPicture;
-    if (picture != null && _tracker.takePicture(now)) {
-      _onPicture(now, picture);
+    if (picture == null) return;
+    if (_tracker.isMoving && _tracker.lastMovement == now) {
+      _clips.onMovement(now, picture);
     }
+    if (_tracker.takePicture(now)) _onPicture(now, picture);
   }
 
   void _onStarted(DateTime now) {

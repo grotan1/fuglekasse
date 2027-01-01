@@ -45,7 +45,7 @@ abstract class BoxStatus
   /// How many people have the page of the box open.
   int viewers;
 
-  /// Goes up when pictures are deleted, so that the page can stop showing them.
+  /// Goes up when pictures or clips are deleted, so that the page can stop showing them.
   /// Starts again from 0 with the server.
   int pictureDeletions;
 

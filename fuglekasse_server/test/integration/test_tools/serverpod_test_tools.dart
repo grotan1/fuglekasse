@@ -188,6 +188,8 @@ class TestEndpoints {
 
   late final _StreamEndpoint stream;
 
+  late final _ClipEndpoint clip;
+
   late final _HistoryEndpoint history;
 
   late final _SnapshotEndpoint snapshot;
@@ -217,6 +219,10 @@ class _InternalTestEndpoints extends TestEndpoints
       serializationManager,
     );
     stream = _StreamEndpoint(
+      endpoints,
+      serializationManager,
+    );
+    clip = _ClipEndpoint(
       endpoints,
       serializationManager,
     );
@@ -498,6 +504,37 @@ class _AdminEndpoint {
           createSessionCallback: (_) => _localUniqueSession,
           endpointPath: 'admin',
           methodName: 'deletePicture',
+          parameters: _ist.testObjectToJson({'key': key}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<void>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<void> deleteClip(
+    _ist.TestSessionBuilder sessionBuilder,
+    _is.UuidValue key,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'admin',
+            method: 'deleteClip',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'admin',
+          methodName: 'deleteClip',
           parameters: _ist.testObjectToJson({'key': key}),
           serializationManager: _serializationManager,
         );
@@ -859,6 +896,54 @@ class _StreamEndpoint {
       _localTestStreamManager.outputStreamController,
     );
     return _localTestStreamManager.outputStreamController.stream;
+  }
+}
+
+class _ClipEndpoint {
+  _ClipEndpoint(
+    this._endpointDispatch,
+    this._serializationManager,
+  );
+
+  final _is.EndpointDispatch _endpointDispatch;
+
+  final _is.SerializationManager _serializationManager;
+
+  _ida.Future<List<_i2yryuc8.Picture>> list(
+    _ist.TestSessionBuilder sessionBuilder,
+    String slug, {
+    required int limit,
+    DateTime? before,
+  }) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'clip',
+            method: 'list',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'clip',
+          methodName: 'list',
+          parameters: _ist.testObjectToJson({
+            'slug': slug,
+            'limit': limit,
+            'before': before,
+          }),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<List<_i2yryuc8.Picture>>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
   }
 }
 

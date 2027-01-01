@@ -57,6 +57,7 @@ void main() {
         (s) => endpoints.admin.saveCamera(s, input()),
         (s) => endpoints.admin.deleteCamera(s, 1),
         (s) => endpoints.admin.deletePicture(s, const Uuid().v4obj()),
+        (s) => endpoints.admin.deleteClip(s, const Uuid().v4obj()),
         (s) => endpoints.admin.testCamera(s, input()),
         (s) => endpoints.admin.findStreams(s, input()),
         endpoints.admin.settings,
@@ -200,6 +201,75 @@ void main() {
         );
         expect(saved.pictureIntervalMinutes, minutes);
       }
+    });
+
+    test('clips are off until the admin turns them on', () async {
+      final first = await endpoints.admin.saveBirdhouse(admin, box);
+      expect(first.recordClips, isFalse);
+      final changed = first.copyWith(
+        recordClips: true,
+        clipSeconds: 60,
+        clipPauseMinutes: 1,
+        keepClipsDays: 3,
+      );
+      final saved = await endpoints.admin.saveBirdhouse(admin, changed);
+      expect(saved.toJson(), changed.toJson());
+      for (final (wrong, problem) in [
+        (changed.copyWith(clipSeconds: 9), InputProblem.clipSecondsOutOfRange),
+        (changed.copyWith(clipSeconds: 61), InputProblem.clipSecondsOutOfRange),
+        (
+          changed.copyWith(clipPauseMinutes: 0),
+          InputProblem.clipPauseOutOfRange,
+        ),
+        (changed.copyWith(keepClipsDays: 0), InputProblem.keepClipsOutOfRange),
+      ]) {
+        await expectLater(
+          endpoints.admin.saveBirdhouse(admin, wrong),
+          refusedWith(problem),
+        );
+      }
+    });
+
+    test('one clip is deleted with its files, and the page is told', () async {
+      final session = sessionBuilder.build();
+      final camera = await addCamera(session, box, 'lid');
+      final clips = [
+        for (final hour in [1, 2])
+          await Clip.db.insertRow(
+            session,
+            Clip(
+              cameraId: camera.id!,
+              startedAt: DateTime.utc(2027, 1, 1, hour),
+              seconds: 20,
+              fileKey: const Uuid().v4obj(),
+            ),
+          ),
+      ];
+      for (final clip in clips) {
+        await pictureStore.saveClip(
+          clip,
+          makeVideo: (target) => target.writeAsBytes([1]),
+          picture: Uint8List(1),
+          thumbnail: Uint8List(1),
+        );
+      }
+      final statuses = StreamIterator(
+        endpoints.stream.watchStatus(sessionBuilder, 'garden'),
+      );
+      await statuses.moveNext();
+      final before = statuses.current.pictureDeletions;
+
+      await endpoints.admin.deleteClip(admin, clips[0].fileKey);
+      await statuses.moveNext();
+      expect(statuses.current.pictureDeletions, before + 1);
+      await statuses.cancel();
+      expect(await pictureStore.usedBytes(), 3);
+      final left = await endpoints.clip.list(
+        sessionBuilder,
+        'garden',
+        limit: 20,
+      );
+      expect(left.single.key, clips[1].fileKey);
     });
 
     test('one picture is deleted with its files, and no others', () async {
