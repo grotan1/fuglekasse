@@ -11,9 +11,17 @@ fields:
   ### Whether visitors can look back at earlier days, with a time-lapse and a
   ### chart of the movement.
   showDayByDay: bool, default=true
-  ### Minutes between two pictures from the same camera. With 0, pictures are
-  ### only taken when something moves.
+  ### Minutes between two pictures from the same camera, taken also when nothing
+  ### moves. 0 is none.
   pictureIntervalMinutes: int, default=5
+  ### Whether to take pictures when something moves.
+  motionPictures: bool, default=true
+  ### The shortest time between two pictures of movement from the same camera.
+  motionPictureSeconds: int, default=60
+  ### All pictures are kept for this many days.
+  keepAllDays: int, default=14
+  ### After that, one per hour is kept for this many days. Null is forever.
+  keepHourlyDays: int?
   ### Whether to save video clips when something moves.
   recordClips: bool, default=false
   ### How long a clip can be.

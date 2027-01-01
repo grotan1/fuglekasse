@@ -2,12 +2,6 @@
 class: AppSettings
 table: app_settings
 fields:
-  ### The shortest time between two pictures of movement.
-  motionPictureSeconds: int, default=60
-  ### All pictures are kept for this many days.
-  keepAllDays: int, default=14
-  ### After that, one per hour is kept for this many days. Null is forever.
-  keepHourlyDays: int?
   ### Where the pictures are stored, seen from the server. Null is the default.
   pictureFolder: String?
   ### Who gets alerts by email. Null is no alerts.
@@ -24,7 +18,8 @@ fields:
   ### Encrypted, see CameraPasswords.
   smtpPassword: String?, scope=serverOnly
   alertLanguage: AlertLanguage, default=en
-  ### Sends an alert when the disk with the pictures has less space left.
+  ### With less space left on the disk with the pictures, no clips are made and
+  ### the admin gets an alert.
   diskAlertGigabytes: int, default=5
   ### Set while pictures are being moved from the folder used before.
   movingPicturesFrom: String?, scope=serverOnly

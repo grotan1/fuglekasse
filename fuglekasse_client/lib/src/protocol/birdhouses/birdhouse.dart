@@ -24,6 +24,10 @@ abstract class Birdhouse
     _igwrkmim.BirdhouseVisibility? visibility,
     bool? showDayByDay,
     int? pictureIntervalMinutes,
+    bool? motionPictures,
+    int? motionPictureSeconds,
+    int? keepAllDays,
+    this.keepHourlyDays,
     bool? recordClips,
     int? clipSeconds,
     int? clipPauseMinutes,
@@ -32,6 +36,9 @@ abstract class Birdhouse
   }) : visibility = visibility ?? _igwrkmim.BirdhouseVisibility.private,
        showDayByDay = showDayByDay ?? true,
        pictureIntervalMinutes = pictureIntervalMinutes ?? 5,
+       motionPictures = motionPictures ?? true,
+       motionPictureSeconds = motionPictureSeconds ?? 60,
+       keepAllDays = keepAllDays ?? 14,
        recordClips = recordClips ?? false,
        clipSeconds = clipSeconds ?? 20,
        clipPauseMinutes = clipPauseMinutes ?? 5,
@@ -45,6 +52,10 @@ abstract class Birdhouse
     _igwrkmim.BirdhouseVisibility? visibility,
     bool? showDayByDay,
     int? pictureIntervalMinutes,
+    bool? motionPictures,
+    int? motionPictureSeconds,
+    int? keepAllDays,
+    int? keepHourlyDays,
     bool? recordClips,
     int? clipSeconds,
     int? clipPauseMinutes,
@@ -68,6 +79,14 @@ abstract class Birdhouse
           : _isc.BoolJsonExtension.fromJson(jsonSerialization['showDayByDay']),
       pictureIntervalMinutes:
           jsonSerialization['pictureIntervalMinutes'] as int?,
+      motionPictures: jsonSerialization['motionPictures'] == null
+          ? null
+          : _isc.BoolJsonExtension.fromJson(
+              jsonSerialization['motionPictures'],
+            ),
+      motionPictureSeconds: jsonSerialization['motionPictureSeconds'] as int?,
+      keepAllDays: jsonSerialization['keepAllDays'] as int?,
+      keepHourlyDays: jsonSerialization['keepHourlyDays'] as int?,
       recordClips: jsonSerialization['recordClips'] == null
           ? null
           : _isc.BoolJsonExtension.fromJson(jsonSerialization['recordClips']),
@@ -97,9 +116,21 @@ abstract class Birdhouse
   /// chart of the movement.
   bool showDayByDay;
 
-  /// Minutes between two pictures from the same camera. With 0, pictures are
-  /// only taken when something moves.
+  /// Minutes between two pictures from the same camera, taken also when nothing
+  /// moves. 0 is none.
   int pictureIntervalMinutes;
+
+  /// Whether to take pictures when something moves.
+  bool motionPictures;
+
+  /// The shortest time between two pictures of movement from the same camera.
+  int motionPictureSeconds;
+
+  /// All pictures are kept for this many days.
+  int keepAllDays;
+
+  /// After that, one per hour is kept for this many days. Null is forever.
+  int? keepHourlyDays;
 
   /// Whether to save video clips when something moves.
   bool recordClips;
@@ -127,6 +158,10 @@ abstract class Birdhouse
     _igwrkmim.BirdhouseVisibility? visibility,
     bool? showDayByDay,
     int? pictureIntervalMinutes,
+    bool? motionPictures,
+    int? motionPictureSeconds,
+    int? keepAllDays,
+    int? keepHourlyDays,
     bool? recordClips,
     int? clipSeconds,
     int? clipPauseMinutes,
@@ -144,6 +179,10 @@ abstract class Birdhouse
       'visibility': visibility.toJson(),
       'showDayByDay': showDayByDay,
       'pictureIntervalMinutes': pictureIntervalMinutes,
+      'motionPictures': motionPictures,
+      'motionPictureSeconds': motionPictureSeconds,
+      'keepAllDays': keepAllDays,
+      if (keepHourlyDays != null) 'keepHourlyDays': keepHourlyDays,
       'recordClips': recordClips,
       'clipSeconds': clipSeconds,
       'clipPauseMinutes': clipPauseMinutes,
@@ -163,6 +202,10 @@ abstract class Birdhouse
       'visibility': visibility.toJson(),
       'showDayByDay': showDayByDay,
       'pictureIntervalMinutes': pictureIntervalMinutes,
+      'motionPictures': motionPictures,
+      'motionPictureSeconds': motionPictureSeconds,
+      'keepAllDays': keepAllDays,
+      if (keepHourlyDays != null) 'keepHourlyDays': keepHourlyDays,
       'recordClips': recordClips,
       'clipSeconds': clipSeconds,
       'clipPauseMinutes': clipPauseMinutes,
@@ -188,6 +231,10 @@ class _BirdhouseImpl extends Birdhouse {
     _igwrkmim.BirdhouseVisibility? visibility,
     bool? showDayByDay,
     int? pictureIntervalMinutes,
+    bool? motionPictures,
+    int? motionPictureSeconds,
+    int? keepAllDays,
+    int? keepHourlyDays,
     bool? recordClips,
     int? clipSeconds,
     int? clipPauseMinutes,
@@ -201,6 +248,10 @@ class _BirdhouseImpl extends Birdhouse {
          visibility: visibility,
          showDayByDay: showDayByDay,
          pictureIntervalMinutes: pictureIntervalMinutes,
+         motionPictures: motionPictures,
+         motionPictureSeconds: motionPictureSeconds,
+         keepAllDays: keepAllDays,
+         keepHourlyDays: keepHourlyDays,
          recordClips: recordClips,
          clipSeconds: clipSeconds,
          clipPauseMinutes: clipPauseMinutes,
@@ -220,6 +271,10 @@ class _BirdhouseImpl extends Birdhouse {
     _igwrkmim.BirdhouseVisibility? visibility,
     bool? showDayByDay,
     int? pictureIntervalMinutes,
+    bool? motionPictures,
+    int? motionPictureSeconds,
+    int? keepAllDays,
+    Object? keepHourlyDays = _Undefined,
     bool? recordClips,
     int? clipSeconds,
     int? clipPauseMinutes,
@@ -235,6 +290,12 @@ class _BirdhouseImpl extends Birdhouse {
       showDayByDay: showDayByDay ?? this.showDayByDay,
       pictureIntervalMinutes:
           pictureIntervalMinutes ?? this.pictureIntervalMinutes,
+      motionPictures: motionPictures ?? this.motionPictures,
+      motionPictureSeconds: motionPictureSeconds ?? this.motionPictureSeconds,
+      keepAllDays: keepAllDays ?? this.keepAllDays,
+      keepHourlyDays: keepHourlyDays is int?
+          ? keepHourlyDays
+          : this.keepHourlyDays,
       recordClips: recordClips ?? this.recordClips,
       clipSeconds: clipSeconds ?? this.clipSeconds,
       clipPauseMinutes: clipPauseMinutes ?? this.clipPauseMinutes,

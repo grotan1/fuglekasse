@@ -286,6 +286,16 @@ class EnglishTexts extends Texts {
   @override
   String get newBox => 'New box';
   @override
+  String get aboutBox => 'About the box';
+  @override
+  String get forVisitors => 'For visitors';
+  @override
+  String get picturesAbout => 'When pictures are taken, and how long they are kept. For all cameras in the box.';
+  @override
+  String get videoClips => 'Video clips';
+  @override
+  String get videoClipsAbout => 'Short films in addition to the pictures. They need much more space.';
+  @override
   String get boxName => 'Name';
   @override
   String get boxNameExample => 'For example Blue tits in the garden';
@@ -313,11 +323,19 @@ class EnglishTexts extends Texts {
   @override
   String get showDayByDayHint => 'Visitors can play a day as a time-lapse, and see a chart of when something moved.';
   @override
+  String get takePicturesOfMovement => 'Take pictures when something moves';
+  @override
+  String get takePicturesOfMovementHint => 'The pictures are marked “$isMoving” on the page of the box.';
+  @override
+  String camerasNotWatching(List<String> names) => names.length == 1
+      ? '${names.single} does not look for movement. Turn it on under “$editCamera”.'
+      : '${names.join(', ')} do not look for movement. Turn it on under “$editCamera”.';
+  @override
   String get recordClips => 'Save video clips when something moves';
   @override
   String get recordClipsHint =>
       'The clips have no sound, and start a few seconds before the movement. A clip of 20 seconds often uses 5–20 MB. '
-      'No clips are made when the disk has less space left than the limit for alerts.';
+      'None are made when the disk has too little space left, see “$tabSettings”.';
   @override
   String get longestClip => 'A clip can last for';
   @override
@@ -327,7 +345,7 @@ class EnglishTexts extends Texts {
   @override
   String get timeBetweenClipsHint => 'For each camera. Without this, a bird that stays in the box could fill the disk.';
   @override
-  String get keepClipsFor => 'Delete the clips after';
+  String get keepClipsFor => 'Keep the clips for';
   @override
   String get saveAndAddCamera => 'Save and add camera';
   @override
@@ -344,6 +362,8 @@ class EnglishTexts extends Texts {
 
   @override
   String get newCamera => 'New camera';
+  @override
+  String get camera => 'The camera';
   @override
   String get cameraName => 'Camera name';
   @override
@@ -381,10 +401,12 @@ class EnglishTexts extends Texts {
       'Without this, the server only gets the picture, and nobody can hear the camera. '
       'Remember that it can pick up people talking nearby.';
   @override
-  String get takePicturesOfMovement => 'Take pictures when something moves';
+  String get movementAbout => 'What is saved when something moves is chosen for the box.';
   @override
-  String get takePicturesOfMovementHint =>
-      'The pictures are marked “$isMoving” on the page of the box. This must also be on to get video clips.';
+  String get watchMovement => 'Look for movement';
+  @override
+  String get watchMovementHint =>
+      'Without this, the camera gives no pictures or video clips of movement, and the box does not show when something happens.';
   @override
   String get sensitivity => 'Sensitivity';
   @override
@@ -399,11 +421,11 @@ class EnglishTexts extends Texts {
   String sensitivityOwn(String percent) => 'Custom: $percent% of the picture';
   @override
   String get enoughMovement =>
-      'In the last minute there was enough movement to take a picture. '
+      'In the last minute there was enough movement to react to. '
       'If nothing happened in front of the camera, choose a lower sensitivity.';
   @override
   String get tooLittleMovement =>
-      'In the last minute there was too little movement to take a picture. '
+      'In the last minute there was too little movement to react to. '
       'If a bird was there, choose a higher sensitivity.';
   @override
   String get saveCamera => 'Save camera';
@@ -456,13 +478,11 @@ class EnglishTexts extends Texts {
   String get cameraHasNoSound => 'The camera sends no sound. It may be turned off in the camera\'s own settings.';
 
   @override
-  String get settingsIntro => 'The settings apply to all cameras.';
-  @override
-  String get picturesOfMovement => 'Pictures of movement';
+  String get settingsIntro => 'Common to all boxes. What is about one box or one camera is chosen under “$tabBoxes”.';
   @override
   String get takeRegularly => 'Take pictures regularly';
   @override
-  String get takeRegularlyHint => 'Without this, pictures are only taken when something moves.';
+  String get takeRegularlyHint => 'Also when nothing happens in the box.';
   @override
   String get timeBetween => 'Time between pictures';
   @override
@@ -474,8 +494,6 @@ class EnglishTexts extends Texts {
   @override
   String get timeBetweenMovementHint =>
       'The first picture is taken at once. If the movement lasts longer than this, more are taken.';
-  @override
-  String get howLongToKeep => 'How long should pictures be kept?';
   @override
   String get keepAllFor => 'Keep all pictures for';
   @override
@@ -493,11 +511,11 @@ class EnglishTexts extends Texts {
   @override
   String get moreDays => 'more days';
   @override
+  String get storagePlace => 'Storage';
+  @override
   String storage({required int pictures, required String size, required String oldest}) =>
       '${pictures == 1 ? '1 picture is' : '$pictures pictures are'} saved now. The oldest was taken $oldest. '
       'Pictures and video clips use $size in total.';
-  @override
-  String get whereToKeep => 'Where should pictures be saved?';
   @override
   String cannotSavePictures(String problem) => 'Pictures cannot be saved now. $problem';
   @override
@@ -562,7 +580,9 @@ class EnglishTexts extends Texts {
   @override
   String get alertLanguage => 'Language of the alerts';
   @override
-  String get diskAlert => 'Alert when the disk with the pictures has less left than';
+  String get diskLimit => 'Least free space on the disk';
+  @override
+  String get diskLimitHint => 'With less than this, no video clips are made, and you get an alert if they are on.';
   @override
   String freeSpace(String size) => 'It has $size left now.';
   @override
@@ -592,7 +612,8 @@ class EnglishTexts extends Texts {
   String get numbersNeeded => 'Enter a whole number, at least 1, in every field.';
   @override
   String get confirmKeepLess =>
-      'Pictures older than you have now chosen will be deleted at once. This cannot be undone. Do you want to continue?';
+      'Pictures and video clips that are older than you have now chosen are deleted at once. This cannot be undone. '
+      'Do you want to continue?';
   @override
   String get changePassword => 'Change password';
   @override
@@ -651,7 +672,7 @@ class EnglishTexts extends Texts {
       InputProblem.smtpPortOutOfRange => 'The port must be from $lowest to $highest.',
       InputProblem.smtpPasswordNeeded =>
         'Enter the password for the mail server. It is also needed again when you change the server.',
-      InputProblem.diskAlertOutOfRange => outOfRange(diskAlert, 'GB'),
+      InputProblem.diskAlertOutOfRange => outOfRange(diskLimit, 'GB'),
       InputProblem.currentPasswordWrong => 'The current password is wrong.',
       InputProblem.tooManyPasswords => 'Too many wrong passwords. Wait a few minutes and try again.',
       InputProblem.newPasswordTooShort => 'The new password must have at least $lowest characters.',

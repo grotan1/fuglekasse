@@ -299,6 +299,16 @@ class NorwegianTexts extends Texts {
   @override
   String get newBox => 'Ny kasse';
   @override
+  String get aboutBox => 'Om kassen';
+  @override
+  String get forVisitors => 'For besøkende';
+  @override
+  String get picturesAbout => 'Når det tas bilder, og hvor lenge de beholdes. Gjelder alle kameraene i kassen.';
+  @override
+  String get videoClips => 'Videoklipp';
+  @override
+  String get videoClipsAbout => 'Korte filmer i tillegg til bildene. De bruker mye mer plass.';
+  @override
   String get boxName => 'Navn';
   @override
   String get boxNameExample => 'For eksempel Blåmeis i hagen';
@@ -327,11 +337,18 @@ class NorwegianTexts extends Texts {
   String get showDayByDayHint =>
       'Besøkende kan spille av en dag som en film av bildene, og se et diagram over når noe beveget seg.';
   @override
+  String get takePicturesOfMovement => 'Ta bilder når noe beveger seg';
+  @override
+  String get takePicturesOfMovementHint => 'Bildene får merket «$isMoving» på siden til kassen.';
+  @override
+  String camerasNotWatching(List<String> names) =>
+      '${names.join(', ')} ser ikke etter bevegelse. Det slår du på under «$editCamera».';
+  @override
   String get recordClips => 'Lagre videoklipp når noe beveger seg';
   @override
   String get recordClipsHint =>
       'Klippene er uten lyd og starter noen sekunder før bevegelsen. Et klipp på 20 sekunder bruker ofte 5–20 MB. '
-      'Det lages ingen klipp når disken har mindre ledig enn grensen for varsler.';
+      'Det lages ingen når disken har for lite ledig plass, se «$tabSettings».';
   @override
   String get longestClip => 'Et klipp kan vare i';
   @override
@@ -342,7 +359,7 @@ class NorwegianTexts extends Texts {
   String get timeBetweenClipsHint =>
       'Gjelder for hvert kamera. Uten dette kan en fugl som blir i kassen, fylle disken.';
   @override
-  String get keepClipsFor => 'Slett klippene etter';
+  String get keepClipsFor => 'Behold klippene i';
   @override
   String get saveAndAddCamera => 'Lagre og legg til kamera';
   @override
@@ -359,6 +376,8 @@ class NorwegianTexts extends Texts {
 
   @override
   String get newCamera => 'Nytt kamera';
+  @override
+  String get camera => 'Kameraet';
   @override
   String get cameraName => 'Navn på kameraet';
   @override
@@ -396,10 +415,12 @@ class NorwegianTexts extends Texts {
       'Uten dette henter serveren bare bildet, og ingen kan høre kameraet. '
       'Husk at det kan fange opp folk som snakker i nærheten.';
   @override
-  String get takePicturesOfMovement => 'Ta bilder når noe beveger seg';
+  String get movementAbout => 'Hva som lagres når noe beveger seg, velger du for kassen.';
   @override
-  String get takePicturesOfMovementHint =>
-      'Bildene får merket «$isMoving» på siden til kassen. Dette må også være på for å få videoklipp.';
+  String get watchMovement => 'Se etter bevegelse';
+  @override
+  String get watchMovementHint =>
+      'Uten dette gir kameraet ingen bilder eller videoklipp av bevegelse, og kassen viser ikke når noe skjer.';
   @override
   String get sensitivity => 'Følsomhet';
   @override
@@ -414,11 +435,11 @@ class NorwegianTexts extends Texts {
   String sensitivityOwn(String percent) => 'Egen: $percent % av bildet';
   @override
   String get enoughMovement =>
-      'Det siste minuttet var det nok bevegelse til å ta bilde. '
+      'Det siste minuttet var det nok bevegelse til å slå ut. '
       'Skjedde det ingenting foran kameraet, bør du velge lavere følsomhet.';
   @override
   String get tooLittleMovement =>
-      'Det siste minuttet var det for lite bevegelse til å ta bilde. '
+      'Det siste minuttet var det for lite bevegelse til å slå ut. '
       'Var det en fugl der, bør du velge høyere følsomhet.';
   @override
   String get saveCamera => 'Lagre kameraet';
@@ -471,13 +492,12 @@ class NorwegianTexts extends Texts {
   String get cameraHasNoSound => 'Kameraet sender ikke lyd. Den kan være slått av i kameraets egne innstillinger.';
 
   @override
-  String get settingsIntro => 'Innstillingene gjelder for alle kameraer.';
-  @override
-  String get picturesOfMovement => 'Bilder av bevegelse';
+  String get settingsIntro =>
+      'Felles for alle kassene. Det som gjelder én kasse eller ett kamera, velger du under «$tabBoxes».';
   @override
   String get takeRegularly => 'Ta bilder jevnlig';
   @override
-  String get takeRegularlyHint => 'Uten dette tas det bare bilder når noe beveger seg.';
+  String get takeRegularlyHint => 'Tas også når ingenting skjer i kassen.';
   @override
   String get timeBetween => 'Tid mellom bildene';
   @override
@@ -489,8 +509,6 @@ class NorwegianTexts extends Texts {
   @override
   String get timeBetweenMovementHint =>
       'Det første bildet tas med en gang. Varer bevegelsen lenger enn dette, tas det flere.';
-  @override
-  String get howLongToKeep => 'Hvor lenge skal bildene lagres?';
   @override
   String get keepAllFor => 'Behold alle bilder i';
   @override
@@ -508,11 +526,11 @@ class NorwegianTexts extends Texts {
   @override
   String get moreDays => 'dager til';
   @override
+  String get storagePlace => 'Lagringsplass';
+  @override
   String storage({required int pictures, required String size, required String oldest}) =>
       'Nå er det lagret ${pictures == 1 ? '1 bilde' : '$pictures bilder'}. Det eldste er fra $oldest. '
       'Bilder og videoklipp bruker $size til sammen.';
-  @override
-  String get whereToKeep => 'Hvor skal bildene lagres?';
   @override
   String cannotSavePictures(String problem) => 'Bilder kan ikke lagres nå. $problem';
   @override
@@ -576,7 +594,10 @@ class NorwegianTexts extends Texts {
   @override
   String get alertLanguage => 'Språk i varslene';
   @override
-  String get diskAlert => 'Varsle når disken med bildene har mindre ledig enn';
+  String get diskLimit => 'Minst ledig plass på disken';
+  @override
+  String get diskLimitHint =>
+      'Er det mindre ledig, lages det ingen videoklipp, og du får et varsel hvis det er slått på.';
   @override
   String freeSpace(String size) => 'Nå er det $size ledig.';
   @override
@@ -606,7 +627,8 @@ class NorwegianTexts extends Texts {
   String get numbersNeeded => 'Skriv et helt tall, minst 1, i alle feltene.';
   @override
   String get confirmKeepLess =>
-      'Bilder som er eldre enn du nå har valgt, blir slettet med en gang. Det kan ikke angres. Vil du fortsette?';
+      'Bilder og videoklipp som er eldre enn du nå har valgt, blir slettet med en gang. Det kan ikke angres. '
+      'Vil du fortsette?';
   @override
   String get changePassword => 'Bytt passord';
   @override
@@ -665,7 +687,7 @@ class NorwegianTexts extends Texts {
       InputProblem.smtpPortOutOfRange => 'Porten må være fra $lowest til $highest.',
       InputProblem.smtpPasswordNeeded =>
         'Skriv passordet til e-postserveren. Det må også skrives på nytt når du bytter server.',
-      InputProblem.diskAlertOutOfRange => outOfRange(diskAlert, 'GB'),
+      InputProblem.diskAlertOutOfRange => outOfRange(diskLimit, 'GB'),
       InputProblem.currentPasswordWrong => 'Passordet du har nå, er feil.',
       InputProblem.tooManyPasswords => 'For mange feil passord. Vent noen minutter og prøv igjen.',
       InputProblem.newPasswordTooShort => 'Det nye passordet må ha minst $lowest tegn.',

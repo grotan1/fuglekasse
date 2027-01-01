@@ -19,7 +19,7 @@ import 'motion_video.dart';
 typedef MotionLevel = ({double now, double peakLastMinute});
 
 /// Looks for movement in the video of every camera that has it turned on, and
-/// saves pictures and video clips of it.
+/// saves pictures and video clips of it if the box should have them.
 class MotionMonitor {
   MotionMonitor(
     this._pod,
@@ -67,7 +67,7 @@ class MotionMonitor {
   }
 
   Future<void> _start(Camera camera, AppSettings settings) async {
-    final watch = _CameraWatch(this, camera, settings);
+    final watch = _CameraWatch(this, camera);
     await watch.start();
     watch.configure(camera, settings);
     _watches[camera.id!] = watch;
@@ -89,12 +89,15 @@ class MotionMonitor {
 
 /// The detector for one camera.
 class _CameraWatch {
-  _CameraWatch(this._monitor, Camera camera, AppSettings settings)
+  /// [camera] must include its box.
+  _CameraWatch(this._monitor, Camera camera)
     : _cameraId = camera.id!,
       _streamPath = camera.streamPath,
       _tracker = MotionTracker(
         limit: camera.motionLimit,
-        pictureInterval: Duration(seconds: settings.motionPictureSeconds),
+        pictureInterval: Duration(
+          seconds: camera.birdhouse!.motionPictureSeconds,
+        ),
         start: DateTime.now().add(const Duration(seconds: 5)),
       );
 
@@ -106,6 +109,7 @@ class _CameraWatch {
 
   late final MotionVideo _video;
   MotionEvent? _event;
+  var _takesPictures = false;
 
   /// Database work, one thing at a time and in the right order.
   Future<void> _work = Future.value();
@@ -128,10 +132,11 @@ class _CameraWatch {
 
   /// Uses what the admin has chosen now. [camera] must include its box.
   void configure(Camera camera, AppSettings settings) {
+    final box = camera.birdhouse!;
     _tracker
       ..limit = camera.motionLimit
-      ..pictureInterval = Duration(seconds: settings.motionPictureSeconds);
-    final box = camera.birdhouse!;
+      ..pictureInterval = Duration(seconds: box.motionPictureSeconds);
+    _takesPictures = box.motionPictures;
     _clips.configure(
       box.recordClips
           ? (
@@ -187,7 +192,7 @@ class _CameraWatch {
     if (_tracker.isMoving && _tracker.lastMovement == now) {
       _clips.onMovement(now, picture);
     }
-    if (_tracker.takePicture(now)) _onPicture(now, picture);
+    if (_takesPictures && _tracker.takePicture(now)) _onPicture(now, picture);
   }
 
   void _onStarted(DateTime now) {

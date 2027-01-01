@@ -44,7 +44,8 @@ class AdminEndpoint extends Endpoint {
     );
   }
 
-  /// Adds a box, or changes it if it has an id.
+  /// Adds a box, or changes it if it has an id. Removes pictures and clips that
+  /// are now too old at once.
   Future<Birdhouse> saveBirdhouse(Session session, Birdhouse birdhouse) async {
     final box = birdhouse.copyWith(
       name: _required(birdhouse.name, InputProblem.boxNameMissing),
@@ -62,6 +63,16 @@ class AdminEndpoint extends Endpoint {
         1,
         1440,
       );
+    }
+    checkRange(
+      InputProblem.motionIntervalOutOfRange,
+      box.motionPictureSeconds,
+      5,
+      3600,
+    );
+    checkRange(InputProblem.keepAllDaysOutOfRange, box.keepAllDays, 1, 3650);
+    if (box.keepHourlyDays case final days?) {
+      checkRange(InputProblem.keepHourlyDaysOutOfRange, days, 0, 3650);
     }
     checkRange(InputProblem.clipSecondsOutOfRange, box.clipSeconds, 10, 60);
     checkRange(
@@ -88,6 +99,7 @@ class AdminEndpoint extends Endpoint {
     if (saved.visibility != BirdhouseVisibility.public) {
       await _stopWatching(session, saved.id!);
     }
+    await pictureCleanUpJob?.runNow();
     return saved;
   }
 
@@ -287,7 +299,7 @@ class AdminEndpoint extends Endpoint {
     );
   }
 
-  /// Saves the settings, and removes pictures that are now too old at once.
+  /// Saves the settings, and uses them at once.
   Future<SettingsOverview> changeSettings(
     Session session,
     AppSettings changed, {
@@ -300,7 +312,6 @@ class AdminEndpoint extends Endpoint {
       smtpPassword: smtpPassword,
     );
     alertJob?.settingsChanged();
-    await pictureCleanUpJob?.runNow();
     await cameraMonitorJob?.runNow();
     // Sending can take a while if the mail server does not answer.
     unawaited(diskAlertJob?.runNow());

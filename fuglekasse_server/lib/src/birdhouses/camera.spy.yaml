@@ -18,7 +18,7 @@ fields:
   ### Whether MediaMTX received video at the last check.
   online: bool, default=false
   lastSeenAt: DateTime?
-  ### Whether to look for movement.
+  ### Whether to look for movement. The box decides what is saved then.
   motionEnabled: bool, default=true
   ### How much of the picture must change to count as movement, in percent.
   motionLimit: double, default=0.5

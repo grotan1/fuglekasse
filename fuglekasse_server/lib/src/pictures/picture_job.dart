@@ -3,7 +3,6 @@ import 'package:serverpod/serverpod.dart';
 import '../birdhouses/status_hub.dart';
 import '../cameras/frame_grabber.dart';
 import '../generated/protocol.dart';
-import '../settings/settings_store.dart';
 import 'delete_pictures.dart';
 import 'picture_store.dart';
 import 'save_picture.dart';
@@ -67,14 +66,26 @@ class PictureJob {
     );
   }
 
-  /// Removes the pictures that the settings say are too old.
+  /// Removes the pictures that are too old for their box.
   Future<void> removeOldPictures(Session session, {DateTime? now}) async {
-    final settings = await loadSettings(session);
     final time = (now ?? DateTime.now()).toUtc();
-    final thinOut = time.subtract(Duration(days: settings.keepAllDays));
-    if (settings.keepHourlyDays case final days?) {
+    for (final box in await Birdhouse.db.find(session)) {
+      await _removeOldFrom(session, box, time);
+    }
+  }
+
+  Future<void> _removeOldFrom(
+    Session session,
+    Birdhouse box,
+    DateTime time,
+  ) async {
+    final thinOut = time.subtract(Duration(days: box.keepAllDays));
+    if (box.keepHourlyDays case final days?) {
       final tooOld = thinOut.subtract(Duration(days: days));
-      await _remove(session, (t) => t.takenAt < tooOld);
+      await _remove(
+        session,
+        (t) => t.camera.birdhouseId.equals(box.id!) & (t.takenAt < tooOld),
+      );
     }
 
     final surplus = await session.db.unsafeQuery(
@@ -84,10 +95,15 @@ class PictureJob {
           PARTITION BY "cameraId", date_trunc('hour', "takenAt")
           ORDER BY "takenAt"
         ) AS place
-        FROM snapshot WHERE "takenAt" < @thinOut
+        FROM snapshot WHERE "takenAt" < @thinOut AND "cameraId" IN (
+          SELECT id FROM camera WHERE "birdhouseId" = @box
+        )
       ) AS old WHERE place > 1
       ''',
-      parameters: QueryParameters.named({'thinOut': thinOut}),
+      parameters: QueryParameters.named({
+        'thinOut': thinOut,
+        'box': box.id!,
+      }),
     );
     final ids = {for (final row in surplus) row.first as int};
     if (ids.isNotEmpty) await _remove(session, (t) => t.id.inSet(ids));

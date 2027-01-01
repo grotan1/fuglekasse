@@ -21,16 +21,6 @@ Future<void> saveSettings(
   String? smtpPassword,
 }) async {
   checkRange(
-    InputProblem.motionIntervalOutOfRange,
-    settings.motionPictureSeconds,
-    5,
-    3600,
-  );
-  checkRange(InputProblem.keepAllDaysOutOfRange, settings.keepAllDays, 1, 3650);
-  if (settings.keepHourlyDays case final days?) {
-    checkRange(InputProblem.keepHourlyDaysOutOfRange, days, 0, 3650);
-  }
-  checkRange(
     InputProblem.diskAlertOutOfRange,
     settings.diskAlertGigabytes,
     1,

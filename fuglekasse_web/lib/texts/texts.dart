@@ -239,6 +239,11 @@ abstract class Texts {
   // The form for a box
 
   String get newBox;
+  String get aboutBox;
+  String get forVisitors;
+  String get picturesAbout;
+  String get videoClips;
+  String get videoClipsAbout;
   String get boxName;
   String get boxNameExample;
   String get place;
@@ -252,6 +257,11 @@ abstract class Texts {
   String get showToAllHint;
   String get showDayByDay;
   String get showDayByDayHint;
+  String get takePicturesOfMovement;
+  String get takePicturesOfMovementHint;
+
+  /// Names of cameras that give no pictures or clips of movement.
+  String camerasNotWatching(List<String> names);
   String get recordClips;
   String get recordClipsHint;
   String get longestClip;
@@ -269,6 +279,7 @@ abstract class Texts {
   // The form for a camera
 
   String get newCamera;
+  String get camera;
   String get cameraName;
   String get cameraNameExample;
   String get cameraInUse;
@@ -285,8 +296,9 @@ abstract class Texts {
   String get sound;
   String get sendSound;
   String get sendSoundHint;
-  String get takePicturesOfMovement;
-  String get takePicturesOfMovementHint;
+  String get movementAbout;
+  String get watchMovement;
+  String get watchMovementHint;
   String get sensitivity;
   String get sensitivityVeryHigh;
   String get sensitivityHigh;
@@ -319,7 +331,6 @@ abstract class Texts {
   // The settings
 
   String get settingsIntro;
-  String get picturesOfMovement;
   String get takeRegularly;
   String get takeRegularlyHint;
   String get timeBetween;
@@ -327,7 +338,6 @@ abstract class Texts {
   String get timeBetweenMovement;
   String get seconds;
   String get timeBetweenMovementHint;
-  String get howLongToKeep;
   String get keepAllFor;
   String get days;
   String get whenOlder;
@@ -337,7 +347,7 @@ abstract class Texts {
   String get keepHourlyFor;
   String get moreDays;
   String storage({required int pictures, required String size, required String oldest});
-  String get whereToKeep;
+  String get storagePlace;
   String cannotSavePictures(String problem);
   String get movingPictures;
   String get folder;
@@ -363,7 +373,8 @@ abstract class Texts {
   String get alertSender;
   String get alertSenderHint;
   String get alertLanguage;
-  String get diskAlert;
+  String get diskLimit;
+  String get diskLimitHint;
 
   /// How much is free on the disk with the pictures.
   String freeSpace(String size);

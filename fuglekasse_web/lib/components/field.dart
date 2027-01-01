@@ -129,21 +129,57 @@ class ChoiceField<T> extends StatelessComponent {
 
 /// A checkbox with its label.
 class CheckField extends StatelessComponent {
-  const CheckField({required this.name, required this.value, required this.onChange, this.hint, super.key});
+  const CheckField({
+    required this.name,
+    required this.value,
+    required this.onChange,
+    this.hint,
+    this.details = const [],
+    super.key,
+  });
 
   final String name;
   final bool value;
   final void Function(bool value) onChange;
   final String? hint;
 
+  /// More to choose, shown below as a part of this while it is turned on.
+  final List<Component> details;
+
   @override
   Component build(BuildContext context) {
-    return label(classes: 'check', [
+    final choice = label(classes: 'check', [
       input<bool>(type: InputType.checkbox, checked: value, onChange: onChange),
       span([
         .text(name),
         if (hint case final hint?) small(classes: 'muted', [.text(hint)]),
       ]),
+    ]);
+    if (details.isEmpty) return choice;
+    return div(classes: 'choice', [
+      choice,
+      if (value) div(classes: 'details', details),
+    ]);
+  }
+}
+
+/// A part of a form, with its name and what it is about beside the fields, or
+/// above them on a narrow screen.
+class FormSection extends StatelessComponent {
+  const FormSection({required this.name, required this.fields, this.about, super.key});
+
+  final String name;
+  final String? about;
+  final List<Component> fields;
+
+  @override
+  Component build(BuildContext context) {
+    return fieldset([
+      legend([
+        .text(name),
+        if (about case final about?) small(classes: 'muted', [.text(about)]),
+      ]),
+      div(fields),
     ]);
   }
 }

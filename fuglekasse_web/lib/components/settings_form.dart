@@ -1,24 +1,10 @@
 import 'package:fuglekasse_client/fuglekasse_client.dart';
 import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
-import 'package:universal_web/web.dart' as web;
 
 import '../api.dart';
 import '../language.dart';
 import 'field.dart';
-
-/// What happens to pictures after the first days, when all are kept.
-enum _Older {
-  hourlyForever,
-  hourlyForDays,
-  delete;
-
-  String label(Texts texts) => switch (this) {
-    hourlyForever => texts.keepHourlyForever,
-    hourlyForDays => texts.keepHourlyForDays,
-    delete => texts.deleteOlder,
-  };
-}
 
 /// The languages alerts can be in, with the name of each.
 final _alertLanguages = {
@@ -26,7 +12,7 @@ final _alertLanguages = {
     language: languages.firstWhere((texts) => texts.codes.contains(language.name)).name,
 };
 
-/// Settings that apply to all cameras.
+/// Settings that are common to all boxes.
 class SettingsForm extends StatefulComponent {
   const SettingsForm({super.key});
 
@@ -36,10 +22,6 @@ class SettingsForm extends StatefulComponent {
 
 class _SettingsFormState extends State<SettingsForm> {
   SettingsOverview? _overview;
-  var _motionInterval = '';
-  var _keepAll = '';
-  var _older = _Older.hourlyForever;
-  var _keepHourly = '';
   var _folder = '';
   var _sendAlerts = false;
   var _alertEmail = '';
@@ -88,7 +70,6 @@ class _SettingsFormState extends State<SettingsForm> {
       _overview = overview;
       _tested = null;
       final settings = overview.settings;
-      _motionInterval = '${settings.motionPictureSeconds}';
       _folder = settings.pictureFolder ?? '';
       _sendAlerts = settings.alertEmail != null;
       _alertEmail = settings.alertEmail ?? '';
@@ -103,37 +84,15 @@ class _SettingsFormState extends State<SettingsForm> {
           ? AlertLanguage.values.asNameMap()[context.texts.codes.first] ?? AlertLanguage.en
           : settings.alertLanguage;
       _diskAlert = '${settings.diskAlertGigabytes}';
-      _keepAll = '${settings.keepAllDays}';
-      _older = switch (settings.keepHourlyDays) {
-        null => _Older.hourlyForever,
-        0 => _Older.delete,
-        _ => _Older.hourlyForDays,
-      };
-      // Suggests a year if it is chosen later.
-      _keepHourly = '${_older == _Older.hourlyForDays ? settings.keepHourlyDays : 365}';
     });
     return error == null;
   }
 
   Future<void> _save() async {
     if (_busy) return;
-    final motionInterval = _number(_motionInterval);
-    final keepAll = _number(_keepAll);
     final diskAlert = _number(_diskAlert);
     final port = _number(_smtpPort);
-    final keepHourly = switch (_older) {
-      _Older.hourlyForever => null,
-      _Older.hourlyForDays => _number(_keepHourly),
-      _Older.delete => 0,
-    };
-    final invalid =
-        motionInterval == null ||
-        keepAll == null ||
-        diskAlert == null ||
-        port == null ||
-        // Turning this off is done with the other choices.
-        (_older == _Older.hourlyForDays && (keepHourly ?? 0) == 0);
-    if (invalid) {
+    if (diskAlert == null || port == null) {
       setState(() {
         _saved = false;
         _error = (texts) => texts.numbersNeeded;
@@ -148,15 +107,9 @@ class _SettingsFormState extends State<SettingsForm> {
       return;
     }
     final changed = _withMail(port).copyWith(
-      motionPictureSeconds: motionInterval,
-      keepAllDays: keepAll,
-      keepHourlyDays: keepHourly,
       pictureFolder: _folder.trim().isEmpty ? null : _folder.trim(),
       diskAlertGigabytes: diskAlert,
     );
-    if (_keepsLess(_overview!.settings, changed) && !web.window.confirm(context.texts.confirmKeepLess)) {
-      return;
-    }
     final saved = await _run(() => api.admin.changeSettings(changed, smtpPassword: _smtpPassword));
     if (saved && mounted) setState(() => _saved = true);
   }
@@ -219,13 +172,6 @@ class _SettingsFormState extends State<SettingsForm> {
     });
   }
 
-  static bool _keepsLess(AppSettings before, AppSettings after) {
-    // Later than any picture can be.
-    const forever = 1 << 30;
-    int lastDay(AppSettings s) => s.keepHourlyDays == null ? forever : s.keepAllDays + s.keepHourlyDays!;
-    return after.keepAllDays < before.keepAllDays || lastDay(after) < lastDay(before);
-  }
-
   @override
   Component build(BuildContext context) {
     final texts = context.texts;
@@ -246,83 +192,65 @@ class _SettingsFormState extends State<SettingsForm> {
       },
       [
         p(classes: 'muted', [.text(texts.settingsIntro)]),
-        fieldset([
-          legend([.text(texts.picturesOfMovement)]),
-          NumberField(
-            name: texts.timeBetweenMovement,
-            unit: texts.seconds,
-            hint: texts.timeBetweenMovementHint,
-            value: _motionInterval,
-            onInput: (value) => _motionInterval = value,
-          ),
-        ]),
-        fieldset([
-          legend([.text(texts.howLongToKeep)]),
-          p(classes: 'muted', [.text(_storage(overview, texts))]),
-          NumberField(
-            name: texts.keepAllFor,
-            unit: texts.days,
-            value: _keepAll,
-            onInput: (value) => _keepAll = value,
-          ),
-          ChoiceField(
-            name: texts.whenOlder,
-            value: _older,
-            choices: {for (final choice in _Older.values) choice: choice.label(texts)},
-            onChange: (value) => setState(() => _older = value),
-          ),
-          if (_older == _Older.hourlyForDays)
-            NumberField(
-              name: texts.keepHourlyFor,
-              unit: texts.moreDays,
-              value: _keepHourly,
-              onInput: (value) => _keepHourly = value,
-            ),
-        ]),
-        fieldset([
-          legend([.text(texts.whereToKeep)]),
-          if (overview.pictureFolderProblem case final problem?)
-            p(
-              classes: 'error',
-              attributes: {'role': 'alert'},
-              [
-                .text(
-                  texts.cannotSavePictures(
-                    texts.inputProblem(
-                      problem,
-                      value: overview.settings.pictureFolder ?? overview.defaultPictureFolder,
+        FormSection(
+          name: texts.storagePlace,
+          about: _storage(overview, texts),
+          fields: [
+            if (overview.pictureFolderProblem case final problem?)
+              p(
+                classes: 'error',
+                attributes: {'role': 'alert'},
+                [
+                  .text(
+                    texts.cannotSavePictures(
+                      texts.inputProblem(
+                        problem,
+                        value: overview.settings.pictureFolder ?? overview.defaultPictureFolder,
+                      ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
+            if (overview.movingPictures)
+              p(classes: 'online', attributes: {'role': 'status'}, [.text(texts.movingPictures)]),
+            Field(
+              name: texts.folder,
+              placeholder: overview.defaultPictureFolder,
+              hint: texts.folderHint,
+              value: _folder,
+              onInput: (value) => _folder = value,
             ),
-          if (overview.movingPictures)
-            p(classes: 'online', attributes: {'role': 'status'}, [.text(texts.movingPictures)]),
-          Field(
-            name: texts.folder,
-            placeholder: overview.defaultPictureFolder,
-            hint: texts.folderHint,
-            value: _folder,
-            onInput: (value) => _folder = value,
-          ),
-          _dockerHelp(texts),
-        ]),
-        fieldset([
-          legend([.text(texts.alerts)]),
-          if (overview.alertProblem case final problem?)
-            p(
-              classes: 'error',
-              attributes: {'role': 'alert'},
-              [.text(texts.lastAlertFailed(texts.alertProblem(problem)))],
+            _dockerHelp(texts),
+            NumberField(
+              name: texts.diskLimit,
+              unit: 'GB',
+              hint: [
+                texts.diskLimitHint,
+                if (overview.freeBytes case final free?) texts.freeSpace(texts.bytes(free)),
+              ].join(' '),
+              value: _diskAlert,
+              onInput: (value) => _diskAlert = value,
             ),
-          CheckField(
-            name: texts.sendAlerts,
-            hint: texts.sendAlertsHint,
-            value: _sendAlerts,
-            onChange: (value) => setState(() => _sendAlerts = value),
-          ),
-          if (_sendAlerts) ..._alertFields(overview, texts),
-        ]),
+          ],
+        ),
+        FormSection(
+          name: texts.alerts,
+          fields: [
+            if (overview.alertProblem case final problem?)
+              p(
+                classes: 'error',
+                attributes: {'role': 'alert'},
+                [.text(texts.lastAlertFailed(texts.alertProblem(problem)))],
+              ),
+            CheckField(
+              name: texts.sendAlerts,
+              hint: texts.sendAlertsHint,
+              value: _sendAlerts,
+              onChange: (value) => setState(() => _sendAlerts = value),
+              details: _alertFields(overview, texts),
+            ),
+          ],
+        ),
         if (_error case final error?) p(classes: 'error', attributes: {'role': 'alert'}, [.text(error(texts))]),
         if (_saved) p(classes: 'online', attributes: {'role': 'status'}, [.text(texts.settingsSaved)]),
         div(classes: 'choices', [
@@ -382,16 +310,6 @@ class _SettingsFormState extends State<SettingsForm> {
       hint: texts.alertSenderHint,
       value: _alertSender,
       onInput: (value) => _alertSender = value,
-    ),
-    NumberField(
-      name: texts.diskAlert,
-      unit: 'GB',
-      hint: switch (overview.freeBytes) {
-        final free? => texts.freeSpace(texts.bytes(free)),
-        null => null,
-      },
-      value: _diskAlert,
-      onInput: (value) => _diskAlert = value,
     ),
     if (_tested case (:final sent, :final text)?)
       p(

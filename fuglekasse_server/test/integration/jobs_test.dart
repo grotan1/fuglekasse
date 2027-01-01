@@ -412,17 +412,32 @@ void main() {
         ))
           snapshot.takenAt,
       ];
-      await saveSettings(session, AppSettings(keepHourlyDays: 6), store);
+      // Another box keeps its own.
+      final other = await addBox(session, 'forest');
+      await Birdhouse.db.updateRow(session, other.copyWith(keepHourlyDays: 0));
+      final tree = await addCamera(session, other, 'tree');
+      for (final time in times) {
+        await addSnapshot(session, tree, time);
+      }
+      Future<void> keepHourly(int days) =>
+          Birdhouse.db.updateRow(session, box.copyWith(keepHourlyDays: days));
+      await keepHourly(6);
       await job.removeOldPictures(session, now: now);
       expect(await left(), hasLength(4));
-      await saveSettings(session, AppSettings(keepHourlyDays: 4), store);
+      expect(
+        await Snapshot.db.count(
+          session,
+          where: (t) => t.cameraId.equals(tree.id!),
+        ),
+        2,
+      );
+      await keepHourly(4);
       await job.removeOldPictures(session, now: now);
       expect(await left(), [times[4], times[5]]);
       expect(
         folder.listSync(recursive: true).whereType<File>(),
         hasLength(2 * 2 * 3),
       );
-      expect(await AppSettings.db.count(session), 1);
     });
   });
 

@@ -131,7 +131,8 @@ class EndpointAdmin extends _isc.EndpointRef {
         {},
       );
 
-  /// Adds a box, or changes it if it has an id.
+  /// Adds a box, or changes it if it has an id. Removes pictures and clips that
+  /// are now too old at once.
   _ida.Future<_iz1x6wam.Birdhouse> saveBirdhouse(
     _iz1x6wam.Birdhouse birdhouse,
   ) => caller.callServerEndpoint<_iz1x6wam.Birdhouse>(
@@ -218,7 +219,7 @@ class EndpointAdmin extends _isc.EndpointRef {
         {},
       );
 
-  /// Saves the settings, and removes pictures that are now too old at once.
+  /// Saves the settings, and uses them at once.
   _ida.Future<_idb92eyj.SettingsOverview> changeSettings(
     _i6mn99jw.AppSettings changed, {
     String? smtpPassword,

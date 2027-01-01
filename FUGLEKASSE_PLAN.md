@@ -199,7 +199,7 @@ The pictures are at most 1920 pixels wide.
 - The page loads thumbnails only, and full pictures when opened. The server returns at most 100 pictures at a time, with "Show more" for older ones.
 - Pictures from private boxes go through the same access check as the video.
 
-**Storage:** keep every picture for 14 days, then one per hour. The admin page has settings for this and for how long the hourly ones are kept. How often pictures are taken, or whether only movement gives pictures, is chosen for each box. The admin page also shows how much space the pictures use. With the Reolink, a picture was about 350 KB. Timed pictures then take about 100 MB per camera per day, and motion pictures at most 500 MB more.
+**Storage:** keep every picture for 14 days, then one per hour. This, how long the hourly ones are kept, how often pictures are taken and whether movement gives pictures is chosen for each box. The admin page also shows how much space the pictures use. With the Reolink, a picture was about 350 KB. Timed pictures then take about 100 MB per camera per day, and motion pictures at most 500 MB more.
 
 ### Video clips
 The admin can turn this on for each box. Each movement then gives a clip, in addition to the pictures.
@@ -210,7 +210,7 @@ The admin can turn this on for each box. Each movement then gives a clip, in add
 4. The next clip from the same camera can start 5 minutes after the one before did (a choice for the box). A limit per hour would be used up in the first minutes by a bird that stays in the box.
 5. `ffmpeg` makes an ordinary MP4 file of it, which browsers can jump around in. Safari needs the server to send parts of a file, which Serverpod's `StaticRoute` does.
 
-Clips are deleted after 14 days (a choice for the box). None are made when the disk has less space left than the limit for alerts, since they fill it much faster than pictures do.
+Clips are deleted after 14 days (a choice for the box). None are made when the disk has less space left than the limit in the settings, which also gives an alert, since they fill it much faster than pictures do.
 
 They have no sound. Many cameras send it in a format that browsers cannot play from a file.
 
@@ -227,13 +227,13 @@ A small detector per camera uses `ffmpeg` to look at two frames per second in lo
 
 1. **Start:** more than 0.5 % of the picture changed in two frames in a row. The limit is set per camera.
 2. **Ignored:** more than 60 % changed at once, and the 5 seconds after it. That is the light switching or the sun, not a bird.
-3. **During:** save one still at the start, then at most one per minute (a setting). The still comes from the same video, so it shows what moved.
+3. **During:** save one still at the start, then at most one per minute (a choice for the box). The box can also leave out these pictures. The still comes from the same video, so it shows what moved.
 4. **End:** no movement for 30 seconds. Start, end and amount of movement are saved as one event.
 5. The web page shows "Movement now" through the same live channel as the online status.
 
 A bird that sits in the box all day moves often. Without the limits in steps 3 and 4, it would fill the disk and the picture list.
 
-Sensitivity is set per camera on the admin page, which shows the current amount of movement so that it is easy to adjust. Motion detection can also be turned off per camera.
+Sensitivity is set per camera on the admin page, which shows the current amount of movement so that it is easy to adjust. Motion detection can also be turned off per camera, and then the form of the box says so.
 
 **Tested 2026-12-29** with a synthetic video: a small moving object was detected for exactly the seconds it moved, picture noise gave no false alarms, and a light change was easy to tell apart. It used about 5 % of one CPU core per camera on the development machine.
 
@@ -251,7 +251,7 @@ Alternative considered: Frigate can recognise that something is a bird, but it i
 
 | Table | Main fields |
 |---|---|
-| `Birdhouse` | name, slug, description, visibility (`public` / `private`), approximate area, whether to show day by day, minutes between pictures, whether to save clips, and their length, pause and days to keep. An owner is added in phase 4 |
+| `Birdhouse` | name, slug, description, visibility (`public` / `private`), approximate area, whether to show day by day, minutes between pictures, whether movement gives pictures and the seconds between them, how long pictures are kept, whether to save clips, and their length, pause and days to keep. An owner is added in phase 4 |
 | `Camera` | birdhouseId, streamPath (random), name, enabled, source address, username and encrypted password, online, lastSeenAt, motionEnabled, motionLimit. Cameras elsewhere will also need a publishTokenHash |
 | `Snapshot` | cameraId, takenAt, fileKey, motionEventId (set when something moved) |
 | `OpenAlert` | cameraId (null for the disk). One row for each problem the admin has been told about |

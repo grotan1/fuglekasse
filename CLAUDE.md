@@ -31,6 +31,8 @@ making something new.
 - **Drawings on buttons** are made with `IconButton` or `Drawing`, not with characters
   such as ‹ or ✕. A button with only a drawing needs a name for screen readers.
 - **✕ closes, and a bin deletes.** The ✕ on the small pictures is the only exception.
+- **Forms** are divided with `FormSection`. What only matters while a checkbox is on goes
+  in its `details`.
 - **Headings:** one `h1` on each page, and sizes that get smaller further in.
 - **Deleting** always asks first, and says that it cannot be undone.
 - Look at every change in light and dark mode and at 375 pixels wide.
@@ -44,8 +46,8 @@ making something new.
 
 ## Settings
 
-- What can differ between boxes is chosen in the form of each box, and not under
-  **Settings**. What can differ between cameras is in the form of the camera.
+- The form of a camera is for how it films and senses movement. The form of a box is for
+  everything that is saved and shown. **Settings** is only for what is common to all.
 - When a setting moves, the migration must copy what was chosen before.
 
 ## Server

@@ -19,7 +19,8 @@ Map<double, String> _sensitivities(Texts texts) => {
 
 enum _Work { finding, testing, saving, deleting }
 
-/// Adds a camera to a box, or changes [camera].
+/// Adds a camera to a box, or changes [camera]. What is saved when it sees
+/// movement is in the form of the box.
 class CameraForm extends StatefulComponent {
   const CameraForm({
     required this.birdhouseId,
@@ -146,94 +147,107 @@ class _CameraFormState extends State<CameraForm> {
       },
       [
         h4([.text(camera == null ? texts.newCamera : texts.editCamera)]),
-        Field(
-          name: texts.cameraName,
-          placeholder: texts.cameraNameExample,
-          required: true,
-          value: _name,
-          onInput: (value) => _name = value,
-        ),
-        CheckField(
-          name: texts.cameraInUse,
-          hint: texts.cameraInUseHint,
-          value: _enabled,
-          onChange: (value) => setState(() => _enabled = value),
-        ),
-        fieldset([
-          legend([.text(texts.connection)]),
-          Field(
-            name: texts.cameraAddress,
-            hint: texts.cameraAddressHint,
-            placeholder: '192.168.1.20',
-            required: true,
-            value: _sourceUrl,
-            onInput: (value) => _sourceUrl = value,
-          ),
-          div(classes: 'fields', [
-            Field(name: texts.username, value: _username, onInput: (value) => _username = value),
+        FormSection(
+          name: texts.camera,
+          fields: [
             Field(
-              name: texts.password,
-              secret: true,
-              hint: camera?.hasPassword ?? false ? texts.passwordIsSaved : null,
-              value: _password,
-              onInput: (value) => _password = value,
+              name: texts.cameraName,
+              placeholder: texts.cameraNameExample,
+              required: true,
+              value: _name,
+              onInput: (value) => _name = value,
             ),
-          ]),
-          div(classes: 'choices', [
-            button(
-              type: ButtonType.button,
-              classes: 'plain',
-              disabled: busy,
-              onClick: _findVideo,
-              [.text(_busy == _Work.finding ? texts.finding : texts.findVideo)],
+            CheckField(
+              name: texts.cameraInUse,
+              hint: texts.cameraInUseHint,
+              value: _enabled,
+              onChange: (value) => setState(() => _enabled = value),
             ),
-            button(
-              type: ButtonType.button,
-              classes: 'plain',
-              disabled: busy,
-              onClick: _test,
-              [.text(_busy == _Work.testing ? texts.testing : texts.testConnection)],
+          ],
+        ),
+        FormSection(
+          name: texts.connection,
+          fields: [
+            Field(
+              name: texts.cameraAddress,
+              hint: texts.cameraAddressHint,
+              placeholder: '192.168.1.20',
+              required: true,
+              value: _sourceUrl,
+              onInput: (value) => _sourceUrl = value,
             ),
-          ]),
-          if (_testing) ?error,
-          if (_streams case final streams?) _streamChoices(streams),
-          if (_result case final result?) _testResult(result),
-        ]),
-        fieldset([
-          legend([.text(texts.sound)]),
-          CheckField(
-            name: texts.sendSound,
-            hint: texts.sendSoundHint,
-            value: _soundEnabled,
-            onChange: (value) => setState(() => _soundEnabled = value),
-          ),
-        ]),
-        fieldset([
-          legend([.text(texts.movement)]),
-          CheckField(
-            name: texts.takePicturesOfMovement,
-            hint: texts.takePicturesOfMovementHint,
-            value: _motionEnabled,
-            onChange: (value) => setState(() => _motionEnabled = value),
-          ),
-          if (_motionEnabled)
-            ChoiceField(
-              name: texts.sensitivity,
-              value: _motionLimit,
-              choices: {
-                ..._sensitivities(texts),
-                // A limit that was set in another way.
-                if (component.camera?.motionLimit case final saved? when !_sensitivities(texts).containsKey(saved))
-                  saved: texts.sensitivityOwn(texts.number(saved)),
-              },
-              onChange: (value) => setState(() => _motionLimit = value),
-              hint: switch (camera?.motionPeak) {
-                null => null,
-                final peak when peak >= _motionLimit => texts.enoughMovement,
-                _ => texts.tooLittleMovement,
-              },
+            div(classes: 'fields', [
+              Field(name: texts.username, value: _username, onInput: (value) => _username = value),
+              Field(
+                name: texts.password,
+                secret: true,
+                hint: camera?.hasPassword ?? false ? texts.passwordIsSaved : null,
+                value: _password,
+                onInput: (value) => _password = value,
+              ),
+            ]),
+            div(classes: 'choices', [
+              button(
+                type: ButtonType.button,
+                classes: 'plain',
+                disabled: busy,
+                onClick: _findVideo,
+                [.text(_busy == _Work.finding ? texts.finding : texts.findVideo)],
+              ),
+              button(
+                type: ButtonType.button,
+                classes: 'plain',
+                disabled: busy,
+                onClick: _test,
+                [.text(_busy == _Work.testing ? texts.testing : texts.testConnection)],
+              ),
+            ]),
+            if (_testing) ?error,
+            if (_streams case final streams?) _streamChoices(streams),
+            if (_result case final result?) _testResult(result),
+          ],
+        ),
+        FormSection(
+          name: texts.sound,
+          fields: [
+            CheckField(
+              name: texts.sendSound,
+              hint: texts.sendSoundHint,
+              value: _soundEnabled,
+              onChange: (value) => setState(() => _soundEnabled = value),
             ),
-        ]),
+          ],
+        ),
+        FormSection(
+          name: texts.movement,
+          about: texts.movementAbout,
+          fields: [
+            CheckField(
+              name: texts.watchMovement,
+              hint: texts.watchMovementHint,
+              value: _motionEnabled,
+              onChange: (value) => setState(() => _motionEnabled = value),
+              details: [
+                ChoiceField(
+                  name: texts.sensitivity,
+                  value: _motionLimit,
+                  choices: {
+                    ..._sensitivities(texts),
+                    // A limit that was set in another way.
+                    if (component.camera?.motionLimit case final saved? when !_sensitivities(texts).containsKey(saved))
+                      saved: texts.sensitivityOwn(texts.number(saved)),
+                  },
+                  onChange: (value) => setState(() => _motionLimit = value),
+                  hint: switch (camera?.motionPeak) {
+                    null => null,
+                    final peak when peak >= _motionLimit => texts.enoughMovement,
+                    _ => texts.tooLittleMovement,
+                  },
+                ),
+              ],
+            ),
+          ],
+        ),
         if (!_testing) ?error,
         div(classes: 'choices', [
           button(type: ButtonType.submit, disabled: busy, [

@@ -19,9 +19,6 @@ abstract class AppSettings
     implements _isc.SerializableModel, _isc.ProtocolSerialization {
   AppSettings._({
     this.id,
-    int? motionPictureSeconds,
-    int? keepAllDays,
-    this.keepHourlyDays,
     this.pictureFolder,
     this.alertEmail,
     this.alertSender,
@@ -31,18 +28,13 @@ abstract class AppSettings
     this.smtpUsername,
     _i64araq6.AlertLanguage? alertLanguage,
     int? diskAlertGigabytes,
-  }) : motionPictureSeconds = motionPictureSeconds ?? 60,
-       keepAllDays = keepAllDays ?? 14,
-       smtpPort = smtpPort ?? 587,
+  }) : smtpPort = smtpPort ?? 587,
        smtpSecurity = smtpSecurity ?? _igo1cnot.MailSecurity.startTls,
        alertLanguage = alertLanguage ?? _i64araq6.AlertLanguage.en,
        diskAlertGigabytes = diskAlertGigabytes ?? 5;
 
   factory AppSettings({
     int? id,
-    int? motionPictureSeconds,
-    int? keepAllDays,
-    int? keepHourlyDays,
     String? pictureFolder,
     String? alertEmail,
     String? alertSender,
@@ -57,9 +49,6 @@ abstract class AppSettings
   factory AppSettings.fromJson(Map<String, dynamic> jsonSerialization) {
     return AppSettings(
       id: jsonSerialization['id'] as int?,
-      motionPictureSeconds: jsonSerialization['motionPictureSeconds'] as int?,
-      keepAllDays: jsonSerialization['keepAllDays'] as int?,
-      keepHourlyDays: jsonSerialization['keepHourlyDays'] as int?,
       pictureFolder: jsonSerialization['pictureFolder'] as String?,
       alertEmail: jsonSerialization['alertEmail'] as String?,
       alertSender: jsonSerialization['alertSender'] as String?,
@@ -85,15 +74,6 @@ abstract class AppSettings
   /// the id will be null.
   int? id;
 
-  /// The shortest time between two pictures of movement.
-  int motionPictureSeconds;
-
-  /// All pictures are kept for this many days.
-  int keepAllDays;
-
-  /// After that, one per hour is kept for this many days. Null is forever.
-  int? keepHourlyDays;
-
   /// Where the pictures are stored, seen from the server. Null is the default.
   String? pictureFolder;
 
@@ -116,7 +96,8 @@ abstract class AppSettings
 
   _i64araq6.AlertLanguage alertLanguage;
 
-  /// Sends an alert when the disk with the pictures has less space left.
+  /// With less space left on the disk with the pictures, no clips are made and
+  /// the admin gets an alert.
   int diskAlertGigabytes;
 
   /// Returns a shallow copy of this [AppSettings]
@@ -124,9 +105,6 @@ abstract class AppSettings
   @_isc.useResult
   AppSettings copyWith({
     int? id,
-    int? motionPictureSeconds,
-    int? keepAllDays,
-    int? keepHourlyDays,
     String? pictureFolder,
     String? alertEmail,
     String? alertSender,
@@ -142,9 +120,6 @@ abstract class AppSettings
     return {
       '__className__': 'AppSettings',
       if (id != null) 'id': id,
-      'motionPictureSeconds': motionPictureSeconds,
-      'keepAllDays': keepAllDays,
-      if (keepHourlyDays != null) 'keepHourlyDays': keepHourlyDays,
       if (pictureFolder != null) 'pictureFolder': pictureFolder,
       if (alertEmail != null) 'alertEmail': alertEmail,
       if (alertSender != null) 'alertSender': alertSender,
@@ -162,9 +137,6 @@ abstract class AppSettings
     return {
       '__className__': 'AppSettings',
       if (id != null) 'id': id,
-      'motionPictureSeconds': motionPictureSeconds,
-      'keepAllDays': keepAllDays,
-      if (keepHourlyDays != null) 'keepHourlyDays': keepHourlyDays,
       if (pictureFolder != null) 'pictureFolder': pictureFolder,
       if (alertEmail != null) 'alertEmail': alertEmail,
       if (alertSender != null) 'alertSender': alertSender,
@@ -188,9 +160,6 @@ class _Undefined {}
 class _AppSettingsImpl extends AppSettings {
   _AppSettingsImpl({
     int? id,
-    int? motionPictureSeconds,
-    int? keepAllDays,
-    int? keepHourlyDays,
     String? pictureFolder,
     String? alertEmail,
     String? alertSender,
@@ -202,9 +171,6 @@ class _AppSettingsImpl extends AppSettings {
     int? diskAlertGigabytes,
   }) : super._(
          id: id,
-         motionPictureSeconds: motionPictureSeconds,
-         keepAllDays: keepAllDays,
-         keepHourlyDays: keepHourlyDays,
          pictureFolder: pictureFolder,
          alertEmail: alertEmail,
          alertSender: alertSender,
@@ -222,9 +188,6 @@ class _AppSettingsImpl extends AppSettings {
   @override
   AppSettings copyWith({
     Object? id = _Undefined,
-    int? motionPictureSeconds,
-    int? keepAllDays,
-    Object? keepHourlyDays = _Undefined,
     Object? pictureFolder = _Undefined,
     Object? alertEmail = _Undefined,
     Object? alertSender = _Undefined,
@@ -237,11 +200,6 @@ class _AppSettingsImpl extends AppSettings {
   }) {
     return AppSettings(
       id: id is int? ? id : this.id,
-      motionPictureSeconds: motionPictureSeconds ?? this.motionPictureSeconds,
-      keepAllDays: keepAllDays ?? this.keepAllDays,
-      keepHourlyDays: keepHourlyDays is int?
-          ? keepHourlyDays
-          : this.keepHourlyDays,
       pictureFolder: pictureFolder is String?
           ? pictureFolder
           : this.pictureFolder,

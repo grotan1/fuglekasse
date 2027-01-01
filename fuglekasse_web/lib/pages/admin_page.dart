@@ -128,7 +128,7 @@ class _AdminPageState extends State<AdminPage> {
         if (overview.boxes.isEmpty && _form == null) p(classes: 'message', [.text(texts.noBoxesYet)]),
         for (final box in overview.boxes) _box(box),
         if (_form case _BoxForm(box: null))
-          section(key: const ValueKey('new box'), classes: 'panel', [_boxForm(null)])
+          section(key: const ValueKey('new box'), classes: 'panel', [_boxForm(null, const [])])
         else if (_form == null)
           button(onClick: () => _open(_BoxForm(null)), [.text(texts.addBox)]),
       ] else if (_error == null)
@@ -143,9 +143,10 @@ class _AdminPageState extends State<AdminPage> {
     [.text(name)],
   );
 
-  Component _boxForm(Birdhouse? box) => BirdhouseForm(
+  Component _boxForm(Birdhouse? box, List<AdminCamera> cameras) => BirdhouseForm(
     key: ValueKey('box ${box?.id}'),
     box: box,
+    cameras: cameras,
     onSaved: (saved) => box == null && saved != null ? _onBoxAdded(saved) : _onSaved(),
     onCancel: () => _open(null),
   );
@@ -167,7 +168,7 @@ class _AdminPageState extends State<AdminPage> {
 
     return section(key: ValueKey(box.id), classes: 'panel', [
       if (form is _BoxForm && form.box?.id == box.id)
-        _boxForm(box)
+        _boxForm(box, cameras)
       else
         div(classes: 'row', [
           div([

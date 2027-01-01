@@ -123,7 +123,7 @@ abstract class Camera implements _is.TableRow<int?>, _is.ProtocolSerialization {
 
   DateTime? lastSeenAt;
 
-  /// Whether to look for movement.
+  /// Whether to look for movement. The box decides what is saved then.
   bool motionEnabled;
 
   /// How much of the picture must change to count as movement, in percent.
@@ -446,7 +446,7 @@ class CameraTable extends _is.Table<int?> {
 
   late final _is.ColumnDateTime lastSeenAt;
 
-  /// Whether to look for movement.
+  /// Whether to look for movement. The box decides what is saved then.
   late final _is.ColumnBool motionEnabled;
 
   /// How much of the picture must change to count as movement, in percent.

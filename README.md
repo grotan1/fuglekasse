@@ -323,23 +323,34 @@ to it. It works for all days that have pictures, also from before this was added
 
 The film has at most one picture from every 5 minutes, so it is smoothest when pictures
 are taken that often. Of older days, only one picture per hour is kept unless you change
-that under **Settings**, and then the film is short.
+that for the box, and then the film is short.
 
-Choose **Edit box** on the admin page to change this for a box:
+To leave this part out, choose **Edit box** on the admin page and turn off **Show “Day by
+day”**.
 
-- **Show “Day by day”**: turn it off to leave this part out.
-- **Take pictures regularly**: choose the time between pictures, or turn it off to only
-  take pictures when something moves.
+## Choose what is saved
+
+Everything is on the admin page, in three places:
+
+| Where | What you choose there |
+|---|---|
+| **Edit camera** | How it films: connection, sound, and whether it looks for movement |
+| **Edit box** | What is saved and shown: pictures, video clips, how long they are kept, and who sees them |
+| **Settings** | What is common to all boxes: the folder, the space on the disk, alerts and your password |
+
+For each box you can take pictures regularly, when something moves, or both. **Look for
+movement** must be on for the camera to get pictures and clips of movement. The form of the
+box tells you if it is not.
 
 ## Save video clips
 
 The server can save a short video clip each time something moves. Choose **Edit box** on
 the admin page, turn on **Save video clips when something moves**, and choose how long a
-clip can be, the time between clips, and when they are deleted. It is off until you do.
+clip can be, the time between clips, and how long they are kept. It is off until you do.
 
 The clips are under **Pictures** on the page of the box, as **Video**. Each starts about
 5 seconds before the movement, and ends 5 seconds after it. They have no sound. The
-camera must also have **Take pictures when something moves** turned on.
+camera must also have **Look for movement** turned on.
 
 Clips need much more space than pictures. This is for clips of 20 seconds, if something
 moves all day and there are 5 minutes between the clips:
@@ -349,13 +360,13 @@ moves all day and there are 5 minutes between the clips:
 | 2 Mbit/s | 5 MB | 1.4 GB |
 | 8 Mbit/s | 20 MB | 5.8 GB |
 
-No clips are saved when the disk has less space left than the limit for alerts under
-**Settings**, which is 5 GB unless you change it. That also goes when alerts are off.
+No clips are saved when the disk has less space left than **Least free space on the disk**
+under **Settings**, which is 5 GB unless you change it.
 
 ## Delete pictures and clips
 
-Old pictures are deleted by themselves, see **Settings** on the admin page. How long
-clips are kept is chosen for each box. To delete one yourself, sign in and open the page
+Old pictures and clips are deleted by themselves. How long they are kept is chosen for
+each box. To delete one yourself, sign in and open the page
 of the box. Each picture and clip under **Pictures** then has a ✕, and one that fills the
 window has a bin. It cannot be undone.
 

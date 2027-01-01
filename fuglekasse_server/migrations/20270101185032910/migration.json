@@ -1,0 +1,143 @@
+{
+  "__className__": "serverpod.DatabaseMigration",
+  "actions": [
+    {
+      "__className__": "serverpod.DatabaseMigrationAction",
+      "type": "alterTable",
+      "alterTable": {
+        "__className__": "serverpod.TableMigration",
+        "name": "app_settings",
+        "schema": "public",
+        "addColumns": [],
+        "deleteColumns": [
+          "motionPictureSeconds",
+          "keepAllDays",
+          "keepHourlyDays"
+        ],
+        "modifyColumns": [],
+        "addIndexes": [],
+        "deleteIndexes": [],
+        "addForeignKeys": [],
+        "deleteForeignKeys": [],
+        "warnings": [
+          {
+            "__className__": "serverpod.DatabaseMigrationWarning",
+            "type": "columnDropped",
+            "message": "Column \"motionPictureSeconds\" of table \"app_settings\" will be dropped.",
+            "table": "app_settings",
+            "columns": [
+              "motionPictureSeconds"
+            ],
+            "destrucive": true
+          },
+          {
+            "__className__": "serverpod.DatabaseMigrationWarning",
+            "type": "columnDropped",
+            "message": "Column \"keepAllDays\" of table \"app_settings\" will be dropped.",
+            "table": "app_settings",
+            "columns": [
+              "keepAllDays"
+            ],
+            "destrucive": true
+          },
+          {
+            "__className__": "serverpod.DatabaseMigrationWarning",
+            "type": "columnDropped",
+            "message": "Column \"keepHourlyDays\" of table \"app_settings\" will be dropped.",
+            "table": "app_settings",
+            "columns": [
+              "keepHourlyDays"
+            ],
+            "destrucive": true
+          }
+        ]
+      }
+    },
+    {
+      "__className__": "serverpod.DatabaseMigrationAction",
+      "type": "alterTable",
+      "alterTable": {
+        "__className__": "serverpod.TableMigration",
+        "name": "birdhouse",
+        "schema": "public",
+        "addColumns": [
+          {
+            "__className__": "serverpod.ColumnDefinition",
+            "name": "motionPictures",
+            "fieldName": "motionPictures",
+            "columnType": 1,
+            "isNullable": false,
+            "columnDefault": "true",
+            "dartType": "bool"
+          },
+          {
+            "__className__": "serverpod.ColumnDefinition",
+            "name": "motionPictureSeconds",
+            "fieldName": "motionPictureSeconds",
+            "columnType": 6,
+            "isNullable": false,
+            "columnDefault": "60",
+            "dartType": "int"
+          },
+          {
+            "__className__": "serverpod.ColumnDefinition",
+            "name": "keepAllDays",
+            "fieldName": "keepAllDays",
+            "columnType": 6,
+            "isNullable": false,
+            "columnDefault": "14",
+            "dartType": "int"
+          },
+          {
+            "__className__": "serverpod.ColumnDefinition",
+            "name": "keepHourlyDays",
+            "fieldName": "keepHourlyDays",
+            "columnType": 6,
+            "isNullable": true,
+            "dartType": "int?"
+          }
+        ],
+        "deleteColumns": [],
+        "modifyColumns": [],
+        "addIndexes": [],
+        "deleteIndexes": [],
+        "addForeignKeys": [],
+        "deleteForeignKeys": [],
+        "warnings": []
+      }
+    }
+  ],
+  "warnings": [
+    {
+      "__className__": "serverpod.DatabaseMigrationWarning",
+      "type": "columnDropped",
+      "message": "Column \"motionPictureSeconds\" of table \"app_settings\" will be dropped.",
+      "table": "app_settings",
+      "columns": [
+        "motionPictureSeconds"
+      ],
+      "destrucive": true
+    },
+    {
+      "__className__": "serverpod.DatabaseMigrationWarning",
+      "type": "columnDropped",
+      "message": "Column \"keepAllDays\" of table \"app_settings\" will be dropped.",
+      "table": "app_settings",
+      "columns": [
+        "keepAllDays"
+      ],
+      "destrucive": true
+    },
+    {
+      "__className__": "serverpod.DatabaseMigrationWarning",
+      "type": "columnDropped",
+      "message": "Column \"keepHourlyDays\" of table \"app_settings\" will be dropped.",
+      "table": "app_settings",
+      "columns": [
+        "keepHourlyDays"
+      ],
+      "destrucive": true
+    }
+  ],
+  "migrationApiVersion": 1
+}

@@ -203,6 +203,33 @@ void main() {
       }
     });
 
+    test('each box has its own choices for pictures', () async {
+      final changed = box.copyWith(
+        motionPictures: false,
+        motionPictureSeconds: 5,
+        keepAllDays: 3650,
+        keepHourlyDays: 0,
+      );
+      final saved = await endpoints.admin.saveBirdhouse(admin, changed);
+      expect(saved.toJson(), changed.toJson());
+      for (final (wrong, problem) in [
+        (
+          box.copyWith(motionPictureSeconds: 4),
+          InputProblem.motionIntervalOutOfRange,
+        ),
+        (box.copyWith(keepAllDays: 0), InputProblem.keepAllDaysOutOfRange),
+        (
+          box.copyWith(keepHourlyDays: -1),
+          InputProblem.keepHourlyDaysOutOfRange,
+        ),
+      ]) {
+        await expectLater(
+          () => endpoints.admin.saveBirdhouse(admin, wrong),
+          refusedWith(problem),
+        );
+      }
+    });
+
     test('clips are off until the admin turns them on', () async {
       final first = await endpoints.admin.saveBirdhouse(admin, box);
       expect(first.recordClips, isFalse);
@@ -335,19 +362,10 @@ void main() {
 
     test('settings are saved, but not when they make no sense', () async {
       expect(
-        (await endpoints.admin.settings(admin)).settings.keepAllDays,
-        14,
+        (await endpoints.admin.settings(admin)).settings.diskAlertGigabytes,
+        5,
       );
       for (final (wrong, problem) in [
-        (AppSettings(keepAllDays: 0), InputProblem.keepAllDaysOutOfRange),
-        (
-          AppSettings(keepHourlyDays: -1),
-          InputProblem.keepHourlyDaysOutOfRange,
-        ),
-        (
-          AppSettings(motionPictureSeconds: 0),
-          InputProblem.motionIntervalOutOfRange,
-        ),
         (
           AppSettings(diskAlertGigabytes: 0),
           InputProblem.diskAlertOutOfRange,
@@ -380,12 +398,14 @@ void main() {
           refusedWith(problem),
         );
       }
-      await endpoints.admin.changeSettings(admin, AppSettings(keepAllDays: 7));
+      await endpoints.admin.changeSettings(
+        admin,
+        AppSettings(diskAlertGigabytes: 7),
+      );
       final changed = await endpoints.admin.changeSettings(
         admin,
         AppSettings(
-          keepAllDays: 30,
-          keepHourlyDays: 0,
+          diskAlertGigabytes: 30,
           alertEmail: ' a@b.no ',
           smtpHost: 'mail',
           smtpUsername: ' ',
@@ -395,8 +415,8 @@ void main() {
       expect(changed.settings.smtpUsername, isNull);
       expect(changed.hasSmtpPassword, isFalse);
       expect(changed.freeBytes, greaterThan(0));
-      expect(changed.settings.keepAllDays, 30);
-      expect(changed.settings.keepHourlyDays, 0);
+      expect(changed.settings.diskAlertGigabytes, 30);
+      expect(await AppSettings.db.count(sessionBuilder.build()), 1);
     });
 
     test('the mail password is kept, but not for another server', () async {
