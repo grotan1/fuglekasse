@@ -348,7 +348,7 @@ The server can save a short video clip each time something moves. Choose **Edit 
 the admin page, turn on **Save video clips when something moves**, and choose how long a
 clip can be, the time between clips, and how long they are kept. It is off until you do.
 
-The clips are under **Pictures** on the page of the box, as **Video**. Each starts about
+The clips have their own part below the pictures on the page of the box. Each starts about
 5 seconds before the movement, and ends 5 seconds after it. They have no sound. The
 camera must also have **Look for movement** turned on.
 
@@ -367,7 +367,7 @@ under **Settings**, which is 5 GB unless you change it.
 
 Old pictures and clips are deleted by themselves. How long they are kept is chosen for
 each box. To delete one yourself, sign in and open the page
-of the box. Each picture and clip under **Pictures** then has a ✕, and one that fills the
+of the box. Each picture and clip then has a ✕, and one that fills the
 window has a bin. It cannot be undone.
 
 Pages that others have open stop showing the picture at once, and the list of boxes

@@ -133,12 +133,10 @@ abstract class Texts {
   String get last20;
   String get last5Hours;
   String get movement;
-
-  /// The choice that shows video clips.
-  String get clips;
   String get noPictures;
   String get noPicturesLast5Hours;
   String get noMovement;
+  String get videoClips;
   String get noClips;
   String get picturesFailed;
   String get showMore;
@@ -242,7 +240,6 @@ abstract class Texts {
   String get aboutBox;
   String get forVisitors;
   String get picturesAbout;
-  String get videoClips;
   String get videoClipsAbout;
   String get boxName;
   String get boxNameExample;

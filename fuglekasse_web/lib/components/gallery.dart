@@ -14,8 +14,7 @@ import 'icon_button.dart';
 enum _Choice {
   last20(limit: 20),
   last5Hours(limit: 100, within: Duration(hours: 5)),
-  movement(limit: 20, onlyMotion: true),
-  clips(limit: 20);
+  movement(limit: 20, onlyMotion: true);
 
   const _Choice({required this.limit, this.within, this.onlyMotion = false});
 
@@ -27,7 +26,6 @@ enum _Choice {
     last20 => texts.last20,
     last5Hours => texts.last5Hours,
     movement => texts.movement,
-    clips => texts.clips,
   };
 
   /// Shown when there are no pictures.
@@ -35,7 +33,6 @@ enum _Choice {
     last20 => texts.noPictures,
     last5Hours => texts.noPicturesLast5Hours,
     movement => texts.noMovement,
-    clips => texts.noClips,
   };
 }
 
@@ -47,14 +44,18 @@ String _caption(Picture picture, List<Picture> all, Texts texts) => [
   if (picture.videoSeconds case final seconds?) texts.shortSeconds(seconds) else if (picture.isMotion) texts.isMoving,
 ].join(' · ');
 
-/// Still pictures or video clips from a box, newest first.
+/// Still pictures from a box, or its video clips, newest first.
 class Gallery extends StatefulComponent {
-  const Gallery({required this.slug, required this.recordsClips, required this.deletions, super.key});
+  const Gallery.pictures({required this.slug, required this.deletions, super.key}) : ofClips = false, showEmpty = true;
+
+  const Gallery.clips({required this.slug, required this.showEmpty, required this.deletions, super.key})
+    : ofClips = true;
 
   final String slug;
+  final bool ofClips;
 
-  /// Whether the box saves new video clips.
-  final bool recordsClips;
+  /// Whether to say so when there is nothing to show. Otherwise this is left out.
+  final bool showEmpty;
 
   /// The pictures are fetched again when this changes.
   final int deletions;
@@ -69,19 +70,17 @@ class _GalleryState extends State<Gallery> {
   /// The server gives no more than this.
   static const _mostAtOnce = 100;
 
-  late var _choice = switch (_Choice.values.asNameMap()[BrowserStorage.read(_choiceName)]) {
-    null => _Choice.last20,
-    // It was made on the page of another box.
-    _Choice.clips when !_hasClips => _Choice.last20,
-    final choice => choice,
-  };
+  /// One line on a wide screen.
+  static const _clipsAtOnce = 6;
 
-  /// Older clips can still be seen after the admin has turned new ones off.
-  late var _hasClips = component.recordsClips;
+  /// Which pictures to show. Does not matter for clips.
+  var _choice = _Choice.values.asNameMap()[BrowserStorage.read(_choiceName)] ?? _Choice.last20;
   List<Picture>? _pictures;
 
+  int get _limit => component.ofClips ? _clipsAtOnce : _choice.limit;
+
   /// How many pictures to show. Goes up when the visitor asks for more.
-  late var _wanted = _choice.limit;
+  late var _wanted = _limit;
   var _mayHaveMore = false;
   var _failed = false;
 
@@ -105,10 +104,9 @@ class _GalleryState extends State<Gallery> {
   void initState() {
     super.initState();
     _load();
-    if (!_hasClips) _lookForClips();
     _refresh = Timer.periodic(const Duration(minutes: 1), (_) {
       // Not while the visitor looks at a picture or at older ones.
-      if (_open == null && _wanted == _choice.limit) _load();
+      if (_open == null && _wanted == _limit) _load();
     });
   }
 
@@ -116,15 +114,6 @@ class _GalleryState extends State<Gallery> {
   void didUpdateComponent(Gallery oldComponent) {
     super.didUpdateComponent(oldComponent);
     if (component.deletions != oldComponent.deletions) _load();
-  }
-
-  Future<void> _lookForClips() async {
-    try {
-      final clips = await api.clip.list(component.slug, limit: 1);
-      if (mounted && clips.isNotEmpty) setState(() => _hasClips = true);
-    } catch (_) {
-      // Then they are not offered.
-    }
   }
 
   /// Gets all that is shown, and not only what is new, since pictures can also
@@ -139,7 +128,7 @@ class _GalleryState extends State<Gallery> {
       while (more) {
         final limit = min(wanted - loaded.length, _mostAtOnce);
         final before = loaded.lastOrNull?.takenAt;
-        final next = choice == _Choice.clips
+        final next = component.ofClips
             ? await api.clip.list(component.slug, limit: limit, before: before)
             : await api.snapshot.list(
                 component.slug,
@@ -197,7 +186,7 @@ class _GalleryState extends State<Gallery> {
   }
 
   void _showMore() {
-    _wanted += _choice.limit;
+    _wanted += _limit;
     _load();
   }
 
@@ -251,21 +240,22 @@ class _GalleryState extends State<Gallery> {
   Component build(BuildContext context) {
     final texts = context.texts;
     final pictures = _pictures;
+    if (!component.showEmpty && (pictures?.isEmpty ?? true)) return const .empty();
     // Only the admin has an account. The server checks it again.
     final onDelete = api.auth.isAuthenticated ? _delete : null;
     return section(key: _sectionKey, classes: 'gallery', styles: Styles(minHeight: _minHeight?.px), [
       div(classes: 'row', [
-        h2([.text(texts.pictures)]),
-        div(classes: 'choices', [
-          for (final choice in _Choice.values)
-            if (choice != _Choice.clips || _hasClips)
+        h2([.text(component.ofClips ? texts.videoClips : texts.pictures)]),
+        if (!component.ofClips)
+          div(classes: 'choices', [
+            for (final choice in _Choice.values)
               button(
                 classes: 'plain',
                 attributes: {'aria-pressed': '${choice == _choice}'},
                 onClick: () => _choose(choice),
                 [.text(choice.label(texts))],
               ),
-        ]),
+          ]),
       ]),
       if (_deleteError case final error?) p(classes: 'error', attributes: {'role': 'alert'}, [.text(error(texts))]),
       if (_failed && pictures == null)
@@ -273,7 +263,7 @@ class _GalleryState extends State<Gallery> {
       else if (pictures == null)
         p(classes: 'message', [.text(texts.loading)])
       else if (pictures.isEmpty)
-        p(classes: 'message', [.text(_choice.empty(texts))])
+        p(classes: 'message', [.text(component.ofClips ? texts.noClips : _choice.empty(texts))])
       else ...[
         ul(classes: _changing ? 'thumbnails changing' : 'thumbnails', [
           for (final (index, picture) in pictures.indexed)

@@ -122,13 +122,13 @@ class EnglishTexts extends Texts {
   @override
   String get movement => 'Movement';
   @override
-  String get clips => 'Video';
-  @override
   String get noPictures => 'There are no pictures yet.';
   @override
   String get noPicturesLast5Hours => 'No pictures were taken in the last 5 hours.';
   @override
   String get noMovement => 'No movement has been detected yet.';
+  @override
+  String get videoClips => 'Video clips';
   @override
   String get noClips => 'There are no video clips yet. They are made when something moves.';
   @override
@@ -291,8 +291,6 @@ class EnglishTexts extends Texts {
   String get forVisitors => 'For visitors';
   @override
   String get picturesAbout => 'When pictures are taken, and how long they are kept. For all cameras in the box.';
-  @override
-  String get videoClips => 'Video clips';
   @override
   String get videoClipsAbout => 'Short films in addition to the pictures. They need much more space.';
   @override

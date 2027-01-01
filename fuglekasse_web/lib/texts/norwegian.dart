@@ -135,13 +135,13 @@ class NorwegianTexts extends Texts {
   @override
   String get movement => 'Bevegelse';
   @override
-  String get clips => 'Video';
-  @override
   String get noPictures => 'Det er ingen bilder ennå.';
   @override
   String get noPicturesLast5Hours => 'Det er ikke tatt bilder de siste 5 timene.';
   @override
   String get noMovement => 'Ingen bevegelse er oppdaget ennå.';
+  @override
+  String get videoClips => 'Videoklipp';
   @override
   String get noClips => 'Det er ingen videoklipp ennå. De lages når noe beveger seg.';
   @override
@@ -304,8 +304,6 @@ class NorwegianTexts extends Texts {
   String get forVisitors => 'For besøkende';
   @override
   String get picturesAbout => 'Når det tas bilder, og hvor lenge de beholdes. Gjelder alle kameraene i kassen.';
-  @override
-  String get videoClips => 'Videoklipp';
   @override
   String get videoClipsAbout => 'Korte filmer i tillegg til bildene. De bruker mye mer plass.';
   @override

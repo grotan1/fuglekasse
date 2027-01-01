@@ -191,7 +191,8 @@ Visitors see them below the live player, newest first:
 | **Last 20** (default) | The 20 newest pictures |
 | **Last 5 hours** | Everything from the last 5 hours, about 60 pictures plus any motion pictures |
 | **Only movement** | Pictures taken because something moved |
-| **Video** | Clips of movement, if the box has any |
+
+Below them are the clips of movement, if the box has any.
 
 The pictures are at most 1920 pixels wide.
 

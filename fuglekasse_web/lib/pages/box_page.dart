@@ -45,7 +45,9 @@ class _BoxPageState extends State<BoxPage> {
           ),
           if (box.description case final description?) p([.text(description)]),
           if (box.showDayByDay) DayView(slug: component.slug, deletions: _deletions),
-          Gallery(slug: component.slug, recordsClips: box.recordClips, deletions: _deletions),
+          Gallery.pictures(slug: component.slug, deletions: _deletions),
+          // Older clips can still be seen after the admin has turned new ones off.
+          Gallery.clips(slug: component.slug, showEmpty: box.recordClips, deletions: _deletions),
         ]);
       },
     );
