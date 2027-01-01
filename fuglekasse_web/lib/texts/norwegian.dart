@@ -419,7 +419,7 @@ class NorwegianTexts extends Texts {
   @override
   String get settingsIntro => 'Innstillingene gjelder for alle kameraer.';
   @override
-  String get whenToTakePictures => 'Når skal det tas bilder?';
+  String get picturesOfMovement => 'Bilder av bevegelse';
   @override
   String get takeRegularly => 'Ta bilder jevnlig';
   @override

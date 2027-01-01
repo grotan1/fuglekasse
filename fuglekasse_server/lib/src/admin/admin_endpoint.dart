@@ -54,6 +54,14 @@ class AdminEndpoint extends Endpoint {
     if (!_slug.hasMatch(box.slug) || box.slug.length > 60) {
       throw InvalidInputException(problem: InputProblem.slugInvalid);
     }
+    if (box.pictureIntervalMinutes != 0) {
+      checkRange(
+        InputProblem.pictureIntervalOutOfRange,
+        box.pictureIntervalMinutes,
+        1,
+        1440,
+      );
+    }
     final sameSlug = await Birdhouse.db.findFirstRow(
       session,
       where: (t) => t.slug.equals(box.slug),

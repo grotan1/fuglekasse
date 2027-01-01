@@ -20,29 +20,23 @@ Future<void> saveSettings(
   PictureStore store, {
   String? smtpPassword,
 }) async {
-  _check(
-    InputProblem.pictureIntervalOutOfRange,
-    settings.pictureIntervalMinutes,
-    0,
-    1440,
-  );
-  _check(
+  checkRange(
     InputProblem.motionIntervalOutOfRange,
     settings.motionPictureSeconds,
     5,
     3600,
   );
-  _check(InputProblem.keepAllDaysOutOfRange, settings.keepAllDays, 1, 3650);
+  checkRange(InputProblem.keepAllDaysOutOfRange, settings.keepAllDays, 1, 3650);
   if (settings.keepHourlyDays case final days?) {
-    _check(InputProblem.keepHourlyDaysOutOfRange, days, 0, 3650);
+    checkRange(InputProblem.keepHourlyDaysOutOfRange, days, 0, 3650);
   }
-  _check(
+  checkRange(
     InputProblem.diskAlertOutOfRange,
     settings.diskAlertGigabytes,
     1,
     10000,
   );
-  _check(InputProblem.smtpPortOutOfRange, settings.smtpPort, 1, 65535);
+  checkRange(InputProblem.smtpPortOutOfRange, settings.smtpPort, 1, 65535);
   final saved = await loadSettings(session);
   final checked = checkedMail(
     settings,
@@ -107,7 +101,7 @@ Future<String?> _changeFolder(
 }
 
 /// Throws [ifNot] when [value] is not from [lowest] to [highest].
-void _check(InputProblem ifNot, int value, int lowest, int highest) {
+void checkRange(InputProblem ifNot, int value, int lowest, int highest) {
   if (value < lowest || value > highest) {
     throw InvalidInputException(
       problem: ifNot,

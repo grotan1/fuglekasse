@@ -161,23 +161,38 @@ void main() {
     });
   });
 
-  withServerpod('Given a camera without pictures', (sessionBuilder, _) {
-    test('regular pictures can be turned off', () async {
+  withServerpod('Given two boxes with a camera each', (sessionBuilder, _) {
+    test('regular pictures follow the choice for each box', () async {
       final session = sessionBuilder.build();
-      final box = await addBox(session, 'garden');
-      await addCamera(session, box, 'lid', online: true);
-      final store = PictureStore(Directory.systemTemp);
+      final garden = await addBox(session, 'garden');
+      final forest = await addBox(session, 'forest');
+      final lid = await addCamera(session, garden, 'lid', online: true);
+      final tree = await addCamera(session, forest, 'tree', online: true);
       final job = PictureJob(
-        store,
-        streamUrl: (path) => throw StateError('takes a picture of $path'),
+        PictureStore(Directory.systemTemp),
+        streamUrl: (path) => throw StateError(path),
       );
-      await expectLater(job.takeDuePictures(session), throwsStateError);
-
-      await saveSettings(
+      // The job stops at the first camera that is due.
+      Matcher takesFrom(String path) =>
+          throwsA(isA<StateError>().having((e) => e.message, 'path', path));
+      Future<void> every(Birdhouse box, int minutes) => Birdhouse.db.updateRow(
         session,
-        AppSettings(pictureIntervalMinutes: 0),
-        store,
+        box.copyWith(pictureIntervalMinutes: minutes),
       );
+
+      await expectLater(job.takeDuePictures(session), takesFrom('lid'));
+      await every(garden, 0);
+      await expectLater(job.takeDuePictures(session), takesFrom('tree'));
+      await every(forest, 0);
+      await job.takeDuePictures(session);
+
+      final earlier = DateTime.now().subtract(const Duration(minutes: 10));
+      await addSnapshot(session, lid, earlier);
+      await addSnapshot(session, tree, earlier);
+      await every(garden, 30);
+      await every(forest, 7);
+      await expectLater(job.takeDuePictures(session), takesFrom('tree'));
+      await every(forest, 30);
       await job.takeDuePictures(session);
     });
   });

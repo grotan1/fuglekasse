@@ -104,9 +104,9 @@ void main() {
       expect(hours.take(6), [2, 2, null, 0, 1, null]);
 
       // Then an hour without pictures says nothing.
-      await AppSettings.db.insertRow(
+      await Birdhouse.db.updateRow(
         session,
-        AppSettings(pictureIntervalMinutes: 0),
+        box.copyWith(pictureIntervalMinutes: 0),
       );
       expect((await history())!.hours.take(6), [2, 2, 0, 0, 1, 0]);
     });

@@ -256,13 +256,6 @@ class Protocol extends _is.DatabaseSerializationManager
           columnDefault: 'serial',
         ),
         _isp.ColumnDefinition(
-          name: 'pictureIntervalMinutes',
-          columnType: _isp.ColumnType.bigint,
-          isNullable: false,
-          dartType: 'int',
-          columnDefault: '5',
-        ),
-        _isp.ColumnDefinition(
           name: 'motionPictureSeconds',
           columnType: _isp.ColumnType.bigint,
           isNullable: false,
@@ -401,6 +394,13 @@ class Protocol extends _is.DatabaseSerializationManager
           isNullable: false,
           dartType: 'bool',
           columnDefault: 'true',
+        ),
+        _isp.ColumnDefinition(
+          name: 'pictureIntervalMinutes',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+          columnDefault: '5',
         ),
         _isp.ColumnDefinition(
           name: 'area',

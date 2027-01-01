@@ -23,9 +23,11 @@ abstract class Birdhouse
     this.description,
     _igwrkmim.BirdhouseVisibility? visibility,
     bool? showDayByDay,
+    int? pictureIntervalMinutes,
     this.area,
   }) : visibility = visibility ?? _igwrkmim.BirdhouseVisibility.private,
-       showDayByDay = showDayByDay ?? true;
+       showDayByDay = showDayByDay ?? true,
+       pictureIntervalMinutes = pictureIntervalMinutes ?? 5;
 
   factory Birdhouse({
     int? id,
@@ -34,6 +36,7 @@ abstract class Birdhouse
     String? description,
     _igwrkmim.BirdhouseVisibility? visibility,
     bool? showDayByDay,
+    int? pictureIntervalMinutes,
     String? area,
   }) = _BirdhouseImpl;
 
@@ -51,6 +54,8 @@ abstract class Birdhouse
       showDayByDay: jsonSerialization['showDayByDay'] == null
           ? null
           : _isc.BoolJsonExtension.fromJson(jsonSerialization['showDayByDay']),
+      pictureIntervalMinutes:
+          jsonSerialization['pictureIntervalMinutes'] as int?,
       area: jsonSerialization['area'] as String?,
     );
   }
@@ -74,6 +79,10 @@ abstract class Birdhouse
   /// chart of the movement.
   bool showDayByDay;
 
+  /// Minutes between two pictures from the same camera. With 0, pictures are
+  /// only taken when something moves.
+  int pictureIntervalMinutes;
+
   /// A rough area. Never the exact location.
   String? area;
 
@@ -87,6 +96,7 @@ abstract class Birdhouse
     String? description,
     _igwrkmim.BirdhouseVisibility? visibility,
     bool? showDayByDay,
+    int? pictureIntervalMinutes,
     String? area,
   });
   @override
@@ -99,6 +109,7 @@ abstract class Birdhouse
       if (description != null) 'description': description,
       'visibility': visibility.toJson(),
       'showDayByDay': showDayByDay,
+      'pictureIntervalMinutes': pictureIntervalMinutes,
       if (area != null) 'area': area,
     };
   }
@@ -113,6 +124,7 @@ abstract class Birdhouse
       if (description != null) 'description': description,
       'visibility': visibility.toJson(),
       'showDayByDay': showDayByDay,
+      'pictureIntervalMinutes': pictureIntervalMinutes,
       if (area != null) 'area': area,
     };
   }
@@ -133,6 +145,7 @@ class _BirdhouseImpl extends Birdhouse {
     String? description,
     _igwrkmim.BirdhouseVisibility? visibility,
     bool? showDayByDay,
+    int? pictureIntervalMinutes,
     String? area,
   }) : super._(
          id: id,
@@ -141,6 +154,7 @@ class _BirdhouseImpl extends Birdhouse {
          description: description,
          visibility: visibility,
          showDayByDay: showDayByDay,
+         pictureIntervalMinutes: pictureIntervalMinutes,
          area: area,
        );
 
@@ -155,6 +169,7 @@ class _BirdhouseImpl extends Birdhouse {
     Object? description = _Undefined,
     _igwrkmim.BirdhouseVisibility? visibility,
     bool? showDayByDay,
+    int? pictureIntervalMinutes,
     Object? area = _Undefined,
   }) {
     return Birdhouse(
@@ -164,6 +179,8 @@ class _BirdhouseImpl extends Birdhouse {
       description: description is String? ? description : this.description,
       visibility: visibility ?? this.visibility,
       showDayByDay: showDayByDay ?? this.showDayByDay,
+      pictureIntervalMinutes:
+          pictureIntervalMinutes ?? this.pictureIntervalMinutes,
       area: area is String? ? area : this.area,
     );
   }

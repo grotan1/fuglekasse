@@ -18,15 +18,19 @@ class PictureJob {
   /// Takes a picture from every camera that is online and due for one. Those
   /// taken because of movement come in addition.
   Future<void> takeDuePictures(Session session) async {
-    final minutes = (await loadSettings(session)).pictureIntervalMinutes;
-    if (minutes == 0) return;
-    final interval = Duration(minutes: minutes);
     final cameras = await Camera.db.find(
       session,
-      where: (t) => t.enabled.equals(true) & t.online.equals(true),
+      where: (t) =>
+          t.enabled.equals(true) &
+          t.online.equals(true) &
+          (t.birdhouse.pictureIntervalMinutes > 0),
       orderBy: (t) => t.id,
+      include: Camera.include(birdhouse: Birdhouse.include()),
     );
     for (final camera in cameras) {
+      final interval = Duration(
+        minutes: camera.birdhouse!.pictureIntervalMinutes,
+      );
       final newest = await Snapshot.db.findFirstRow(
         session,
         where: (t) =>

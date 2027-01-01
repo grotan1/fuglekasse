@@ -36,8 +36,6 @@ class SettingsForm extends StatefulComponent {
 
 class _SettingsFormState extends State<SettingsForm> {
   SettingsOverview? _overview;
-  var _regular = true;
-  var _interval = '';
   var _motionInterval = '';
   var _keepAll = '';
   var _older = _Older.hourlyForever;
@@ -90,9 +88,6 @@ class _SettingsFormState extends State<SettingsForm> {
       _overview = overview;
       _tested = null;
       final settings = overview.settings;
-      _regular = settings.pictureIntervalMinutes > 0;
-      // Suggests the normal interval if it is turned on again.
-      _interval = '${_regular ? settings.pictureIntervalMinutes : AppSettings().pictureIntervalMinutes}';
       _motionInterval = '${settings.motionPictureSeconds}';
       _folder = settings.pictureFolder ?? '';
       _sendAlerts = settings.alertEmail != null;
@@ -122,7 +117,6 @@ class _SettingsFormState extends State<SettingsForm> {
 
   Future<void> _save() async {
     if (_busy) return;
-    final interval = _regular ? _number(_interval) : 0;
     final motionInterval = _number(_motionInterval);
     final keepAll = _number(_keepAll);
     final diskAlert = _number(_diskAlert);
@@ -133,13 +127,11 @@ class _SettingsFormState extends State<SettingsForm> {
       _Older.delete => 0,
     };
     final invalid =
-        interval == null ||
         motionInterval == null ||
         keepAll == null ||
         diskAlert == null ||
         port == null ||
-        // Turning these off is done with the other choices.
-        (_regular && interval == 0) ||
+        // Turning this off is done with the other choices.
         (_older == _Older.hourlyForDays && (keepHourly ?? 0) == 0);
     if (invalid) {
       setState(() {
@@ -156,7 +148,6 @@ class _SettingsFormState extends State<SettingsForm> {
       return;
     }
     final changed = _withMail(port).copyWith(
-      pictureIntervalMinutes: interval,
       motionPictureSeconds: motionInterval,
       keepAllDays: keepAll,
       keepHourlyDays: keepHourly,
@@ -256,20 +247,7 @@ class _SettingsFormState extends State<SettingsForm> {
       [
         p(classes: 'muted', [.text(texts.settingsIntro)]),
         fieldset([
-          legend([.text(texts.whenToTakePictures)]),
-          CheckField(
-            name: texts.takeRegularly,
-            hint: texts.takeRegularlyHint,
-            value: _regular,
-            onChange: (value) => setState(() => _regular = value),
-          ),
-          if (_regular)
-            NumberField(
-              name: texts.timeBetween,
-              unit: texts.minutes,
-              value: _interval,
-              onInput: (value) => _interval = value,
-            ),
+          legend([.text(texts.picturesOfMovement)]),
           NumberField(
             name: texts.timeBetweenMovement,
             unit: texts.seconds,

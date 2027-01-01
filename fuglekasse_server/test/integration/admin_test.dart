@@ -180,6 +180,26 @@ void main() {
       );
     });
 
+    test('each box has its own time between pictures', () async {
+      expect(box.pictureIntervalMinutes, 5);
+      for (final minutes in [-1, 1441]) {
+        await expectLater(
+          () => endpoints.admin.saveBirdhouse(
+            admin,
+            box.copyWith(pictureIntervalMinutes: minutes),
+          ),
+          refusedWith(InputProblem.pictureIntervalOutOfRange),
+        );
+      }
+      for (final minutes in [0, 1440]) {
+        final saved = await endpoints.admin.saveBirdhouse(
+          admin,
+          box.copyWith(pictureIntervalMinutes: minutes),
+        );
+        expect(saved.pictureIntervalMinutes, minutes);
+      }
+    });
+
     test('making a box private ends the status streams', () async {
       final statuses = StreamIterator(
         endpoints.stream.watchStatus(sessionBuilder, 'garden'),
@@ -204,10 +224,6 @@ void main() {
         (
           AppSettings(keepHourlyDays: -1),
           InputProblem.keepHourlyDaysOutOfRange,
-        ),
-        (
-          AppSettings(pictureIntervalMinutes: -1),
-          InputProblem.pictureIntervalOutOfRange,
         ),
         (
           AppSettings(motionPictureSeconds: 0),

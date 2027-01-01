@@ -325,8 +325,11 @@ The film has at most one picture from every 5 minutes, so it is smoothest when p
 are taken that often. Of older days, only one picture per hour is kept unless you change
 that under **Settings**, and then the film is short.
 
-To leave this part out for a box, choose **Edit box** on the admin page and turn off
-**Show “Day by day”**.
+Choose **Edit box** on the admin page to change this for a box:
+
+- **Show “Day by day”**: turn it off to leave this part out.
+- **Take pictures regularly**: choose the time between pictures, or turn it off to only
+  take pictures when something moves.
 
 ## Get alerts by email
 

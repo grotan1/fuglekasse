@@ -407,7 +407,7 @@ class EnglishTexts extends Texts {
   @override
   String get settingsIntro => 'The settings apply to all cameras.';
   @override
-  String get whenToTakePictures => 'When should pictures be taken?';
+  String get picturesOfMovement => 'Pictures of movement';
   @override
   String get takeRegularly => 'Take pictures regularly';
   @override

@@ -4,7 +4,6 @@ import '../birdhouses/birdhouse_access.dart';
 import '../generated/protocol.dart';
 import '../pictures/picture_address.dart';
 import '../pictures/picture_store.dart';
-import '../settings/settings_store.dart';
 import 'activity.dart';
 
 /// Earlier days in a box, for visitors.
@@ -73,10 +72,9 @@ class HistoryEndpoint extends Endpoint {
         snapshots,
         start: start,
         now: now,
-        regularPictures: switch (await loadSettings(session)) {
-          AppSettings(:final pictureIntervalMinutes) =>
-            pictureIntervalMinutes > 0 && pictureIntervalMinutes <= 60,
-        },
+        regularPictures:
+            birdhouse.pictureIntervalMinutes > 0 &&
+            birdhouse.pictureIntervalMinutes <= 60,
       ),
       watchedMovement: camera.motionEnabled || events.isNotEmpty,
       frames: [

@@ -19,7 +19,6 @@ abstract class AppSettings
     implements _isc.SerializableModel, _isc.ProtocolSerialization {
   AppSettings._({
     this.id,
-    int? pictureIntervalMinutes,
     int? motionPictureSeconds,
     int? keepAllDays,
     this.keepHourlyDays,
@@ -32,8 +31,7 @@ abstract class AppSettings
     this.smtpUsername,
     _i64araq6.AlertLanguage? alertLanguage,
     int? diskAlertGigabytes,
-  }) : pictureIntervalMinutes = pictureIntervalMinutes ?? 5,
-       motionPictureSeconds = motionPictureSeconds ?? 60,
+  }) : motionPictureSeconds = motionPictureSeconds ?? 60,
        keepAllDays = keepAllDays ?? 14,
        smtpPort = smtpPort ?? 587,
        smtpSecurity = smtpSecurity ?? _igo1cnot.MailSecurity.startTls,
@@ -42,7 +40,6 @@ abstract class AppSettings
 
   factory AppSettings({
     int? id,
-    int? pictureIntervalMinutes,
     int? motionPictureSeconds,
     int? keepAllDays,
     int? keepHourlyDays,
@@ -60,8 +57,6 @@ abstract class AppSettings
   factory AppSettings.fromJson(Map<String, dynamic> jsonSerialization) {
     return AppSettings(
       id: jsonSerialization['id'] as int?,
-      pictureIntervalMinutes:
-          jsonSerialization['pictureIntervalMinutes'] as int?,
       motionPictureSeconds: jsonSerialization['motionPictureSeconds'] as int?,
       keepAllDays: jsonSerialization['keepAllDays'] as int?,
       keepHourlyDays: jsonSerialization['keepHourlyDays'] as int?,
@@ -89,10 +84,6 @@ abstract class AppSettings
   /// database or if it has been fetched from the database. Otherwise,
   /// the id will be null.
   int? id;
-
-  /// Minutes between two pictures from the same camera. With 0, pictures are
-  /// only taken when something moves.
-  int pictureIntervalMinutes;
 
   /// The shortest time between two pictures of movement.
   int motionPictureSeconds;
@@ -133,7 +124,6 @@ abstract class AppSettings
   @_isc.useResult
   AppSettings copyWith({
     int? id,
-    int? pictureIntervalMinutes,
     int? motionPictureSeconds,
     int? keepAllDays,
     int? keepHourlyDays,
@@ -152,7 +142,6 @@ abstract class AppSettings
     return {
       '__className__': 'AppSettings',
       if (id != null) 'id': id,
-      'pictureIntervalMinutes': pictureIntervalMinutes,
       'motionPictureSeconds': motionPictureSeconds,
       'keepAllDays': keepAllDays,
       if (keepHourlyDays != null) 'keepHourlyDays': keepHourlyDays,
@@ -173,7 +162,6 @@ abstract class AppSettings
     return {
       '__className__': 'AppSettings',
       if (id != null) 'id': id,
-      'pictureIntervalMinutes': pictureIntervalMinutes,
       'motionPictureSeconds': motionPictureSeconds,
       'keepAllDays': keepAllDays,
       if (keepHourlyDays != null) 'keepHourlyDays': keepHourlyDays,
@@ -200,7 +188,6 @@ class _Undefined {}
 class _AppSettingsImpl extends AppSettings {
   _AppSettingsImpl({
     int? id,
-    int? pictureIntervalMinutes,
     int? motionPictureSeconds,
     int? keepAllDays,
     int? keepHourlyDays,
@@ -215,7 +202,6 @@ class _AppSettingsImpl extends AppSettings {
     int? diskAlertGigabytes,
   }) : super._(
          id: id,
-         pictureIntervalMinutes: pictureIntervalMinutes,
          motionPictureSeconds: motionPictureSeconds,
          keepAllDays: keepAllDays,
          keepHourlyDays: keepHourlyDays,
@@ -236,7 +222,6 @@ class _AppSettingsImpl extends AppSettings {
   @override
   AppSettings copyWith({
     Object? id = _Undefined,
-    int? pictureIntervalMinutes,
     int? motionPictureSeconds,
     int? keepAllDays,
     Object? keepHourlyDays = _Undefined,
@@ -252,8 +237,6 @@ class _AppSettingsImpl extends AppSettings {
   }) {
     return AppSettings(
       id: id is int? ? id : this.id,
-      pictureIntervalMinutes:
-          pictureIntervalMinutes ?? this.pictureIntervalMinutes,
       motionPictureSeconds: motionPictureSeconds ?? this.motionPictureSeconds,
       keepAllDays: keepAllDays ?? this.keepAllDays,
       keepHourlyDays: keepHourlyDays is int?

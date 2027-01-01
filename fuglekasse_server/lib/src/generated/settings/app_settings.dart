@@ -20,7 +20,6 @@ abstract class AppSettings
     implements _is.TableRow<int?>, _is.ProtocolSerialization {
   AppSettings._({
     this.id,
-    int? pictureIntervalMinutes,
     int? motionPictureSeconds,
     int? keepAllDays,
     this.keepHourlyDays,
@@ -35,8 +34,7 @@ abstract class AppSettings
     _i64araq6.AlertLanguage? alertLanguage,
     int? diskAlertGigabytes,
     this.movingPicturesFrom,
-  }) : pictureIntervalMinutes = pictureIntervalMinutes ?? 5,
-       motionPictureSeconds = motionPictureSeconds ?? 60,
+  }) : motionPictureSeconds = motionPictureSeconds ?? 60,
        keepAllDays = keepAllDays ?? 14,
        smtpPort = smtpPort ?? 587,
        smtpSecurity = smtpSecurity ?? _igo1cnot.MailSecurity.startTls,
@@ -45,7 +43,6 @@ abstract class AppSettings
 
   factory AppSettings({
     int? id,
-    int? pictureIntervalMinutes,
     int? motionPictureSeconds,
     int? keepAllDays,
     int? keepHourlyDays,
@@ -65,8 +62,6 @@ abstract class AppSettings
   factory AppSettings.fromJson(Map<String, dynamic> jsonSerialization) {
     return AppSettings(
       id: jsonSerialization['id'] as int?,
-      pictureIntervalMinutes:
-          jsonSerialization['pictureIntervalMinutes'] as int?,
       motionPictureSeconds: jsonSerialization['motionPictureSeconds'] as int?,
       keepAllDays: jsonSerialization['keepAllDays'] as int?,
       keepHourlyDays: jsonSerialization['keepHourlyDays'] as int?,
@@ -98,10 +93,6 @@ abstract class AppSettings
 
   @override
   int? id;
-
-  /// Minutes between two pictures from the same camera. With 0, pictures are
-  /// only taken when something moves.
-  int pictureIntervalMinutes;
 
   /// The shortest time between two pictures of movement.
   int motionPictureSeconds;
@@ -151,7 +142,6 @@ abstract class AppSettings
   @_is.useResult
   AppSettings copyWith({
     int? id,
-    int? pictureIntervalMinutes,
     int? motionPictureSeconds,
     int? keepAllDays,
     int? keepHourlyDays,
@@ -172,7 +162,6 @@ abstract class AppSettings
     return {
       '__className__': 'AppSettings',
       if (id != null) 'id': id,
-      'pictureIntervalMinutes': pictureIntervalMinutes,
       'motionPictureSeconds': motionPictureSeconds,
       'keepAllDays': keepAllDays,
       if (keepHourlyDays != null) 'keepHourlyDays': keepHourlyDays,
@@ -195,7 +184,6 @@ abstract class AppSettings
     return {
       '__className__': 'AppSettings',
       if (id != null) 'id': id,
-      'pictureIntervalMinutes': pictureIntervalMinutes,
       'motionPictureSeconds': motionPictureSeconds,
       'keepAllDays': keepAllDays,
       if (keepHourlyDays != null) 'keepHourlyDays': keepHourlyDays,
@@ -244,7 +232,6 @@ class _Undefined {}
 class _AppSettingsImpl extends AppSettings {
   _AppSettingsImpl({
     int? id,
-    int? pictureIntervalMinutes,
     int? motionPictureSeconds,
     int? keepAllDays,
     int? keepHourlyDays,
@@ -261,7 +248,6 @@ class _AppSettingsImpl extends AppSettings {
     String? movingPicturesFrom,
   }) : super._(
          id: id,
-         pictureIntervalMinutes: pictureIntervalMinutes,
          motionPictureSeconds: motionPictureSeconds,
          keepAllDays: keepAllDays,
          keepHourlyDays: keepHourlyDays,
@@ -284,7 +270,6 @@ class _AppSettingsImpl extends AppSettings {
   @override
   AppSettings copyWith({
     Object? id = _Undefined,
-    int? pictureIntervalMinutes,
     int? motionPictureSeconds,
     int? keepAllDays,
     Object? keepHourlyDays = _Undefined,
@@ -302,8 +287,6 @@ class _AppSettingsImpl extends AppSettings {
   }) {
     return AppSettings(
       id: id is int? ? id : this.id,
-      pictureIntervalMinutes:
-          pictureIntervalMinutes ?? this.pictureIntervalMinutes,
       motionPictureSeconds: motionPictureSeconds ?? this.motionPictureSeconds,
       keepAllDays: keepAllDays ?? this.keepAllDays,
       keepHourlyDays: keepHourlyDays is int?
@@ -330,12 +313,6 @@ class _AppSettingsImpl extends AppSettings {
 
 class AppSettingsUpdateTable extends _is.UpdateTable<AppSettingsTable> {
   AppSettingsUpdateTable(super.table);
-
-  _is.ColumnValue<int, int> pictureIntervalMinutes(int value) =>
-      _is.ColumnValue(
-        table.pictureIntervalMinutes,
-        value,
-      );
 
   _is.ColumnValue<int, int> motionPictureSeconds(int value) => _is.ColumnValue(
     table.motionPictureSeconds,
@@ -418,11 +395,6 @@ class AppSettingsUpdateTable extends _is.UpdateTable<AppSettingsTable> {
 class AppSettingsTable extends _is.Table<int?> {
   AppSettingsTable({super.tableRelation}) : super(tableName: 'app_settings') {
     updateTable = AppSettingsUpdateTable(this);
-    pictureIntervalMinutes = _is.ColumnInt(
-      'pictureIntervalMinutes',
-      this,
-      hasDefault: true,
-    );
     motionPictureSeconds = _is.ColumnInt(
       'motionPictureSeconds',
       this,
@@ -491,10 +463,6 @@ class AppSettingsTable extends _is.Table<int?> {
 
   late final AppSettingsUpdateTable updateTable;
 
-  /// Minutes between two pictures from the same camera. With 0, pictures are
-  /// only taken when something moves.
-  late final _is.ColumnInt pictureIntervalMinutes;
-
   /// The shortest time between two pictures of movement.
   late final _is.ColumnInt motionPictureSeconds;
 
@@ -538,7 +506,6 @@ class AppSettingsTable extends _is.Table<int?> {
   @override
   List<_is.Column> get columns => [
     id,
-    pictureIntervalMinutes,
     motionPictureSeconds,
     keepAllDays,
     keepHourlyDays,

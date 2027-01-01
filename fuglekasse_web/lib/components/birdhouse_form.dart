@@ -24,6 +24,12 @@ class BirdhouseForm extends StatefulComponent {
 class _BirdhouseFormState extends State<BirdhouseForm> {
   late Birdhouse _box = component.box ?? Birdhouse(name: '', slug: '');
   late var _ownSlug = component.box != null;
+  late var _regular = _box.pictureIntervalMinutes > 0;
+  // Suggests the normal interval if it is turned on again.
+  late var _interval = switch (_box.pictureIntervalMinutes) {
+    0 => '${Birdhouse(name: '', slug: '').pictureIntervalMinutes}',
+    final minutes => '$minutes',
+  };
   var _busy = false;
   Message? _error;
 
@@ -39,7 +45,14 @@ class _BirdhouseFormState extends State<BirdhouseForm> {
       .replaceAll(RegExp('[^a-z0-9]+'), '-')
       .replaceAll(RegExp(r'^-|-$'), '');
 
-  Future<void> _save() => _run(() => api.admin.saveBirdhouse(_box), failed: (texts) => texts.boxNotSaved);
+  Future<void> _save() => _run(() {
+    final interval = _regular ? int.tryParse(_interval.trim()) : 0;
+    // The server takes 0 for turned off, and that is done with the checkbox.
+    if (interval == null || (_regular && interval == 0)) {
+      throw InvalidInputException(problem: InputProblem.pictureIntervalOutOfRange, lowest: 1, highest: 1440);
+    }
+    return api.admin.saveBirdhouse(_box.copyWith(pictureIntervalMinutes: interval));
+  }, failed: (texts) => texts.boxNotSaved);
 
   Future<void> _remove(Birdhouse box) async {
     if (!web.window.confirm(context.texts.confirmDeleteBox(box.name))) {
@@ -131,6 +144,19 @@ class _BirdhouseFormState extends State<BirdhouseForm> {
           value: _box.showDayByDay,
           onChange: (value) => setState(() => _box = _box.copyWith(showDayByDay: value)),
         ),
+        CheckField(
+          name: texts.takeRegularly,
+          hint: texts.takeRegularlyHint,
+          value: _regular,
+          onChange: (value) => setState(() => _regular = value),
+        ),
+        if (_regular)
+          NumberField(
+            name: texts.timeBetween,
+            unit: texts.minutes,
+            value: _interval,
+            onInput: (value) => _interval = value,
+          ),
         if (_error case final error?) p(classes: 'error', attributes: {'role': 'alert'}, [.text(error(texts))]),
         div(classes: 'choices', [
           button(type: ButtonType.submit, disabled: _busy, [

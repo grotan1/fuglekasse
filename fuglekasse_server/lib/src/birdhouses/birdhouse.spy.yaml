@@ -11,6 +11,9 @@ fields:
   ### Whether visitors can look back at earlier days, with a time-lapse and a
   ### chart of the movement.
   showDayByDay: bool, default=true
+  ### Minutes between two pictures from the same camera. With 0, pictures are
+  ### only taken when something moves.
+  pictureIntervalMinutes: int, default=5
   ### A rough area. Never the exact location.
   area: String?
 indexes:

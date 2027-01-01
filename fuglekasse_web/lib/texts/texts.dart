@@ -289,7 +289,7 @@ abstract class Texts {
   // The settings
 
   String get settingsIntro;
-  String get whenToTakePictures;
+  String get picturesOfMovement;
   String get takeRegularly;
   String get takeRegularlyHint;
   String get timeBetween;

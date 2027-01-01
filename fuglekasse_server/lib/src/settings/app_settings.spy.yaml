@@ -2,9 +2,6 @@
 class: AppSettings
 table: app_settings
 fields:
-  ### Minutes between two pictures from the same camera. With 0, pictures are
-  ### only taken when something moves.
-  pictureIntervalMinutes: int, default=5
   ### The shortest time between two pictures of movement.
   motionPictureSeconds: int, default=60
   ### All pictures are kept for this many days.
