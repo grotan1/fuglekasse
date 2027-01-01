@@ -187,16 +187,18 @@ class _DayViewState extends State<DayView> {
     }
     final frames = history.frames;
     return [
-      if (frames.isEmpty)
-        p(classes: 'message', [.text(texts.noPicturesThisDay)])
-      else
-        TimeLapse(
-          frames: frames,
-          index: _index,
-          playing: _playing,
-          onSeek: (index) => setState(() => _index = index),
-          onPlaying: (playing) => setState(() => _playing = playing),
-        ),
+      div(classes: 'panel', [
+        if (frames.isEmpty)
+          p(classes: 'muted', [.text(texts.noPicturesThisDay)])
+        else
+          TimeLapse(
+            frames: frames,
+            index: _index,
+            playing: _playing,
+            onSeek: (index) => setState(() => _index = index),
+            onPlaying: (playing) => setState(() => _playing = playing),
+          ),
+      ]),
       div(classes: 'panel', [
         if (history.watchedMovement)
           ActivityChart(
