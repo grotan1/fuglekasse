@@ -432,6 +432,32 @@ GitHub runs the tests first, and makes no image if they fail. Then it writes the
 release page, with the first line of each commit since the last version, and what is
 new in the packages from Debian. The text can be changed there afterwards.
 
+### Keep the libraries up to date
+
+Dependabot looks for new versions once a month, and opens pull requests against `dev`.
+GitHub runs the tests on each and tries to build the image. What it looks for, and what
+it cannot see, is in [dependabot.yml](.github/dependabot.yml).
+
+An update of Serverpod also needs new generated code, and often a database migration.
+Get the branch of the pull request and do this before it is merged:
+
+```bash
+dart pub global activate serverpod_cli 4.2.0 # The version in the pull request
+cd fuglekasse_server
+serverpod generate
+serverpod create-migration
+```
+
+Fixes for known security holes come at once, and always against `main`. After merging
+one, bring it to `dev` too, or the next release cannot be made:
+
+```bash
+git switch dev
+git pull
+git merge origin/main
+git push
+```
+
 ## Languages
 
 The web page starts in the language of the visitor's browser, or in English if it
