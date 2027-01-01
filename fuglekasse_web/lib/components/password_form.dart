@@ -74,7 +74,9 @@ class _PasswordFormState extends State<PasswordForm> {
           p(classes: 'error', attributes: {'role': 'alert'}, [.text(error(texts))])
         else if (_changes > 0 && !_busy)
           p(classes: 'online', attributes: {'role': 'status'}, [.text(texts.passwordChanged)]),
-        button(type: ButtonType.submit, disabled: _busy, [.text(_busy ? texts.saving : texts.changePassword)]),
+        div(classes: 'choices', [
+          button(type: ButtonType.submit, disabled: _busy, [.text(_busy ? texts.saving : texts.changePassword)]),
+        ]),
       ],
     );
   }

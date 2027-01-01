@@ -23,38 +23,16 @@ class _Pages extends StatelessComponent {
   Component build(BuildContext context) {
     final texts = context.texts;
     return Router(
-      errorBuilder: (context, state) => main_([
-        p(classes: 'message', [
-          .text('${texts.noSuchPage} '),
-          Link(to: '/', child: .text(texts.toTheBoxes)),
+      errorBuilder: (context, state) => _frame(
+        texts,
+        .fragment([
+          h1([.text(texts.noSuchPage)]),
+          p([Link(to: '/', child: .text(texts.toTheBoxes))]),
         ]),
-      ]),
+      ),
       routes: [
         ShellRoute(
-          builder: (context, state, child) => .fragment([
-            header([
-              Link(
-                to: '/',
-                classes: 'brand',
-                child: .fragment([
-                  img(src: 'icon.svg', alt: '', width: 36, height: 36),
-                  .text('Fuglekasse'),
-                ]),
-              ),
-              const LanguageChoice(),
-            ]),
-            main_([child]),
-            footer([
-              div([
-                p([.text('© ${DateTime.now().year} Fuglekasse - ${texts.allRightsReserved}')]),
-                p([.text(texts.madeBy('Geir Rune Grøtan'))]),
-              ]),
-              div(classes: 'links', [
-                a(href: 'https://github.com/grotan1/fuglekasse', [.text(texts.sourceCode)]),
-                Link(to: '/admin', child: .text(texts.manage)),
-              ]),
-            ]),
-          ]),
+          builder: (context, state, child) => _frame(texts, child),
           routes: [
             Route(path: '/', title: 'Fuglekasse', builder: (context, state) => const HomePage()),
             Route(
@@ -83,4 +61,30 @@ class _Pages extends StatelessComponent {
       ],
     );
   }
+
+  /// What is the same on every page, around [child].
+  static Component _frame(Texts texts, Component child) => .fragment([
+    header([
+      Link(
+        to: '/',
+        classes: 'brand',
+        child: .fragment([
+          img(src: 'icon.svg', alt: '', width: 36, height: 36),
+          .text('Fuglekasse'),
+        ]),
+      ),
+      const LanguageChoice(),
+    ]),
+    main_([child]),
+    footer([
+      div([
+        p([.text('© ${DateTime.now().year} Fuglekasse - ${texts.allRightsReserved}')]),
+        p([.text(texts.madeBy('Geir Rune Grøtan'))]),
+      ]),
+      div(classes: 'links', [
+        a(href: 'https://github.com/grotan1/fuglekasse', [.text(texts.sourceCode)]),
+        Link(to: '/admin', child: .text(texts.manage)),
+      ]),
+    ]),
+  ]);
 }

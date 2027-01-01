@@ -40,7 +40,7 @@ class EnglishTexts extends Texts {
   String get noContactTrying => 'Cannot reach the server. Trying again…';
 
   @override
-  String get noSuchPage => 'This page does not exist.';
+  String get noSuchPage => 'This page does not exist';
   @override
   String get toTheBoxes => 'Go to the bird boxes';
   @override

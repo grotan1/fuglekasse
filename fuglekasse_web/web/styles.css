@@ -6,9 +6,31 @@
   --muted: light-dark(#5d6860, #a3ada6);
   --accent: light-dark(#2f6b4f, #7cc4a0);
   --border: light-dark(#dcd9cf, #38403b);
-  --error: light-dark(#a3261b, #ff9d92);
+  /* Behind white text, and on a black background. */
+  --red: #a3261b;
+  --light-red: #ff9d92;
+  --error: light-dark(var(--red), var(--light-red));
   /* Bars in charts. Stronger than the accent, to stand out from the gray. */
   --bar: light-dark(#1e8053, #35a672);
+  /* Behind white text and drawings on top of pictures. */
+  --shade: #000a;
+
+  /* All text has one of these sizes, or the normal one. */
+  --title: 1.75rem;
+  --heading: 1.15rem;
+  --subheading: 1.05rem;
+  --small: .85rem;
+  --tiny: .7rem;
+
+  /* All corners are one of these, or round. */
+  --card-corner: .75rem;
+  --corner: .5rem;
+  --small-corner: .25rem;
+
+  /* The height of a button and a field. */
+  --control: 2.625rem;
+
+  accent-color: var(--accent);
 }
 
 * { box-sizing: border-box; }
@@ -31,10 +53,12 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 
 header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; }
 
-.language {
-  padding: .4rem .5rem;
+/* Choices that are not in a form. */
+.language, .pick input, .pick select {
+  height: var(--control);
+  padding: 0 .5rem;
   border: 1px solid var(--border);
-  border-radius: .5rem;
+  border-radius: var(--corner);
   background: var(--surface);
   color: var(--text);
   font: inherit;
@@ -44,14 +68,16 @@ header { display: flex; flex-wrap: wrap; align-items: center; justify-content: s
   display: inline-flex;
   align-items: center;
   gap: .5rem;
-  font-size: 1.15rem;
+  font-size: var(--heading);
   font-weight: 700;
   color: var(--accent);
   text-decoration: none;
 }
 
-h1 { margin: 0 0 .25rem; font-size: 1.75rem; line-height: 1.2; }
-h2 { margin: 0; font-size: 1.15rem; }
+h1 { margin: 0 0 .25rem; font-size: var(--title); line-height: 1.2; }
+h2, .camera-form h4 { margin: 0; font-size: var(--heading); }
+h3 { margin: 0; font-size: var(--subheading); }
+small { font-size: var(--small); }
 p { margin: .25rem 0; }
 .muted { color: var(--muted); }
 .online { color: var(--accent); }
@@ -63,19 +89,20 @@ footer {
   gap: .5rem 2rem;
   margin-top: 2rem;
   border-top: 1px solid var(--border);
-  font-size: .9rem;
+  font-size: var(--small);
   color: var(--muted);
 }
 footer p { margin: 0; }
 footer .links { display: flex; flex-wrap: wrap; align-items: start; gap: .5rem 1.5rem; }
-h3, h4 { margin: 0; font-size: 1rem; }
 .message { padding: 2rem 0; color: var(--muted); }
 
 button {
-  padding: .5rem 1rem;
+  --fill: var(--accent);
+  /* As high as one with a border. */
+  padding: calc(.5rem + 1px) 1rem;
   border: 0;
-  border-radius: .5rem;
-  background: var(--accent);
+  border-radius: var(--corner);
+  background: var(--fill);
   color: var(--background);
   font: inherit;
   cursor: pointer;
@@ -83,8 +110,22 @@ button {
 
 button.plain.danger { margin-left: auto; border-color: var(--error); color: var(--error); }
 button:disabled { opacity: .5; cursor: default; }
-button.plain { background: none; border: 1px solid var(--border); color: var(--text); }
+button.plain { padding: .5rem 1rem; background: none; border: 1px solid var(--border); color: var(--text); }
 button[aria-pressed=true] { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+button svg { display: block; width: 1.25rem; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Not on a phone, where it would stay after a tap. */
+@media (hover: hover) {
+  button:enabled:hover { --fill: color-mix(in srgb, var(--accent), var(--text) 20%); }
+  button.plain:enabled:hover { border-color: var(--accent); }
+  button.plain.danger:enabled:hover { border-color: var(--error); background: color-mix(in srgb, var(--error) 12%, transparent); }
+  button.tab:enabled:hover { color: var(--text); }
+  .boxes a:hover { border-color: var(--accent); }
+  .icon:hover { background: #333c; }
+  .thumbnails button:hover img { outline: 2px solid var(--accent); }
+  .thumbnails .icon:hover { background: var(--red); }
+  .strip button:hover { opacity: 1; }
+}
 
 .row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem 1rem; }
 .choices { display: flex; flex-wrap: wrap; gap: .5rem; }
@@ -93,7 +134,7 @@ button[aria-pressed=true] { border-color: var(--accent); color: var(--accent); f
   margin: 1rem 0;
   padding: 1rem;
   border: 1px solid var(--border);
-  border-radius: .75rem;
+  border-radius: var(--card-corner);
   background: var(--surface);
 }
 
@@ -107,7 +148,7 @@ form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
   width: 100%;
   padding: .5rem;
   border: 1px solid var(--muted);
-  border-radius: .5rem;
+  border-radius: var(--corner);
   background: var(--background);
   color: var(--text);
   font: inherit;
@@ -117,16 +158,17 @@ form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
 
 .check { display: flex; gap: .5rem; align-items: baseline; }
 .check small { display: block; }
-.help { padding: .75rem 1rem; border-radius: .5rem; background: var(--background); font-size: .9rem; }
+.help { padding: .75rem 1rem; border-radius: var(--corner); background: var(--background); font-size: var(--small); }
 .help ol { margin: .5rem 0 0; padding-left: 1.25rem; }
-.help pre { margin: .5rem 0; padding: .5rem .75rem; overflow-x: auto; border: 1px solid var(--border); border-radius: .5rem; background: var(--surface); }
+.help pre { margin: .5rem 0; padding: .5rem .75rem; overflow-x: auto; border: 1px solid var(--border); border-radius: var(--corner); background: var(--surface); }
 .number input { width: 6rem; }
 fieldset { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; min-width: 0; margin: 0; padding: 1rem 0 0; border: 0; border-top: 1px solid var(--border); }
-legend { float: left; width: 100%; padding: 0; font-size: 1.05rem; font-weight: 600; }
+legend { float: left; width: 100%; padding: 0; font-size: var(--subheading); font-weight: 700; }
 /* The cameras of a box, drawn as something inside it. */
-.inside { margin: 1rem 0 0 1rem; padding: 1rem; border-left: 3px solid var(--accent); border-radius: 0 .5rem .5rem 0; background: var(--background); }
+.inside { margin: 1rem 0 0 1rem; padding: 1rem; border-left: 3px solid var(--accent); border-radius: 0 var(--corner) var(--corner) 0; background: var(--background); }
 .inside .field input, .inside .field select { background: var(--surface); }
-.inside h3 { color: var(--muted); font-size: .9rem; }
+.inside h3 { color: var(--muted); font-size: var(--small); }
+.inside p + button { margin-top: .5rem; }
 .camera { margin: .75rem 0; }
 .camera-form { margin-top: .75rem; }
 .camera + .camera, .camera + .camera-form, .camera-form + .camera { padding-top: .75rem; border-top: 1px solid var(--border); }
@@ -137,7 +179,7 @@ legend { float: left; width: 100%; padding: 0; font-size: 1.05rem; font-weight: 
 .tabs { display: flex; gap: 1.5rem; margin: 1rem 0; border-bottom: 1px solid var(--border); }
 button.tab { margin-bottom: -1px; padding: .5rem 0; border-bottom: 3px solid transparent; border-radius: 0; background: none; color: var(--muted); }
 button.tab[aria-pressed=true] { border-color: var(--accent); color: var(--accent); }
-.test-result img { width: 100%; max-width: 30rem; border-radius: .5rem; }
+.test-result img { width: 100%; max-width: 30rem; border-radius: var(--corner); }
 
 .boxes {
   display: grid;
@@ -153,7 +195,7 @@ button.tab[aria-pressed=true] { border-color: var(--accent); color: var(--accent
   height: 100%;
   padding: 1rem;
   border: 1px solid var(--border);
-  border-radius: .75rem;
+  border-radius: var(--card-corner);
   background: var(--surface);
   text-decoration: none;
 }
@@ -162,22 +204,23 @@ button.tab[aria-pressed=true] { border-color: var(--accent); color: var(--accent
   position: relative;
   margin-bottom: .75rem;
   overflow: hidden;
-  border-radius: .5rem;
+  border-radius: var(--corner);
   background: #000;
   aspect-ratio: 16 / 9;
 }
 
+/* Nothing to show yet. The text says why. */
+.cover.empty { display: grid; place-items: center; background: var(--background); }
+.cover.empty .badge { position: static; background: none; color: var(--muted); }
 .cover .player { margin: 0; border-radius: 0; }
 .cover .player video { object-fit: cover; }
 .cover img { display: block; width: 100%; height: 100%; object-fit: cover; }
-
-.boxes a:hover { border-color: var(--accent); }
 
 .player {
   position: relative;
   margin: 1rem 0;
   overflow: hidden;
-  border-radius: .75rem;
+  border-radius: var(--card-corner);
   background: #000;
 }
 
@@ -187,10 +230,10 @@ button.tab[aria-pressed=true] { border-color: var(--accent); color: var(--accent
    one. It is kept away from the badge and the buttons of the big video. */
 .screen { position: relative; margin: 1rem 0; }
 .screen .player { margin: 0; }
-.small { position: absolute; z-index: 1; top: .75rem; right: .75rem; width: 30%; border-radius: .5rem; box-shadow: 0 0 0 2px #fffc, 0 .25rem 1rem #0008; }
+.small { position: absolute; z-index: 1; top: .75rem; right: .75rem; width: 30%; border-radius: var(--corner); box-shadow: 0 0 0 2px #fffc, 0 .25rem 1rem #0008; }
 .small .player { border-radius: inherit; }
 .small > button { position: absolute; inset: 0; padding: 0; border-radius: inherit; background: none; }
-.small .badge { top: .25rem; left: .25rem; max-width: calc(100% - .5rem); font-size: .7rem; }
+.small .badge { top: .25rem; left: .25rem; max-width: calc(100% - .5rem); font-size: var(--tiny); }
 .small .badge.live { display: none; }
 /* In a row in the corner, with the one for fullscreen last. */
 .controls { position: absolute; right: 3.75rem; bottom: .75rem; display: flex; gap: .5rem; }
@@ -202,9 +245,7 @@ button.tab[aria-pressed=true] { border-color: var(--accent); color: var(--accent
 .offline img { opacity: .6; }
 .offline .message { padding: 4rem 1rem; text-align: center; color: #ccc; }
 
-.icon { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; padding: 0; border-radius: 50%; background: #0009; color: #fff; }
-.icon:hover { background: #333c; }
-.icon svg { width: 1.25rem; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.icon { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; padding: 0; border-radius: 50%; background: var(--shade); color: #fff; }
 
 .badge {
   position: absolute;
@@ -212,30 +253,29 @@ button.tab[aria-pressed=true] { border-color: var(--accent); color: var(--accent
   left: .75rem;
   padding: .15rem .6rem;
   border-radius: 1rem;
-  background: #000a;
+  background: var(--shade);
   color: #fff;
-  font-size: .85rem;
+  font-size: var(--small);
 }
 
-.badge.live { background: #b3261e; }
+.badge.live { background: var(--red); }
 
 /* A day as a time-lapse, with a chart of the movement beside it. */
 .day { margin: 2rem 0; }
 .day .pick, .day .pick div { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
 .day .pick div { flex-wrap: nowrap; }
-.day .pick button { padding: .5rem .75rem; }
-.day .pick input, .day .pick select { padding: .45rem .5rem; border: 1px solid var(--border); border-radius: .5rem; background: var(--surface); color: var(--text); font: inherit; }
+.day .pick button { height: var(--control); padding: 0 .75rem; }
 .day .parts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(22rem, 100%), 1fr)); gap: 1rem; margin: 1rem 0; }
 .day .parts.changing { opacity: .5; }
 .day .panel { margin: 0; }
 .lapse .player { margin: 0; }
 .lapse .message { padding: 0; }
 .seek { display: flex; align-items: center; gap: .75rem; margin-top: .5rem; }
-.seek .icon { flex: none; background: var(--accent); color: var(--background); }
-.seek input { flex: 1; min-width: 0; accent-color: var(--accent); }
+.seek .icon { flex: none; background: var(--fill); color: var(--background); }
+.seek input { flex: 1; min-width: 0; }
 
-.chart { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .25rem .5rem; margin: 2.5rem 0 .75rem; color: var(--muted); font-size: .8rem; line-height: 1; font-variant-numeric: tabular-nums; }
-.chart .scale { display: flex; flex-direction: column; justify-content: space-between; margin: -.4rem 0; text-align: right; }
+.chart { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .25rem .5rem; margin: 2.5rem 0 .75rem; color: var(--muted); font-size: var(--small); line-height: 1; font-variant-numeric: tabular-nums; }
+.chart .scale { display: flex; flex-direction: column; justify-content: space-between; margin: -.5em 0; text-align: right; }
 /* The lines at the top and in the middle. The one at the bottom is darker. */
 .chart .plot { display: flex; height: 9rem; border-bottom: 1px solid var(--muted); background: linear-gradient(var(--border), var(--border)) 0 0 / 100% 1px no-repeat, linear-gradient(var(--border), var(--border)) 0 50% / 100% 1px no-repeat; }
 .chart .plot > * { position: relative; flex: 1 1 0; min-width: 0; height: 100%; padding: 0; border-radius: 0; background: none; color: var(--text); }
@@ -243,16 +283,16 @@ button.tab[aria-pressed=true] { border-color: var(--accent); color: var(--accent
 .chart .plot > .unknown { background: var(--border); opacity: .6; }
 .chart .plot button:hover .bar, .chart .plot button:focus-visible .bar { filter: brightness(1.2); }
 .chart .plot button:focus-visible { outline-offset: -1px; }
-.chart .bar { position: absolute; bottom: 0; left: 50%; width: min(100% - 2px, 1.5rem); min-height: 2px; border-radius: 4px 4px 0 0; background: var(--bar); transform: translateX(-50%); }
-.chart .tip { position: absolute; z-index: 1; bottom: calc(100% + .25rem); left: 50%; display: none; padding: .4rem .6rem; border: 1px solid var(--border); border-radius: .4rem; background: var(--background); white-space: nowrap; pointer-events: none; transform: translateX(-50%); }
-.chart .tip strong { margin-right: .4rem; font-size: .95rem; }
+.chart .bar { position: absolute; bottom: 0; left: 50%; width: min(100% - 2px, 1.5rem); min-height: 2px; border-radius: var(--small-corner) var(--small-corner) 0 0; background: var(--bar); transform: translateX(-50%); }
+.chart .tip { position: absolute; z-index: 1; bottom: calc(100% + .25rem); left: 50%; display: none; padding: .4rem .6rem; border: 1px solid var(--border); border-radius: var(--corner); background: var(--background); white-space: nowrap; pointer-events: none; transform: translateX(-50%); }
+.chart .tip strong { margin-right: .4rem; font-size: 1rem; }
 .chart .plot > :hover .tip, .chart .plot > :focus-visible .tip { display: block; }
 /* Kept inside the window at both ends. */
 .chart .plot > :nth-child(-n+4) .tip { left: 0; transform: none; }
 .chart .plot > :nth-last-child(-n+4) .tip { right: 0; left: auto; transform: none; }
 .chart .clock { display: flex; grid-column: 2; }
 .chart .clock span { flex: 1 1 0; width: 0; overflow: visible; white-space: nowrap; }
-.day details { font-size: .9rem; }
+.day details { font-size: var(--small); }
 .day summary { cursor: pointer; color: var(--muted); }
 .day table { width: 100%; margin-top: .5rem; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 .day th, .day td { padding: .25rem 0; border-bottom: 1px solid var(--border); text-align: left; font-weight: normal; }
@@ -275,9 +315,8 @@ button.tab[aria-pressed=true] { border-color: var(--accent); color: var(--accent
 .thumbnails.changing { opacity: .5; pointer-events: none; }
 .thumbnails li { position: relative; }
 .thumbnails button { display: block; width: 100%; padding: 0; background: none; color: var(--muted); }
-.thumbnails img { display: block; width: 100%; border-radius: .5rem; background: #000; aspect-ratio: 16 / 9; object-fit: cover; }
-.thumbnails .icon { position: absolute; top: .25rem; right: .25rem; display: grid; width: 2rem; height: 2rem; background: #0009; color: #fff; }
-.thumbnails .icon:hover { background: #a3261b; }
+.thumbnails img { display: block; width: 100%; border-radius: var(--corner); background: #000; aspect-ratio: 16 / 9; object-fit: cover; }
+.thumbnails .icon { position: absolute; top: .25rem; right: .25rem; display: grid; width: 2rem; height: 2rem; background: var(--shade); color: #fff; }
 .thumbnails .icon svg { width: 1rem; }
 
 .viewer { width: 100%; height: 100dvh; max-width: none; max-height: none; padding: 0; border: 0; background: #000; color: #fff; cursor: pointer; }
@@ -292,17 +331,16 @@ button.tab[aria-pressed=true] { border-color: var(--accent); color: var(--accent
 .stage button[aria-disabled=true] { opacity: .25; cursor: default; }
 .viewer .close { top: .75rem; right: .75rem; }
 .viewer .delete { top: .75rem; left: .75rem; }
-.viewer .error { color: #ff9d92; }
+.viewer .error { color: var(--light-red); }
 .viewer .previous, .viewer .next { top: calc(50% - 1.5rem); }
 .viewer .previous { left: .75rem; }
 .viewer .next { right: .75rem; }
 
 /* All the pictures in a row. The automatic margins center a short row. */
 .strip { position: relative; display: flex; gap: .25rem; padding: .25rem .5rem .75rem; overflow-x: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #666 transparent; cursor: default; }
-.strip button { flex: none; padding: 0; border: 2px solid transparent; border-radius: .4rem; background: none; opacity: .55; }
+.strip button { flex: none; padding: 0; border: 2px solid transparent; border-radius: var(--corner); background: none; opacity: .55; }
 .strip button:first-child { margin-left: auto; }
 .strip button:last-child { margin-right: auto; }
-.strip button:hover { opacity: 1; }
 .strip button[aria-current] { border-color: #fff; opacity: 1; }
-.strip img { display: block; height: 3.5rem; border-radius: .25rem; background: #222; aspect-ratio: 16 / 9; object-fit: cover; }
+.strip img { display: block; height: 3.5rem; border-radius: var(--small-corner); background: #222; aspect-ratio: 16 / 9; object-fit: cover; }
 @media (max-height: 30rem) { .strip img { height: 2.25rem; } }

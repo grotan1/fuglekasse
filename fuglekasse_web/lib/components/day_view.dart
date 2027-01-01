@@ -9,6 +9,7 @@ import 'package:universal_web/web.dart' as web;
 import '../api.dart';
 import '../language.dart';
 import 'activity_chart.dart';
+import 'icon_button.dart';
 import 'time_lapse.dart';
 
 /// One day in a box: a time-lapse, and when there was movement. Starts with today.
@@ -153,14 +154,14 @@ class _DayViewState extends State<DayView> {
               ],
             ),
           div([
-            _step('‹', texts.previousDay, -1),
+            _step(Drawing.left, texts.previousDay, -1),
             input(
               type: InputType.date,
               value: _dateValue(_day),
               attributes: {'aria-label': texts.day, 'max': _dateValue(DateTime.now())},
               events: {'change': (event) => _onDate((event.target as web.HTMLInputElement).value)},
             ),
-            _step('›', texts.nextDay, 1),
+            _step(Drawing.right, texts.nextDay, 1),
           ]),
         ]),
       ]),
@@ -171,12 +172,12 @@ class _DayViewState extends State<DayView> {
     ]);
   }
 
-  Component _step(String sign, String name, int days) => button(
+  Component _step(String shape, String name, int days) => button(
     classes: 'plain',
     attributes: {'aria-label': name, 'title': name},
     disabled: days > 0 && _isToday,
     onClick: () => _show(_moved(_day, days)),
-    [.text(sign)],
+    [Drawing(shape)],
   );
 
   List<Component> _parts(DayHistory history, Texts texts) {

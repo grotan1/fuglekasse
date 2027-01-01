@@ -83,7 +83,9 @@ class _LoginPageState extends State<LoginPage> {
             onInput: (value) => _password = value,
           ),
           if (_error case final error?) p(classes: 'error', attributes: {'role': 'alert'}, [.text(error(texts))]),
-          button(type: ButtonType.submit, disabled: _busy, [.text(_busy ? texts.signingIn : texts.signIn)]),
+          div(classes: 'choices', [
+            button(type: ButtonType.submit, disabled: _busy, [.text(_busy ? texts.signingIn : texts.signIn)]),
+          ]),
         ],
       ),
     ]);

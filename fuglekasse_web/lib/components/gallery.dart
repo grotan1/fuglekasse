@@ -393,8 +393,8 @@ class _ViewerState extends State<_Viewer> {
                 onDelete(pictures[index]);
               },
             ),
-          _arrow('previous', texts.previousPicture, 'M15 5l-7 7 7 7', index - 1),
-          _arrow('next', texts.nextPicture, 'M9 5l7 7-7 7', index + 1),
+          _arrow('previous', texts.previousPicture, Drawing.left, index - 1),
+          _arrow('next', texts.nextPicture, Drawing.right, index + 1),
         ]),
         p([.text(_caption(pictures[index], pictures, texts))]),
         if (component.error case final error?)

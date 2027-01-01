@@ -53,7 +53,7 @@ class NorwegianTexts extends Texts {
   String get noContactTrying => 'Får ikke kontakt med serveren. Prøver igjen…';
 
   @override
-  String get noSuchPage => 'Denne siden finnes ikke.';
+  String get noSuchPage => 'Denne siden finnes ikke';
   @override
   String get toTheBoxes => 'Gå til fuglekassene';
   @override

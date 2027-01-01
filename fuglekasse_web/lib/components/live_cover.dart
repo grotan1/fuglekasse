@@ -50,7 +50,8 @@ class _LiveCoverState extends State<LiveCover> {
   @override
   Component build(BuildContext context) {
     final BirdhouseSummary(:birdhouse, :picture, :hasCamera, :online) = component.summary;
-    return div(key: _coverKey, classes: 'cover', [
+    final empty = !online && picture == null;
+    return div(key: _coverKey, classes: empty ? 'cover empty' : 'cover', [
       if (online && _onScreen)
         LivePlayer(slug: birdhouse.slug, preview: true, poster: picture?.url)
       else ...[
