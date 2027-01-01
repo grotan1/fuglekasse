@@ -8,6 +8,8 @@ class Drawing extends StatelessComponent {
 
   static const left = 'M15 5l-7 7 7 7';
   static const right = 'M9 5l7 7-7 7';
+  static const up = 'M5 15l7-7 7 7';
+  static const down = 'M5 9l7 7 7-7';
   static const play = 'M8 5l11 7-11 7z';
 
   /// An SVG path in a square of 24 by 24.

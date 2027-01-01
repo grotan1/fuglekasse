@@ -1,15 +1,18 @@
+import 'dart:math';
+
 import 'package:fuglekasse_client/fuglekasse_client.dart';
 import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
 
 import '../api.dart';
+import '../browser_storage.dart';
 import '../language.dart';
 import 'diary_form.dart';
 import 'icon_button.dart';
 import 'picture_viewer.dart';
 
-/// What has happened in a box, newest first. Left out for visitors when there is
-/// nothing in it.
+/// What has happened in a box, newest first. Closed until the visitor opens it,
+/// but tells how much is new. Left out for visitors when there is nothing in it.
 class Diary extends StatefulComponent {
   const Diary({
     required this.slug,
@@ -42,6 +45,12 @@ class _DiaryState extends State<Diary> {
   static const _atOnce = 5;
 
   List<DiaryNote>? _notes;
+  var _expanded = false;
+
+  /// The highest id when the visitor last had the diary open. Ids only go up, so
+  /// those above it are new, also when they are about something older. Null before
+  /// the first visit, and then nothing is new.
+  late var _seen = int.tryParse(BrowserStorage.read(_seenName) ?? '');
   var _wanted = _atOnce;
   Message? _error;
 
@@ -53,6 +62,8 @@ class _DiaryState extends State<Diary> {
 
   /// Goes up with each load, so that a slow answer does not replace a newer one.
   var _loads = 0;
+
+  String get _seenName => 'diary_${component.slug}';
 
   @override
   void initState() {
@@ -66,6 +77,8 @@ class _DiaryState extends State<Diary> {
     if (component.deletions != oldComponent.deletions) _load();
     if (component.adding case final adding? when adding != oldComponent.adding) {
       _error = null;
+      _expanded = true;
+      _markSeen();
       // One that is there already is changed instead.
       _editing = _notes?.where((note) => note.picture?.key == adding.key).firstOrNull?.id;
     }
@@ -80,8 +93,25 @@ class _DiaryState extends State<Diary> {
       // The rest of the page says so if there is no contact with the server.
       return;
     }
-    if (mounted && load == _loads) setState(() => _notes = notes);
+    if (!mounted || load != _loads) return;
+    setState(() {
+      _notes = notes;
+      if (_expanded || _seen == null) _markSeen();
+    });
   }
+
+  void _markSeen() {
+    final notes = _notes;
+    if (notes == null) return;
+    final seen = notes.fold(_seen ?? 0, (highest, note) => max(highest, note.id));
+    _seen = seen;
+    BrowserStorage.save(_seenName, '$seen');
+  }
+
+  void _toggle() => setState(() {
+    _expanded = !_expanded;
+    if (_expanded) _markSeen();
+  });
 
   void _closeForm() {
     setState(() => _editing = null);
@@ -123,33 +153,47 @@ class _DiaryState extends State<Diary> {
       for (final note in notes)
         if (note.picture != null) note,
     ];
+    final seen = _seen;
+    final newCount = seen == null ? 0 : notes.where((note) => note.id > seen).length;
     final open = withPicture.indexWhere((note) => note.id == _open);
-    return section(classes: 'diary', [
-      h2([.text(texts.diary)]),
-      if (_error case final error?) p(classes: 'error', attributes: {'role': 'alert'}, [.text(error(texts))]),
-      if (adding != null) div(key: const ValueKey('adding'), classes: 'panel', [_form(adding, null)]),
-      if (notes.isNotEmpty)
-        div(key: const ValueKey('notes'), classes: 'panel', [
-          ul([
-            for (final note in shown)
-              li(key: ValueKey(note.id), [
-                if (note.id == _editing && isAdmin)
-                  _form(note.picture, note)
-                else
-                  _entry(note, texts, isAdmin: isAdmin),
-              ]),
-          ]),
+    return section(classes: 'diary panel', [
+      h2([
+        button(
+          attributes: {'aria-expanded': '$_expanded'},
+          onClick: _toggle,
+          [
+            .text(texts.diary),
+            if (newCount > 0) span(classes: 'count', [.text(texts.newInDiary(newCount))]),
+            Drawing(_expanded ? Drawing.up : Drawing.down),
+          ],
+        ),
+      ]),
+      // Only hidden, so that what the admin is writing stays.
+      div(
+        attributes: {if (!_expanded) 'hidden': ''},
+        [
+          if (_error case final error?) p(classes: 'error', attributes: {'role': 'alert'}, [.text(error(texts))]),
+          if (notes.isEmpty && adding == null && isAdmin)
+            p(classes: 'muted', [.text(texts.diaryEmpty)])
+          else
+            ul([
+              if (adding != null) li(key: const ValueKey('adding'), [_form(adding, null)]),
+              for (final note in shown)
+                li(key: ValueKey(note.id), [
+                  if (note.id == _editing && isAdmin)
+                    _form(note.picture, note)
+                  else
+                    _entry(note, texts, isAdmin: isAdmin),
+                ]),
+            ]),
           if (shown.length < notes.length)
             button(
               classes: 'plain',
               onClick: () => setState(() => _wanted = shown.length + _atOnce),
               [.text(texts.showMore)],
             ),
-        ])
-      else if (adding == null && isAdmin)
-        div(classes: 'panel', [
-          p(classes: 'muted', [.text(texts.diaryEmpty)]),
-        ]),
+        ],
+      ),
       if (open >= 0)
         PictureViewer(
           pictures: [for (final note in withPicture) note.picture!],

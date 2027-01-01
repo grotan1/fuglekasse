@@ -120,6 +120,7 @@ button svg { display: block; width: 1.25rem; fill: none; stroke: currentColor; s
   button.plain:enabled:hover { border-color: var(--accent); }
   button.plain.danger:enabled:hover { border-color: var(--error); background: color-mix(in srgb, var(--error) 12%, transparent); }
   button.tab:enabled:hover { color: var(--text); }
+  .diary h2 button:hover { color: var(--accent); }
   .boxes a:hover { border-color: var(--accent); }
   .icon:hover { background: #333c; }
   .thumbnails button:hover img, .entry .picture:hover img { outline: 2px solid var(--accent); }
@@ -271,11 +272,17 @@ button.tab[aria-pressed=true] { border-color: var(--accent); color: var(--accent
 .badge.live { background: var(--red); }
 
 /* What has happened in a box, one thing below the other. */
-.diary { margin: 2rem 0; }
+.diary { margin: 2rem 0; padding: 0; }
+/* The name opens and closes it, and can be clicked in the whole width. */
+.diary h2 button { display: flex; align-items: center; gap: .75rem; width: 100%; padding: 1rem; border-radius: var(--card-corner); background: none; color: var(--text); font-weight: inherit; text-align: left; }
+.diary h2 svg { margin-left: auto; }
+.diary > div { padding: 0 1rem 1rem; }
+.count { padding: .15rem .6rem; border-radius: 1rem; background: var(--accent); color: var(--background); font-size: var(--small); font-weight: 600; }
 .diary ul { margin: 0; padding: 0; list-style: none; }
 .diary li + li { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border); }
 .diary ul + button { margin-top: 1rem; }
-.diary .panel > p { margin: 0; }
+.diary > div > p { margin: 0 0 1rem; }
+.diary > div > p:last-child { margin-bottom: 0; }
 .entry { display: flex; flex-wrap: wrap; gap: 1rem; }
 .entry > div { display: grid; flex: 1 1 14rem; gap: .25rem; align-content: start; min-width: 0; }
 .entry p { margin: 0; overflow-wrap: anywhere; }

@@ -190,6 +190,8 @@ class NorwegianTexts extends Texts {
   @override
   String get diary => 'Dagbok';
   @override
+  String newInDiary(int count) => count == 1 ? '1 ny' : '$count nye';
+  @override
   String get diaryEmpty =>
       'Ingenting er notert ennå. Åpne et bilde eller klipp nedenfor og velg «$addToDiary», for eksempel for det første egget.';
   @override

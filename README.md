@@ -349,7 +349,8 @@ box tells you if it is not.
 ## Write a diary
 
 The page of each box has a part called **Diary** for what has happened there, such as the
-first egg. Visitors do not see it until there is something in it.
+first egg. Visitors do not see it until there is something in it. It is closed until you
+click on it, and shows how many entries are new since you last opened it in that browser.
 
 Sign in, open the page of the box, and open a picture or a clip. Choose **Add to the
 diary**, then what happened, and write a line if you want to. Choose **Edit** to change or

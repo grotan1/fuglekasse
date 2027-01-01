@@ -173,6 +173,9 @@ abstract class Texts {
   // What has happened in a box
 
   String get diary;
+
+  /// How much is new since the visitor last opened the diary.
+  String newInDiary(int count);
   String get diaryEmpty;
   String get addToDiary;
   String get editDiary;

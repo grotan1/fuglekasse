@@ -229,6 +229,7 @@ The admin can note what happened in a picture or clip, such as the first egg. Vi
 - It always starts from a picture or clip, so the time is right and there is something to see.
 - Pictures and clips in the diary are not deleted when they get old.
 - If the admin deletes the picture, what is written about it stays.
+- The diary is closed at first, with the number of new entries beside its name. The browser remembers the highest id from the last time it was open, so the server does not need to know who has seen what.
 - A picture can be in the diary only once. Adding it again changes what is there.
 
 ### Motion detection

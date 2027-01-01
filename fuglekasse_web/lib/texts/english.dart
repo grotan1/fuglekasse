@@ -177,6 +177,8 @@ class EnglishTexts extends Texts {
   @override
   String get diary => 'Diary';
   @override
+  String newInDiary(int count) => '$count new';
+  @override
   String get diaryEmpty =>
       'Nothing is noted yet. Open a picture or clip below and choose “$addToDiary”, for example for the first egg.';
   @override
