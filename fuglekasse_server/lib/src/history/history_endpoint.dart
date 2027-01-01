@@ -4,6 +4,7 @@ import '../birdhouses/birdhouse_access.dart';
 import '../generated/protocol.dart';
 import '../pictures/picture_address.dart';
 import '../pictures/picture_store.dart';
+import '../possible_time.dart';
 import 'activity.dart';
 
 /// Earlier days in a box, for visitors.
@@ -24,9 +25,9 @@ class HistoryEndpoint extends Endpoint {
   }) async {
     final birdhouse = await BirdhouseAccess.findVisible(session, slug);
     if (birdhouse == null || !birdhouse.showDayByDay) return null;
-    final start = from.toUtc();
+    final start = possibleTime(from);
     final latest = start.add(_longestDay);
-    final end = to.isAfter(latest) ? latest : to.toUtc();
+    final end = to.isAfter(latest) ? latest : possibleTime(to);
 
     final cameras = <Camera>[];
     for (final camera in await Camera.db.find(

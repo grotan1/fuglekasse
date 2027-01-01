@@ -4,6 +4,7 @@ import 'package:serverpod/serverpod.dart';
 
 import '../birdhouses/birdhouse_access.dart';
 import '../generated/protocol.dart';
+import '../possible_time.dart';
 import 'picture_address.dart';
 
 /// Still pictures for visitors.
@@ -35,9 +36,9 @@ class SnapshotEndpoint extends Endpoint {
         if (cameraId != null) wanted &= t.cameraId.equals(cameraId);
         if (onlyMotion) wanted &= t.motionEventId.notEquals(null);
         if (within != null) {
-          wanted &= t.takenAt > DateTime.now().toUtc().subtract(within);
+          wanted &= t.takenAt > possibleTimeAgo(within);
         }
-        if (before != null) wanted &= t.takenAt < before;
+        if (before != null) wanted &= t.takenAt < possibleTime(before);
         return wanted;
       },
       orderBy: (t) => t.takenAt.desc(),
