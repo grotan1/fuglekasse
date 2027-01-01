@@ -368,7 +368,7 @@ docker compose -f deploy/compose.yaml down      # stop
 - [x] Admin page: add, edit, pause and remove boxes and cameras, with a test picture before saving
 - [x] Encrypted camera passwords, and the job that keeps MediaMTX in sync with the database
 - [x] The MediaMTX permission route
-- [x] Online status with live updates, automatic reconnect, clear "offline" state with last picture
+- [x] Online status with live updates (also when pictures are deleted, so that open pages stop showing them), automatic reconnect, clear "offline" state with last picture
 - [x] Still picture job with thumbnails and automatic clean-up
 - [x] Picture gallery under the player: last 20 and last 5 hours, where the admin can delete pictures
 - [x] Try it with a real camera: a Reolink works. Its main stream measured about 8.5 Mbit/s (2560×1920, with sound), so lower that before going online

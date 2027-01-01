@@ -20,10 +20,11 @@ class HomePage extends StatelessComponent {
       p(classes: 'muted', [.text(texts.boxesIntro)]),
       Loader(
         load: api.birdhouse.list,
+        refreshEvery: const Duration(minutes: 1),
         builder: (boxes) => boxes.isEmpty
             ? p(classes: 'message', [.text(texts.noBoxesToShow)])
             : ul(classes: 'boxes', [
-                for (final box in boxes) li([_card(box)]),
+                for (final box in boxes) li(key: ValueKey(box.birdhouse.id), [_card(box)]),
               ]),
       ),
     ]);

@@ -12,6 +12,9 @@ class StatusHub {
   /// The cameras that see movement.
   final _moving = <int>{};
 
+  /// How many times pictures were deleted from each box.
+  final _pictureDeletions = <int, int>{};
+
   /// Goes up each time a box is closed.
   var _closings = 0;
 
@@ -75,6 +78,12 @@ class StatusHub {
     }
   }
 
+  /// Tells the watchers that some pictures are gone.
+  void picturesDeleted(int birdhouseId) {
+    _pictureDeletions.update(birdhouseId, (n) => n + 1, ifAbsent: () => 1);
+    _send(birdhouseId);
+  }
+
   /// Ends the streams of a box that visitors may no longer see.
   void close(int birdhouseId) {
     _closedAt[birdhouseId] = ++_closings;
@@ -99,6 +108,7 @@ class StatusHub {
           ),
       ],
       viewers: watchers.length,
+      pictureDeletions: _pictureDeletions[birdhouseId] ?? 0,
     );
     for (final watcher in watchers) {
       watcher.add(status);

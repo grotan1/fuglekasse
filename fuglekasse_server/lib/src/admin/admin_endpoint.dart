@@ -11,6 +11,7 @@ import '../cameras/camera_source.dart';
 import '../cameras/frame_grabber.dart';
 import '../cameras/onvif.dart' as onvif;
 import '../generated/protocol.dart';
+import '../pictures/delete_pictures.dart';
 import '../pictures/picture_store.dart';
 import '../services.dart';
 import '../settings/settings_store.dart';
@@ -168,20 +169,18 @@ class AdminEndpoint extends Endpoint {
   Future<void> deleteCamera(Session session, int id) async {
     final camera = await _existingCamera(session, id);
     await Camera.db.deleteRow(session, camera);
+    statusHub.picturesDeleted(camera.birdhouseId);
     await cameraMonitorJob?.runNow();
     await pictureStore.deleteCamera(id);
   }
 
   /// Removes one picture. Does nothing if it is already gone.
-  Future<void> deletePicture(Session session, UuidValue key) async {
-    final removed = await Snapshot.db.deleteWhere(
-      session,
-      where: (t) => t.fileKey.equals(key),
-    );
-    for (final snapshot in removed) {
-      await pictureStore.delete(snapshot);
-    }
-  }
+  Future<void> deletePicture(Session session, UuidValue key) => deletePictures(
+    session,
+    pictureStore,
+    statusHub,
+    (t) => t.fileKey.equals(key),
+  );
 
   /// Fetches a picture straight from the camera, without saving anything.
   Future<CameraTestResult> testCamera(

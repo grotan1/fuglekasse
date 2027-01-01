@@ -46,12 +46,12 @@ String _caption(Picture picture, List<Picture> all, Texts texts) => [
 
 /// Still pictures from a box, newest first.
 class Gallery extends StatefulComponent {
-  const Gallery({required this.slug, required this.onDeleted, super.key});
+  const Gallery({required this.slug, required this.deletions, super.key});
 
   final String slug;
 
-  /// Called when the admin has deleted a picture.
-  final void Function() onDeleted;
+  /// The pictures are fetched again when this changes.
+  final int deletions;
 
   @override
   State<Gallery> createState() => _GalleryState();
@@ -60,8 +60,14 @@ class Gallery extends StatefulComponent {
 class _GalleryState extends State<Gallery> {
   static const _choiceName = 'choice_pictures';
 
+  /// The server gives no more than this.
+  static const _mostAtOnce = 100;
+
   var _choice = _Choice.values.asNameMap()[BrowserStorage.read(_choiceName)] ?? _Choice.last20;
   List<Picture>? _pictures;
+
+  /// How many pictures to show. Goes up when the visitor asks for more.
+  late var _wanted = _choice.limit;
   var _mayHaveMore = false;
   var _failed = false;
 
@@ -69,9 +75,6 @@ class _GalleryState extends State<Gallery> {
   /// until the new ones are here, so that the page does not jump.
   var _changing = false;
   int? _open;
-
-  /// Left out when pictures that were asked for earlier arrive.
-  final _deleted = <UuidValue>{};
   Message? _deleteError;
   late final Timer _refresh;
 
@@ -90,26 +93,41 @@ class _GalleryState extends State<Gallery> {
     _load();
     _refresh = Timer.periodic(const Duration(minutes: 1), (_) {
       // Not while the visitor looks at a picture or at older ones.
-      if (_open == null && (_pictures?.length ?? 0) <= _choice.limit) _load();
+      if (_open == null && _wanted == _choice.limit) _load();
     });
   }
 
-  Future<void> _load({bool more = false}) async {
+  @override
+  void didUpdateComponent(Gallery oldComponent) {
+    super.didUpdateComponent(oldComponent);
+    if (component.deletions != oldComponent.deletions) _load();
+  }
+
+  /// Gets all that is shown, and not only what is new, since pictures can also
+  /// have been deleted.
+  Future<void> _load() async {
     final load = ++_loads;
     final choice = _choice;
-    final earlier = more ? _pictures! : const <Picture>[];
+    final wanted = _wanted;
+    final loaded = <Picture>[];
     try {
-      final loaded = await api.snapshot.list(
-        component.slug,
-        limit: choice.limit,
-        within: choice.within,
-        onlyMotion: choice.onlyMotion,
-        before: earlier.lastOrNull?.takenAt,
-      );
-      if (!mounted || load != _loads) return;
+      var more = true;
+      while (more) {
+        final limit = min(wanted - loaded.length, _mostAtOnce);
+        final next = await api.snapshot.list(
+          component.slug,
+          limit: limit,
+          within: choice.within,
+          onlyMotion: choice.onlyMotion,
+          before: loaded.lastOrNull?.takenAt,
+        );
+        if (!mounted || load != _loads) return;
+        loaded.addAll(next);
+        more = next.length == limit && loaded.length < wanted;
+      }
       setState(() {
-        _pictures = [...earlier, ...loaded].where((picture) => !_deleted.contains(picture.key)).toList();
-        _mayHaveMore = loaded.length == choice.limit;
+        _show(loaded);
+        _mayHaveMore = loaded.length == wanted;
         _failed = false;
         _endChange();
       });
@@ -143,10 +161,16 @@ class _GalleryState extends State<Gallery> {
     setState(() {
       _minHeight = minHeight;
       _choice = choice;
+      _wanted = choice.limit;
       if (_pictures?.isEmpty ?? false) _pictures = null;
       _changing = true;
       _open = null;
     });
+    _load();
+  }
+
+  void _showMore() {
+    _wanted += _choice.limit;
     _load();
   }
 
@@ -167,24 +191,24 @@ class _GalleryState extends State<Gallery> {
     if (!mounted) return;
     setState(() {
       _deleteError = error;
-      if (error == null) _leaveOut(picture);
+      if (error == null) _show([...?_pictures?.where((other) => other.key != picture.key)]);
     });
-    if (error != null) return;
-    component.onDeleted();
-    // There may be earlier ones.
-    if (_pictures?.isEmpty ?? false) _load();
+    // An answer on its way may still have the picture. An earlier one also takes
+    // its place.
+    if (error == null) _load();
   }
 
-  /// Goes on to the next picture if this one is open.
-  void _leaveOut(Picture picture) {
-    _deleted.add(picture.key);
+  /// Shows [pictures] instead of those before. If the one that is open is not
+  /// among them, the next one is opened.
+  void _show(List<Picture> pictures) {
     final before = _pictures;
-    if (before == null) return;
-    final after = before.where((other) => other.key != picture.key).toList();
-    _pictures = after;
-    if (_open case final open?) {
-      final place = after.indexWhere((other) => other.key == before[open].key);
-      _open = after.isEmpty ? null : (place >= 0 ? place : min(open, after.length - 1));
+    _pictures = pictures;
+    if (_open case final open? when before != null) {
+      final opened = before[open];
+      var place = pictures.indexWhere((picture) => picture.key == opened.key);
+      if (place < 0) place = pictures.indexWhere((picture) => picture.takenAt.isBefore(opened.takenAt));
+      if (place < 0) place = pictures.length - 1;
+      _open = place < 0 ? null : place;
     }
   }
 
@@ -239,8 +263,7 @@ class _GalleryState extends State<Gallery> {
                 ),
             ]),
         ]),
-        if (_mayHaveMore)
-          button(classes: 'plain', disabled: _changing, onClick: () => _load(more: true), [.text(texts.showMore)]),
+        if (_mayHaveMore) button(classes: 'plain', disabled: _changing, onClick: _showMore, [.text(texts.showMore)]),
         if (_open case final open?)
           _Viewer(
             pictures: pictures,

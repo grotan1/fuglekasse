@@ -228,12 +228,25 @@ void main() {
       final [newest, oldest] = await pictures();
       expect(await pictureStore.usedBytes(), 6);
 
+      final statuses = StreamIterator(
+        endpoints.stream.watchStatus(sessionBuilder, 'garden'),
+      );
+      await statuses.moveNext();
+      final before = statuses.current.pictureDeletions;
+
       // The second time, it is already gone.
       for (var i = 0; i < 2; i++) {
         await endpoints.admin.deletePicture(admin, newest.key);
         expect((await pictures()).map((p) => p.key), [oldest.key]);
         expect(await pictureStore.usedBytes(), 3);
       }
+      await statuses.moveNext();
+      expect(statuses.current.pictureDeletions, before + 1);
+
+      await endpoints.admin.deleteCamera(admin, camera.id!);
+      await statuses.moveNext();
+      expect(statuses.current.pictureDeletions, before + 2);
+      await statuses.cancel();
     });
 
     test('making a box private ends the status streams', () async {

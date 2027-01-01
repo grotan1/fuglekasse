@@ -35,15 +35,16 @@ final _canEnlargeVideo = _Video(web.HTMLVideoElement()).webkitSupportsFullscreen
 /// Live video from a camera in a box when it is online, and otherwise its last
 /// picture. Changes by itself when the camera goes on or off.
 class LiveView extends StatefulComponent {
-  const LiveView({required this.slug, required this.deletions, required this.onGone, super.key});
+  const LiveView({required this.slug, required this.onGone, required this.onPicturesDeleted, super.key});
 
   final String slug;
 
-  /// The last picture is fetched again when this changes.
-  final int deletions;
-
   /// Called when visitors may no longer see the box.
   final void Function() onGone;
+
+  /// Called when pictures of the box have been deleted, or may have been while
+  /// the server could not be reached.
+  final void Function() onPicturesDeleted;
 
   @override
   State<LiveView> createState() => _LiveViewState();
@@ -64,6 +65,9 @@ class _LiveViewState extends State<LiveView> {
   final _screenKey = GlobalNodeKey<web.HTMLDivElement>();
   var _fullscreen = false;
   var _failed = false;
+
+  /// Goes up to get the last picture again.
+  var _deletions = 0;
   StreamSubscription<BoxStatus>? _subscription;
   Timer? _retry;
 
@@ -77,22 +81,30 @@ class _LiveViewState extends State<LiveView> {
     _subscription = api.stream
         .watchStatus(component.slug)
         .listen(
-          (status) => setState(() {
-            if (_status == null) _useEarlierChoices(status.cameras);
-            _status = status;
-            if (!status.cameras.any((camera) => camera.id == _cameraId)) {
-              final online = status.cameras.where((camera) => camera.online);
-              _cameraId = (online.firstOrNull ?? status.cameras.firstOrNull)?.id;
-            }
-            if (_smallId == _cameraId || !status.cameras.any((camera) => camera.id == _smallId)) {
-              _smallId = null;
-            }
-            _failed = false;
-          }),
+          _onStatus,
           onError: (_) => _onLost(),
           onDone: _onEnded,
           cancelOnError: true,
         );
+  }
+
+  void _onStatus(BoxStatus status) {
+    final before = _status;
+    final deleted = _failed || (before != null && status.pictureDeletions != before.pictureDeletions);
+    setState(() {
+      if (before == null) _useEarlierChoices(status.cameras);
+      _status = status;
+      if (!status.cameras.any((camera) => camera.id == _cameraId)) {
+        final online = status.cameras.where((camera) => camera.online);
+        _cameraId = (online.firstOrNull ?? status.cameras.firstOrNull)?.id;
+      }
+      if (_smallId == _cameraId || !status.cameras.any((camera) => camera.id == _smallId)) {
+        _smallId = null;
+      }
+      _failed = false;
+      if (deleted) _deletions++;
+    });
+    if (deleted) component.onPicturesDeleted();
   }
 
   String get _cameraChoice => 'choice_camera_${component.slug}';
@@ -203,7 +215,7 @@ class _LiveViewState extends State<LiveView> {
                       ownButtons: _canEnlargePage || _canEnlargeVideo,
                     )
                   else
-                    _Offline(key: ValueKey(component.deletions), slug: component.slug, cameraId: shown.id),
+                    _Offline(key: ValueKey(_deletions), slug: component.slug, cameraId: shown.id),
                   if (shown.id != camera.id)
                     button(
                       attributes: {'aria-label': texts.showLarge(shown.name), 'title': shown.name},

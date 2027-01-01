@@ -21,8 +21,8 @@ class BoxPage extends StatefulComponent {
 class _BoxPageState extends State<BoxPage> {
   var _gone = false;
 
-  /// How many pictures the admin has deleted here. The other parts of the page
-  /// may show them too, and then get new ones.
+  /// Goes up when pictures have been deleted, here or by someone else. Then
+  /// everything that shows pictures gets them again.
   var _deletions = 0;
 
   @override
@@ -39,12 +39,12 @@ class _BoxPageState extends State<BoxPage> {
           if (box.area case final area?) p(classes: 'muted', [.text(area)]),
           LiveView(
             slug: component.slug,
-            deletions: _deletions,
             onGone: () => setState(() => _gone = true),
+            onPicturesDeleted: () => setState(() => _deletions++),
           ),
           if (box.description case final description?) p([.text(description)]),
           if (box.showDayByDay) DayView(slug: component.slug, deletions: _deletions),
-          Gallery(slug: component.slug, onDeleted: () => setState(() => _deletions++)),
+          Gallery(slug: component.slug, deletions: _deletions),
         ]);
       },
     );

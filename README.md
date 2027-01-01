@@ -337,7 +337,8 @@ Old pictures are deleted by themselves, see **Settings** on the admin page. To d
 yourself, sign in and open the page of the box. Each picture under **Pictures** then has
 a ✕, and a picture that fills the window has a bin. It cannot be undone.
 
-Someone who has already seen the picture can have a copy in their browser.
+Pages that others have open stop showing the picture at once, and the list of boxes
+within a minute. Someone who has already seen it can still have a copy in their browser.
 
 ## Get alerts by email
 

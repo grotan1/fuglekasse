@@ -111,6 +111,7 @@ void _startJobs(Serverpod pod, String serverPassword) {
 
   final pictures = PictureJob(
     pictureStore,
+    statusHub,
     streamUrl: streamUrl,
   );
   // Looks often, so that a new camera gets its first picture at once.

@@ -20,11 +20,13 @@ abstract class BoxStatus
   BoxStatus._({
     required this.cameras,
     required this.viewers,
+    required this.pictureDeletions,
   });
 
   factory BoxStatus({
     required List<_izxhluwy.CameraStatus> cameras,
     required int viewers,
+    required int pictureDeletions,
   }) = _BoxStatusImpl;
 
   factory BoxStatus.fromJson(Map<String, dynamic> jsonSerialization) {
@@ -33,6 +35,7 @@ abstract class BoxStatus
         jsonSerialization['cameras'],
       ),
       viewers: jsonSerialization['viewers'] as int,
+      pictureDeletions: jsonSerialization['pictureDeletions'] as int,
     );
   }
 
@@ -42,12 +45,17 @@ abstract class BoxStatus
   /// How many people have the page of the box open.
   int viewers;
 
+  /// Goes up when pictures are deleted, so that the page can stop showing them.
+  /// Starts again from 0 with the server.
+  int pictureDeletions;
+
   /// Returns a shallow copy of this [BoxStatus]
   /// with some or all fields replaced by the given arguments.
   @_is.useResult
   BoxStatus copyWith({
     List<_izxhluwy.CameraStatus>? cameras,
     int? viewers,
+    int? pictureDeletions,
   });
   @override
   Map<String, dynamic> toJson() {
@@ -55,6 +63,7 @@ abstract class BoxStatus
       '__className__': 'BoxStatus',
       'cameras': cameras.toJson(valueToJson: (v) => v.toJson()),
       'viewers': viewers,
+      'pictureDeletions': pictureDeletions,
     };
   }
 
@@ -64,6 +73,7 @@ abstract class BoxStatus
       '__className__': 'BoxStatus',
       'cameras': cameras.toJson(valueToJson: (v) => v.toJsonForProtocol()),
       'viewers': viewers,
+      'pictureDeletions': pictureDeletions,
     };
   }
 
@@ -77,9 +87,11 @@ class _BoxStatusImpl extends BoxStatus {
   _BoxStatusImpl({
     required List<_izxhluwy.CameraStatus> cameras,
     required int viewers,
+    required int pictureDeletions,
   }) : super._(
          cameras: cameras,
          viewers: viewers,
+         pictureDeletions: pictureDeletions,
        );
 
   /// Returns a shallow copy of this [BoxStatus]
@@ -89,10 +101,12 @@ class _BoxStatusImpl extends BoxStatus {
   BoxStatus copyWith({
     List<_izxhluwy.CameraStatus>? cameras,
     int? viewers,
+    int? pictureDeletions,
   }) {
     return BoxStatus(
       cameras: cameras ?? this.cameras.map((e0) => e0.copyWith()).toList(),
       viewers: viewers ?? this.viewers,
+      pictureDeletions: pictureDeletions ?? this.pictureDeletions,
     );
   }
 }

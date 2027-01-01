@@ -1,16 +1,19 @@
 import 'package:serverpod/serverpod.dart';
 
+import '../birdhouses/status_hub.dart';
 import '../cameras/frame_grabber.dart';
 import '../generated/protocol.dart';
 import '../settings/settings_store.dart';
+import 'delete_pictures.dart';
 import 'picture_store.dart';
 import 'save_picture.dart';
 
 /// Takes still pictures of each camera, and removes old ones.
 class PictureJob {
-  PictureJob(this._store, {required this.streamUrl});
+  PictureJob(this._store, this._statusHub, {required this.streamUrl});
 
   final PictureStore _store;
+  final StatusHub _statusHub;
 
   /// Where the server itself reads a path in MediaMTX.
   final String Function(String streamPath) streamUrl;
@@ -93,10 +96,5 @@ class PictureJob {
   Future<void> _remove(
     Session session,
     WhereExpressionBuilder<SnapshotTable> where,
-  ) async {
-    final removed = await Snapshot.db.deleteWhere(session, where: where);
-    for (final snapshot in removed) {
-      await _store.delete(snapshot);
-    }
-  }
+  ) => deletePictures(session, _store, _statusHub, where);
 }

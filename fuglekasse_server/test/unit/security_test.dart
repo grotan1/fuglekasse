@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:fuglekasse_server/src/birdhouses/status_hub.dart';
 import 'package:fuglekasse_server/src/cameras/stream_password.dart';
 import 'package:fuglekasse_server/src/generated/protocol.dart';
@@ -25,6 +27,22 @@ void main() {
     hub.close(2);
     final status = await hub.watch(1, [camera], checkedAt: checkedAt).first;
     expect(status.cameras.single.name, 'Inne');
+  });
+
+  test('those who watch a box are told when pictures are deleted', () async {
+    final hub = StatusHub();
+    final statuses = StreamIterator(
+      hub.watch(1, [camera], checkedAt: hub.now),
+    );
+    await statuses.moveNext();
+    expect(statuses.current.pictureDeletions, 0);
+    hub
+      ..picturesDeleted(2)
+      ..picturesDeleted(1);
+    await statuses.moveNext();
+    expect(statuses.current.pictureDeletions, 1);
+    expect(statuses.current.cameras, hasLength(1));
+    await statuses.cancel();
   });
 
   test('the password for a stream only fits that stream', () {

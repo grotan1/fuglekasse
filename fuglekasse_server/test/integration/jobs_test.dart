@@ -170,6 +170,7 @@ void main() {
       final tree = await addCamera(session, forest, 'tree', online: true);
       final job = PictureJob(
         PictureStore(Directory.systemTemp),
+        StatusHub(),
         streamUrl: (path) => throw StateError(path),
       );
       // The job stops at the first camera that is due.
@@ -348,11 +349,22 @@ void main() {
         }
       }
 
+      final hub = StatusHub();
+      Future<int> deletions() async =>
+          (await hub
+                  .watch(cameras.first.birdhouseId, [], checkedAt: hub.now)
+                  .first)
+              .pictureDeletions;
       final job = PictureJob(
         store,
+        hub,
         streamUrl: (path) => path,
       );
       await job.removeOldPictures(session, now: now);
+      expect(await deletions(), 1);
+      // Nobody is disturbed when there is nothing to remove.
+      await job.removeOldPictures(session, now: now);
+      expect(await deletions(), 1);
 
       for (final camera in cameras) {
         final left = await Snapshot.db.find(
