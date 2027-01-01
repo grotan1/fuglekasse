@@ -8,6 +8,7 @@ import 'package:jaspr_router/jaspr_router.dart';
 import '../api.dart';
 import '../components/birdhouse_form.dart';
 import '../components/camera_form.dart';
+import '../components/password_form.dart';
 import '../components/settings_form.dart';
 import '../language.dart';
 
@@ -119,7 +120,7 @@ class _AdminPageState extends State<AdminPage> {
       ]),
       if (_error case final error?) p(classes: 'error', attributes: {'role': 'alert'}, [.text(error(texts))]),
       if (_showSettings)
-        const SettingsForm()
+        const .fragment([SettingsForm(), PasswordForm()])
       else if (overview != null) ...[
         if (!overview.videoServerOnline)
           p(classes: 'error', attributes: {'role': 'alert'}, [.text(texts.videoServerAway)]),

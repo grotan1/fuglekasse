@@ -10,6 +10,7 @@ admin:
   - deleteCamera:
   - testCamera:
   - findStreams:
+  - changePassword:
   - settings:
   - changeSettings:
 birdhouse:

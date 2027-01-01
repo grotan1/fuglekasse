@@ -1,0 +1,10 @@
+### The login from the passwords `adminEmail` and `adminPassword` that was used
+### last. Shows whether it has been changed there since. There is only one row.
+class: AdminLogin
+serverOnly: true
+table: admin_login
+fields:
+  email: String
+  ### Not the password that the admin signs in with, if it is changed on the
+  ### admin page.
+  passwordHash: String

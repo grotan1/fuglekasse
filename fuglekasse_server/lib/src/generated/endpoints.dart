@@ -263,6 +263,31 @@ class Endpoints extends _is.EndpointDispatch {
                     params['input'],
                   ),
         ),
+        'changePassword': _is.MethodConnector(
+          name: 'changePassword',
+          params: {
+            'current': _is.ParameterDescription(
+              name: 'current',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'changed': _is.ParameterDescription(
+              name: 'changed',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['admin'] as _ido5l6pj.AdminEndpoint)
+                  .changePassword(
+                    session,
+                    current: params['current'],
+                    changed: params['changed'],
+                  ),
+        ),
         'settings': _is.MethodConnector(
           name: 'settings',
           params: {},

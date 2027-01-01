@@ -449,6 +449,22 @@ class NorwegianTexts extends Texts {
   @override
   String get confirmKeepLess =>
       'Bilder som er eldre enn du nå har valgt, blir slettet med en gang. Det kan ikke angres. Vil du fortsette?';
+  @override
+  String get changePassword => 'Bytt passord';
+  @override
+  String get changePasswordIntro => 'Det du logger inn på denne siden med. Andre enheter blir logget ut.';
+  @override
+  String get currentPassword => 'Passordet du har nå';
+  @override
+  String get newPassword => 'Nytt passord';
+  @override
+  String get newPasswordHint => 'Minst 12 tegn.';
+  @override
+  String get newPasswordAgain => 'Nytt passord en gang til';
+  @override
+  String get passwordsDiffer => 'De to nye passordene er ikke like.';
+  @override
+  String get passwordChanged => 'Passordet er byttet.';
 
   @override
   String inputProblem(InputProblem problem, {String value = '', String lowest = '', String highest = ''}) {
@@ -482,6 +498,9 @@ class NorwegianTexts extends Texts {
             'Sjekk at den har skrivetilgang, og at disken ikke er full.',
       InputProblem.picturesStillMoving =>
         'Bildene flyttes fortsatt etter forrige endring. Vent til det er ferdig før du velger en ny mappe.',
+      InputProblem.currentPasswordWrong => 'Passordet du har nå, er feil.',
+      InputProblem.tooManyPasswords => 'For mange feil passord. Vent noen minutter og prøv igjen.',
+      InputProblem.newPasswordTooShort => 'Det nye passordet må ha minst $lowest tegn.',
     };
   }
 }

@@ -59,6 +59,7 @@ void main() {
         (s) => endpoints.admin.findStreams(s, input()),
         endpoints.admin.settings,
         (s) => endpoints.admin.changeSettings(s, AppSettings()),
+        (s) => endpoints.admin.changePassword(s, current: 'a', changed: 'b'),
       ];
       for (final call in calls) {
         await expectLater(

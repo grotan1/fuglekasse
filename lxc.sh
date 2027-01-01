@@ -576,7 +576,8 @@ What is left:
   2. Open the web page, choose Manage at the bottom, and sign in with
        $(setting ADMIN_EMAIL)
        $(setting ADMIN_PASSWORD)
-     They are also in $home/deploy/.env
+     They are also in $home/deploy/.env. If you change the password on the admin
+     page, under Settings, that one counts.
 END
 }
 

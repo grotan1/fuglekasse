@@ -52,7 +52,14 @@ enum InputProblem implements _is.SerializableModel {
   folderNotWritable,
 
   /// Pictures are still being moved after the last change of folder.
-  picturesStillMoving;
+  picturesStillMoving,
+
+  /// The password that the admin has now is not the one that was entered.
+  currentPasswordWrong,
+
+  /// Too many wrong passwords in a short time.
+  tooManyPasswords,
+  newPasswordTooShort;
 
   static InputProblem fromJson(String name) {
     switch (name) {
@@ -94,6 +101,12 @@ enum InputProblem implements _is.SerializableModel {
         return InputProblem.folderNotWritable;
       case 'picturesStillMoving':
         return InputProblem.picturesStillMoving;
+      case 'currentPasswordWrong':
+        return InputProblem.currentPasswordWrong;
+      case 'tooManyPasswords':
+        return InputProblem.tooManyPasswords;
+      case 'newPasswordTooShort':
+        return InputProblem.newPasswordTooShort;
       default:
         throw ArgumentError(
           'Value "$name" cannot be converted to "InputProblem"',

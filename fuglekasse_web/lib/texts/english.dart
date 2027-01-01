@@ -439,6 +439,22 @@ class EnglishTexts extends Texts {
   @override
   String get confirmKeepLess =>
       'Pictures older than you have now chosen will be deleted at once. This cannot be undone. Do you want to continue?';
+  @override
+  String get changePassword => 'Change password';
+  @override
+  String get changePasswordIntro => 'The one you sign in to this page with. Your other devices are signed out.';
+  @override
+  String get currentPassword => 'Current password';
+  @override
+  String get newPassword => 'New password';
+  @override
+  String get newPasswordHint => 'At least 12 characters.';
+  @override
+  String get newPasswordAgain => 'New password again';
+  @override
+  String get passwordsDiffer => 'The two new passwords are not the same.';
+  @override
+  String get passwordChanged => 'The password is changed.';
 
   @override
   String inputProblem(InputProblem problem, {String value = '', String lowest = '', String highest = ''}) {
@@ -472,6 +488,9 @@ class EnglishTexts extends Texts {
             'Check that it is allowed to write there, and that the disk is not full.',
       InputProblem.picturesStillMoving =>
         'The pictures are still being moved after the last change. Wait until that is done before you choose a new folder.',
+      InputProblem.currentPasswordWrong => 'The current password is wrong.',
+      InputProblem.tooManyPasswords => 'Too many wrong passwords. Wait a few minutes and try again.',
+      InputProblem.newPasswordTooShort => 'The new password must have at least $lowest characters.',
     };
   }
 }

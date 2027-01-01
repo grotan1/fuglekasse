@@ -535,6 +535,41 @@ class _AdminEndpoint {
     });
   }
 
+  _ida.Future<void> changePassword(
+    _ist.TestSessionBuilder sessionBuilder, {
+    required String current,
+    required String changed,
+  }) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'admin',
+            method: 'changePassword',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'admin',
+          methodName: 'changePassword',
+          parameters: _ist.testObjectToJson({
+            'current': current,
+            'changed': changed,
+          }),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<void>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
   _ida.Future<_ia8aabzm.SettingsOverview> settings(
     _ist.TestSessionBuilder sessionBuilder,
   ) async {

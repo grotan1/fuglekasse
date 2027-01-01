@@ -21,6 +21,7 @@ import 'package:serverpod_auth_core_server/serverpod_auth_core_server.dart'
     as _iacs;
 import 'package:serverpod_auth_idp_server/serverpod_auth_idp_server.dart'
     as _iais;
+import 'accounts/admin_login.dart' as _ixxtbqqv;
 import 'admin/admin_birdhouse.dart' as _i7y7j1e9;
 import 'admin/admin_camera.dart' as _iftjah0s;
 import 'admin/admin_overview.dart' as _ihz32ruq;
@@ -43,6 +44,7 @@ import 'pictures/picture.dart' as _i2pmd1zt;
 import 'pictures/snapshot.dart' as _ijphdlwj;
 import 'settings/app_settings.dart' as _i55k27ja;
 import 'settings/settings_overview.dart' as _ibq0t6a2;
+export 'accounts/admin_login.dart';
 export 'admin/admin_birdhouse.dart';
 export 'admin/admin_camera.dart';
 export 'admin/admin_overview.dart';
@@ -79,6 +81,7 @@ class Protocol extends _is.DatabaseSerializationManager
       _is.ProtocolDeserialization.cached(
         this,
         types: const [
+          _is.getType<_ixxtbqqv.AdminLogin>,
           _is.getType<_i7y7j1e9.AdminBirdhouse>,
           _is.getType<_iftjah0s.AdminCamera>,
           _is.getType<_ihz32ruq.AdminOverview>,
@@ -101,6 +104,7 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<_ijphdlwj.Snapshot>,
           _is.getType<_i55k27ja.AppSettings>,
           _is.getType<_ibq0t6a2.SettingsOverview>,
+          _is.getType<_ixxtbqqv.AdminLogin?>,
           _is.getType<_i7y7j1e9.AdminBirdhouse?>,
           _is.getType<_iftjah0s.AdminCamera?>,
           _is.getType<_ihz32ruq.AdminOverview?>,
@@ -136,6 +140,7 @@ class Protocol extends _is.DatabaseSerializationManager
           _isp.Protocol.new,
         ],
         classNames: const [
+          'AdminLogin',
           'AdminBirdhouse',
           'AdminCamera',
           'AdminOverview',
@@ -169,6 +174,36 @@ class Protocol extends _is.DatabaseSerializationManager
   ];
 
   static List<_isp.TableDefinition> get _ownTableDefinitions => [
+    _isp.TableDefinition(
+      name: 'admin_login',
+      dartName: 'AdminLogin',
+      schema: 'public',
+      module: 'fuglekasse',
+      columns: [
+        _isp.ColumnDefinition(
+          name: 'id',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int?',
+          columnDefault: 'serial',
+        ),
+        _isp.ColumnDefinition(
+          name: 'email',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'passwordHash',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+      ],
+      foreignKeys: [],
+      indexes: [],
+      managed: true,
+    ),
     _isp.TableDefinition(
       name: 'app_settings',
       dartName: 'AppSettings',
@@ -613,6 +648,9 @@ class Protocol extends _is.DatabaseSerializationManager
       }
     }
 
+    if (t == _ixxtbqqv.AdminLogin) {
+      return _ixxtbqqv.AdminLogin.fromJson(data) as T;
+    }
     if (t == _i7y7j1e9.AdminBirdhouse) {
       return _i7y7j1e9.AdminBirdhouse.fromJson(data) as T;
     }
@@ -678,6 +716,9 @@ class Protocol extends _is.DatabaseSerializationManager
     }
     if (t == _ibq0t6a2.SettingsOverview) {
       return _ibq0t6a2.SettingsOverview.fromJson(data) as T;
+    }
+    if (t == _is.getType<_ixxtbqqv.AdminLogin?>()) {
+      return (data != null ? _ixxtbqqv.AdminLogin.fromJson(data) : null) as T;
     }
     if (t == _is.getType<_i7y7j1e9.AdminBirdhouse?>()) {
       return (data != null ? _i7y7j1e9.AdminBirdhouse.fromJson(data) : null)
@@ -811,6 +852,7 @@ class Protocol extends _is.DatabaseSerializationManager
 
   static String? getClassNameForType(Type type) {
     return switch (type) {
+      _ixxtbqqv.AdminLogin => 'AdminLogin',
       _i7y7j1e9.AdminBirdhouse => 'AdminBirdhouse',
       _iftjah0s.AdminCamera => 'AdminCamera',
       _ihz32ruq.AdminOverview => 'AdminOverview',
@@ -847,6 +889,8 @@ class Protocol extends _is.DatabaseSerializationManager
     }
 
     switch (data) {
+      case _ixxtbqqv.AdminLogin():
+        return 'AdminLogin';
       case _i7y7j1e9.AdminBirdhouse():
         return 'AdminBirdhouse';
       case _iftjah0s.AdminCamera():
@@ -916,6 +960,9 @@ class Protocol extends _is.DatabaseSerializationManager
     var dataClassName = data['className'];
     if (dataClassName is! String) {
       return super.deserializeByClassName(data);
+    }
+    if (dataClassName == 'AdminLogin') {
+      return deserialize<_ixxtbqqv.AdminLogin>(data['data']);
     }
     if (dataClassName == 'AdminBirdhouse') {
       return deserialize<_i7y7j1e9.AdminBirdhouse>(data['data']);
@@ -1030,6 +1077,8 @@ class Protocol extends _is.DatabaseSerializationManager
       }
     }
     switch (t) {
+      case _ixxtbqqv.AdminLogin:
+        return _ixxtbqqv.AdminLogin.t;
       case _icncvgiz.Birdhouse:
         return _icncvgiz.Birdhouse.t;
       case _i34dlj7l.Camera:

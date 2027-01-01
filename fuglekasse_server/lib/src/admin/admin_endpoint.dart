@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:serverpod/serverpod.dart';
 
+import '../accounts/admin_account.dart';
 import '../cameras/camera_source.dart';
 import '../cameras/frame_grabber.dart';
 import '../cameras/onvif.dart' as onvif;
@@ -207,6 +208,14 @@ class AdminEndpoint extends Endpoint {
       return CameraStreamsResult(problem: error.problem, streams: []);
     }
   }
+
+  /// Changes the password of the admin who is signed in, and signs out their
+  /// other devices.
+  Future<void> changePassword(
+    Session session, {
+    required String current,
+    required String changed,
+  }) => changeAdminPassword(session, current: current, changed: changed);
 
   Future<SettingsOverview> settings(Session session) async {
     final oldest = await Snapshot.db.findFirstRow(

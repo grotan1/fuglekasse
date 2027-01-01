@@ -284,6 +284,14 @@ abstract class Texts {
   String get settingsSaved;
   String get numbersNeeded;
   String get confirmKeepLess;
+  String get changePassword;
+  String get changePasswordIntro;
+  String get currentPassword;
+  String get newPassword;
+  String get newPasswordHint;
+  String get newPasswordAgain;
+  String get passwordsDiffer;
+  String get passwordChanged;
 
   // What the server refuses
 

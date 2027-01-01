@@ -141,6 +141,13 @@ password are here:
 grep ADMIN_ deploy/.env
 ```
 
+You can change the password on the admin page, under **Settings**. Then the one in
+`deploy/.env` is not used any more, and your other devices are signed out.
+
+If you forget the password, write a new one after `ADMIN_PASSWORD=` in `deploy/.env`,
+with at least 12 characters, and run `./manage.sh start`. It must be another one than
+what stands there, since the server only looks for a change.
+
 ### 7. Add a bird box and its camera
 
 1. Choose **Add box**, and give the box a name.
@@ -302,11 +309,11 @@ yourself. Pictures on the container's own disk are included.
 | `./manage.sh backup` | Saves the database and the settings |
 | `./manage.sh restore FOLDER` | Goes back to a backup |
 
-It starts by itself when the machine does, unless you stopped
-it. To change an address or the admin login, change it in `deploy/.env` and run
-`./manage.sh start`. Do not change `DATABASE_PASSWORD` or `CAMERA_PASSWORD_KEY`
-there: the database keeps the old one, and saved camera passwords cannot be read
-with another key.
+It starts by itself when the machine does, unless you stopped it. To change an address
+or the email of the admin, change it in `deploy/.env` and run `./manage.sh start`. With a
+new email, the password is the one in `deploy/.env` again. Do not change
+`DATABASE_PASSWORD` or `CAMERA_PASSWORD_KEY` there: the database keeps the old one, and
+saved camera passwords cannot be read with another key.
 
 ## Where pictures are stored
 
@@ -404,6 +411,8 @@ To go back to a backup:
 ```bash
 ./manage.sh restore backups/2026-12-31-120000
 ```
+
+Then the password for the admin page is also the one from that time.
 
 To move to a new machine, copy the picture folder and the backup there, and do
 this in place of step 4:

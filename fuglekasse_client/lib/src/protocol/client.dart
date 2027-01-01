@@ -177,6 +177,20 @@ class EndpointAdmin extends _isc.EndpointRef {
     {'input': input},
   );
 
+  /// Changes the password of the admin who is signed in, and signs out their
+  /// other devices.
+  _ida.Future<void> changePassword({
+    required String current,
+    required String changed,
+  }) => caller.callServerEndpoint<void>(
+    'admin',
+    'changePassword',
+    {
+      'current': current,
+      'changed': changed,
+    },
+  );
+
   _ida.Future<_idb92eyj.SettingsOverview> settings() =>
       caller.callServerEndpoint<_idb92eyj.SettingsOverview>(
         'admin',
