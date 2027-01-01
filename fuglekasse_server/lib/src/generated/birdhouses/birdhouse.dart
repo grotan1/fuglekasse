@@ -13,6 +13,7 @@
 import 'dart:async' as _ida;
 import 'package:serverpod/serverpod.dart' as _is;
 import '../birdhouses/birdhouse_visibility.dart' as _igwrkmim;
+import '../birdhouses/film_interval.dart' as _inazfnvw;
 
 /// A bird box, as visitors see it.
 abstract class Birdhouse
@@ -24,6 +25,7 @@ abstract class Birdhouse
     this.description,
     _igwrkmim.BirdhouseVisibility? visibility,
     bool? showDayByDay,
+    _inazfnvw.FilmInterval? filmInterval,
     int? pictureIntervalMinutes,
     bool? motionPictures,
     int? motionPictureSeconds,
@@ -36,6 +38,7 @@ abstract class Birdhouse
     this.area,
   }) : visibility = visibility ?? _igwrkmim.BirdhouseVisibility.private,
        showDayByDay = showDayByDay ?? true,
+       filmInterval = filmInterval ?? _inazfnvw.FilmInterval.every5Minutes,
        pictureIntervalMinutes = pictureIntervalMinutes ?? 5,
        motionPictures = motionPictures ?? true,
        motionPictureSeconds = motionPictureSeconds ?? 60,
@@ -52,6 +55,7 @@ abstract class Birdhouse
     String? description,
     _igwrkmim.BirdhouseVisibility? visibility,
     bool? showDayByDay,
+    _inazfnvw.FilmInterval? filmInterval,
     int? pictureIntervalMinutes,
     bool? motionPictures,
     int? motionPictureSeconds,
@@ -78,6 +82,11 @@ abstract class Birdhouse
       showDayByDay: jsonSerialization['showDayByDay'] == null
           ? null
           : _is.BoolJsonExtension.fromJson(jsonSerialization['showDayByDay']),
+      filmInterval: jsonSerialization['filmInterval'] == null
+          ? null
+          : _inazfnvw.FilmInterval.fromJson(
+              (jsonSerialization['filmInterval'] as String),
+            ),
       pictureIntervalMinutes:
           jsonSerialization['pictureIntervalMinutes'] as int?,
       motionPictures: jsonSerialization['motionPictures'] == null
@@ -116,6 +125,9 @@ abstract class Birdhouse
   /// Whether visitors can look back at earlier days, with a time-lapse and a
   /// chart of the movement.
   bool showDayByDay;
+
+  /// How close together the pictures in the time-lapse are.
+  _inazfnvw.FilmInterval filmInterval;
 
   /// Minutes between two pictures from the same camera, taken also when nothing
   /// moves. 0 is none.
@@ -161,6 +173,7 @@ abstract class Birdhouse
     String? description,
     _igwrkmim.BirdhouseVisibility? visibility,
     bool? showDayByDay,
+    _inazfnvw.FilmInterval? filmInterval,
     int? pictureIntervalMinutes,
     bool? motionPictures,
     int? motionPictureSeconds,
@@ -182,6 +195,7 @@ abstract class Birdhouse
       if (description != null) 'description': description,
       'visibility': visibility.toJson(),
       'showDayByDay': showDayByDay,
+      'filmInterval': filmInterval.toJson(),
       'pictureIntervalMinutes': pictureIntervalMinutes,
       'motionPictures': motionPictures,
       'motionPictureSeconds': motionPictureSeconds,
@@ -205,6 +219,7 @@ abstract class Birdhouse
       if (description != null) 'description': description,
       'visibility': visibility.toJson(),
       'showDayByDay': showDayByDay,
+      'filmInterval': filmInterval.toJson(),
       'pictureIntervalMinutes': pictureIntervalMinutes,
       'motionPictures': motionPictures,
       'motionPictureSeconds': motionPictureSeconds,
@@ -256,6 +271,7 @@ class _BirdhouseImpl extends Birdhouse {
     String? description,
     _igwrkmim.BirdhouseVisibility? visibility,
     bool? showDayByDay,
+    _inazfnvw.FilmInterval? filmInterval,
     int? pictureIntervalMinutes,
     bool? motionPictures,
     int? motionPictureSeconds,
@@ -273,6 +289,7 @@ class _BirdhouseImpl extends Birdhouse {
          description: description,
          visibility: visibility,
          showDayByDay: showDayByDay,
+         filmInterval: filmInterval,
          pictureIntervalMinutes: pictureIntervalMinutes,
          motionPictures: motionPictures,
          motionPictureSeconds: motionPictureSeconds,
@@ -296,6 +313,7 @@ class _BirdhouseImpl extends Birdhouse {
     Object? description = _Undefined,
     _igwrkmim.BirdhouseVisibility? visibility,
     bool? showDayByDay,
+    _inazfnvw.FilmInterval? filmInterval,
     int? pictureIntervalMinutes,
     bool? motionPictures,
     int? motionPictureSeconds,
@@ -314,6 +332,7 @@ class _BirdhouseImpl extends Birdhouse {
       description: description is String? ? description : this.description,
       visibility: visibility ?? this.visibility,
       showDayByDay: showDayByDay ?? this.showDayByDay,
+      filmInterval: filmInterval ?? this.filmInterval,
       pictureIntervalMinutes:
           pictureIntervalMinutes ?? this.pictureIntervalMinutes,
       motionPictures: motionPictures ?? this.motionPictures,
@@ -357,6 +376,13 @@ class BirdhouseUpdateTable extends _is.UpdateTable<BirdhouseTable> {
 
   _is.ColumnValue<bool, bool> showDayByDay(bool value) => _is.ColumnValue(
     table.showDayByDay,
+    value,
+  );
+
+  _is.ColumnValue<_inazfnvw.FilmInterval, _inazfnvw.FilmInterval> filmInterval(
+    _inazfnvw.FilmInterval value,
+  ) => _is.ColumnValue(
+    table.filmInterval,
     value,
   );
 
@@ -438,6 +464,12 @@ class BirdhouseTable extends _is.Table<int?> {
       this,
       hasDefault: true,
     );
+    filmInterval = _is.ColumnEnum(
+      'filmInterval',
+      this,
+      _is.EnumSerialization.byName,
+      hasDefault: true,
+    );
     pictureIntervalMinutes = _is.ColumnInt(
       'pictureIntervalMinutes',
       this,
@@ -504,6 +536,9 @@ class BirdhouseTable extends _is.Table<int?> {
   /// chart of the movement.
   late final _is.ColumnBool showDayByDay;
 
+  /// How close together the pictures in the time-lapse are.
+  late final _is.ColumnEnum<_inazfnvw.FilmInterval> filmInterval;
+
   /// Minutes between two pictures from the same camera, taken also when nothing
   /// moves. 0 is none.
   late final _is.ColumnInt pictureIntervalMinutes;
@@ -543,6 +578,7 @@ class BirdhouseTable extends _is.Table<int?> {
     description,
     visibility,
     showDayByDay,
+    filmInterval,
     pictureIntervalMinutes,
     motionPictures,
     motionPictureSeconds,

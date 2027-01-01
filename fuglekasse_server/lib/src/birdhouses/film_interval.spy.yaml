@@ -1,0 +1,14 @@
+### The time between two pictures in the time-lapse of a day.
+enum: FilmInterval
+serialized: byName
+properties:
+  minutes: int
+values:
+  - every15Minutes:
+      minutes: 15
+  - every5Minutes:
+      minutes: 5
+  - every2Minutes:
+      minutes: 2
+  - everyMinute:
+      minutes: 1

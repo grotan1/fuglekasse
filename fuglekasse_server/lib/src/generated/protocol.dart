@@ -42,6 +42,7 @@ import 'birdhouses/birdhouse_visibility.dart' as _ie6poxz0;
 import 'birdhouses/box_status.dart' as _i6t77kub;
 import 'birdhouses/camera.dart' as _i34dlj7l;
 import 'birdhouses/camera_status.dart' as _iuf4f60h;
+import 'birdhouses/film_interval.dart' as _i68vsmtl;
 import 'birdhouses/stream_info.dart' as _icq6bnw1;
 import 'clips/clip.dart' as _ifpu6qhw;
 import 'history/day_camera.dart' as _i96lb0h9;
@@ -73,6 +74,7 @@ export 'birdhouses/birdhouse_visibility.dart';
 export 'birdhouses/box_status.dart';
 export 'birdhouses/camera.dart';
 export 'birdhouses/camera_status.dart';
+export 'birdhouses/film_interval.dart';
 export 'birdhouses/stream_info.dart';
 export 'clips/clip.dart';
 export 'history/day_camera.dart';
@@ -118,6 +120,7 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<_i6t77kub.BoxStatus>,
           _is.getType<_i34dlj7l.Camera>,
           _is.getType<_iuf4f60h.CameraStatus>,
+          _is.getType<_i68vsmtl.FilmInterval>,
           _is.getType<_icq6bnw1.StreamInfo>,
           _is.getType<_ifpu6qhw.Clip>,
           _is.getType<_i96lb0h9.DayCamera>,
@@ -149,6 +152,7 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<_i6t77kub.BoxStatus?>,
           _is.getType<_i34dlj7l.Camera?>,
           _is.getType<_iuf4f60h.CameraStatus?>,
+          _is.getType<_i68vsmtl.FilmInterval?>,
           _is.getType<_icq6bnw1.StreamInfo?>,
           _is.getType<_ifpu6qhw.Clip?>,
           _is.getType<_i96lb0h9.DayCamera?>,
@@ -196,6 +200,7 @@ class Protocol extends _is.DatabaseSerializationManager
           'BoxStatus',
           'Camera',
           'CameraStatus',
+          'FilmInterval',
           'StreamInfo',
           'Clip',
           'DayCamera',
@@ -379,6 +384,13 @@ class Protocol extends _is.DatabaseSerializationManager
           isNullable: false,
           dartType: 'bool',
           columnDefault: 'true',
+        ),
+        _isp.ColumnDefinition(
+          name: 'filmInterval',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'protocol:FilmInterval',
+          columnDefault: '\'every5Minutes\'',
         ),
         _isp.ColumnDefinition(
           name: 'pictureIntervalMinutes',
@@ -973,6 +985,9 @@ class Protocol extends _is.DatabaseSerializationManager
     if (t == _iuf4f60h.CameraStatus) {
       return _iuf4f60h.CameraStatus.fromJson(data) as T;
     }
+    if (t == _i68vsmtl.FilmInterval) {
+      return _i68vsmtl.FilmInterval.fromJson(data) as T;
+    }
     if (t == _icq6bnw1.StreamInfo) {
       return _icq6bnw1.StreamInfo.fromJson(data) as T;
     }
@@ -1080,6 +1095,9 @@ class Protocol extends _is.DatabaseSerializationManager
     }
     if (t == _is.getType<_iuf4f60h.CameraStatus?>()) {
       return (data != null ? _iuf4f60h.CameraStatus.fromJson(data) : null) as T;
+    }
+    if (t == _is.getType<_i68vsmtl.FilmInterval?>()) {
+      return (data != null ? _i68vsmtl.FilmInterval.fromJson(data) : null) as T;
     }
     if (t == _is.getType<_icq6bnw1.StreamInfo?>()) {
       return (data != null ? _icq6bnw1.StreamInfo.fromJson(data) : null) as T;
@@ -1200,6 +1218,7 @@ class Protocol extends _is.DatabaseSerializationManager
       _i6t77kub.BoxStatus => 'BoxStatus',
       _i34dlj7l.Camera => 'Camera',
       _iuf4f60h.CameraStatus => 'CameraStatus',
+      _i68vsmtl.FilmInterval => 'FilmInterval',
       _icq6bnw1.StreamInfo => 'StreamInfo',
       _ifpu6qhw.Clip => 'Clip',
       _i96lb0h9.DayCamera => 'DayCamera',
@@ -1266,6 +1285,8 @@ class Protocol extends _is.DatabaseSerializationManager
         return 'Camera';
       case _iuf4f60h.CameraStatus():
         return 'CameraStatus';
+      case _i68vsmtl.FilmInterval():
+        return 'FilmInterval';
       case _icq6bnw1.StreamInfo():
         return 'StreamInfo';
       case _ifpu6qhw.Clip():
@@ -1374,6 +1395,9 @@ class Protocol extends _is.DatabaseSerializationManager
     }
     if (dataClassName == 'CameraStatus') {
       return deserialize<_iuf4f60h.CameraStatus>(data['data']);
+    }
+    if (dataClassName == 'FilmInterval') {
+      return deserialize<_i68vsmtl.FilmInterval>(data['data']);
     }
     if (dataClassName == 'StreamInfo') {
       return deserialize<_icq6bnw1.StreamInfo>(data['data']);

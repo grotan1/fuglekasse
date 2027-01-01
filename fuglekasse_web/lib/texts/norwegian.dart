@@ -335,6 +335,28 @@ class NorwegianTexts extends Texts {
   String get showDayByDayHint =>
       'Besøkende kan spille av en dag som en film av bildene, og se et diagram over når noe beveget seg.';
   @override
+  String get filmInterval => 'Bilder i filmen';
+  @override
+  String get filmIntervalHint =>
+      'Lengden på filmen er for et helt døgn. En lengre film bruker mer av nettlinjen: '
+      'med ett bilde i minuttet kan det bli over 50 MB for hver som ser den.';
+  @override
+  String filmChoice(int minutes, int seconds) {
+    final every = minutes == 1 ? 'Hvert minutt' : 'Hvert $minutes. minutt';
+    final length = switch (seconds.toDouble() / 60) {
+      < 0.9 => '$seconds sekunder',
+      < 1.5 => '1 minutt',
+      final long => '${long.round()} minutter',
+    };
+    return '$every · $length';
+  }
+
+  @override
+  String filmHasFewer(int? minutes) => minutes == null
+      ? 'Filmen får færre bilder enn dette, for de tas bare når noe beveger seg. Det endrer du under «$pictures».'
+      : 'Filmen får færre bilder enn dette, for de tas bare hvert $minutes. minutt og når noe beveger seg. '
+            'Det endrer du under «$pictures».';
+  @override
   String get takePicturesOfMovement => 'Ta bilder når noe beveger seg';
   @override
   String get takePicturesOfMovementHint => 'Bildene får merket «$isMoving» på siden til kassen.';

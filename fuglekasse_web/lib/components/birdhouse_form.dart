@@ -6,6 +6,7 @@ import 'package:universal_web/web.dart' as web;
 import '../api.dart';
 import '../language.dart';
 import 'field.dart';
+import 'time_lapse.dart';
 
 /// What happens to pictures after the first days, when all are kept.
 enum _Older {
@@ -250,6 +251,19 @@ class _BirdhouseFormState extends State<BirdhouseForm> {
               hint: texts.showDayByDayHint,
               value: _box.showDayByDay,
               onChange: (value) => setState(() => _box = _box.copyWith(showDayByDay: value)),
+              details: [
+                ChoiceField(
+                  name: texts.filmInterval,
+                  hint: texts.filmIntervalHint,
+                  value: _box.filmInterval,
+                  choices: {
+                    for (final choice in FilmInterval.values)
+                      choice: texts.filmChoice(choice.minutes, _filmSeconds(choice)),
+                  },
+                  onChange: (value) => setState(() => _box = _box.copyWith(filmInterval: value)),
+                ),
+                ?_tooFewPictures(texts),
+              ],
             ),
           ],
         ),
@@ -285,7 +299,8 @@ class _BirdhouseFormState extends State<BirdhouseForm> {
           name: texts.timeBetween,
           unit: texts.minutes,
           value: _interval,
-          onInput: (value) => _interval = value,
+          // Changes what is said about the film.
+          onInput: (value) => setState(() => _interval = value),
         ),
       ],
     ),
@@ -357,6 +372,19 @@ class _BirdhouseFormState extends State<BirdhouseForm> {
       ],
     ),
   ];
+
+  /// How long the film from a whole day is.
+  static int _filmSeconds(FilmInterval every) {
+    final pictures = const Duration(days: 1).inMinutes ~/ every.minutes;
+    return ((filmPace(pictures) * pictures).inMilliseconds / 1000).round();
+  }
+
+  /// Tells that the film cannot have as many pictures as chosen.
+  Component? _tooFewPictures(Texts texts) {
+    final minutes = _regular ? int.tryParse(_interval.trim()) : null;
+    if (_regular && (minutes == null || minutes <= _box.filmInterval.minutes)) return null;
+    return p(classes: 'help', [.text(texts.filmHasFewer(minutes))]);
+  }
 
   /// Tells which cameras give nothing, since they do not look for movement.
   Component? _notWatching(Texts texts) {

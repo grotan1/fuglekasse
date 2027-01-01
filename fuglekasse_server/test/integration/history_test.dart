@@ -92,6 +92,26 @@ void main() {
       expect(found.frames.first.url, endsWith('-medium.jpg'));
     });
 
+    test('each box has its own time between pictures in the film', () async {
+      for (var minute = 0; minute < 60; minute++) {
+        await addSnapshot(session, lid, at(3, minute));
+      }
+      expect((await history())!.frames, hasLength(12));
+      for (final (every, count) in [
+        (FilmInterval.every15Minutes, 4),
+        (FilmInterval.every2Minutes, 30),
+        (FilmInterval.everyMinute, 60),
+      ]) {
+        await Birdhouse.db.updateRow(
+          session,
+          box.copyWith(filmInterval: every),
+        );
+        final found = (await history())!;
+        expect(found.frames, hasLength(count));
+        expect(found.hours[3], 0, reason: 'the chart uses all the pictures');
+      }
+    });
+
     test('hours without pictures are unknown, and not quiet', () async {
       for (final hour in [0, 1, 3]) {
         await addSnapshot(session, lid, at(hour, 10));

@@ -254,6 +254,14 @@ abstract class Texts {
   String get showToAllHint;
   String get showDayByDay;
   String get showDayByDayHint;
+  String get filmInterval;
+  String get filmIntervalHint;
+
+  /// One of the choices, with how long the film from a whole day is.
+  String filmChoice(int minutes, int seconds);
+
+  /// Pictures are taken every [minutes], or only of movement if it is null.
+  String filmHasFewer(int? minutes);
   String get takePicturesOfMovement;
   String get takePicturesOfMovementHint;
 

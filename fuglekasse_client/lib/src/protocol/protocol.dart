@@ -38,6 +38,7 @@ import 'birdhouses/birdhouse_summary.dart' as _igf6ed61;
 import 'birdhouses/birdhouse_visibility.dart' as _ie6poxz0;
 import 'birdhouses/box_status.dart' as _i6t77kub;
 import 'birdhouses/camera_status.dart' as _iuf4f60h;
+import 'birdhouses/film_interval.dart' as _i68vsmtl;
 import 'birdhouses/stream_info.dart' as _icq6bnw1;
 import 'history/day_camera.dart' as _i96lb0h9;
 import 'history/day_history.dart' as _ih0p9zye;
@@ -63,6 +64,7 @@ export 'birdhouses/birdhouse_summary.dart';
 export 'birdhouses/birdhouse_visibility.dart';
 export 'birdhouses/box_status.dart';
 export 'birdhouses/camera_status.dart';
+export 'birdhouses/film_interval.dart';
 export 'birdhouses/stream_info.dart';
 export 'history/day_camera.dart';
 export 'history/day_history.dart';
@@ -103,6 +105,7 @@ class Protocol extends _isc.SerializationManager
           _isc.getType<_ie6poxz0.BirdhouseVisibility>,
           _isc.getType<_i6t77kub.BoxStatus>,
           _isc.getType<_iuf4f60h.CameraStatus>,
+          _isc.getType<_i68vsmtl.FilmInterval>,
           _isc.getType<_icq6bnw1.StreamInfo>,
           _isc.getType<_i96lb0h9.DayCamera>,
           _isc.getType<_ih0p9zye.DayHistory>,
@@ -128,6 +131,7 @@ class Protocol extends _isc.SerializationManager
           _isc.getType<_ie6poxz0.BirdhouseVisibility?>,
           _isc.getType<_i6t77kub.BoxStatus?>,
           _isc.getType<_iuf4f60h.CameraStatus?>,
+          _isc.getType<_i68vsmtl.FilmInterval?>,
           _isc.getType<_icq6bnw1.StreamInfo?>,
           _isc.getType<_i96lb0h9.DayCamera?>,
           _isc.getType<_ih0p9zye.DayHistory?>,
@@ -168,6 +172,7 @@ class Protocol extends _isc.SerializationManager
           'BirdhouseVisibility',
           'BoxStatus',
           'CameraStatus',
+          'FilmInterval',
           'StreamInfo',
           'DayCamera',
           'DayHistory',
@@ -255,6 +260,9 @@ class Protocol extends _isc.SerializationManager
     }
     if (t == _iuf4f60h.CameraStatus) {
       return _iuf4f60h.CameraStatus.fromJson(data) as T;
+    }
+    if (t == _i68vsmtl.FilmInterval) {
+      return _i68vsmtl.FilmInterval.fromJson(data) as T;
     }
     if (t == _icq6bnw1.StreamInfo) {
       return _icq6bnw1.StreamInfo.fromJson(data) as T;
@@ -345,6 +353,9 @@ class Protocol extends _isc.SerializationManager
     }
     if (t == _isc.getType<_iuf4f60h.CameraStatus?>()) {
       return (data != null ? _iuf4f60h.CameraStatus.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_i68vsmtl.FilmInterval?>()) {
+      return (data != null ? _i68vsmtl.FilmInterval.fromJson(data) : null) as T;
     }
     if (t == _isc.getType<_icq6bnw1.StreamInfo?>()) {
       return (data != null ? _icq6bnw1.StreamInfo.fromJson(data) : null) as T;
@@ -453,6 +464,7 @@ class Protocol extends _isc.SerializationManager
       _ie6poxz0.BirdhouseVisibility => 'BirdhouseVisibility',
       _i6t77kub.BoxStatus => 'BoxStatus',
       _iuf4f60h.CameraStatus => 'CameraStatus',
+      _i68vsmtl.FilmInterval => 'FilmInterval',
       _icq6bnw1.StreamInfo => 'StreamInfo',
       _i96lb0h9.DayCamera => 'DayCamera',
       _ih0p9zye.DayHistory => 'DayHistory',
@@ -510,6 +522,8 @@ class Protocol extends _isc.SerializationManager
         return 'BoxStatus';
       case _iuf4f60h.CameraStatus():
         return 'CameraStatus';
+      case _i68vsmtl.FilmInterval():
+        return 'FilmInterval';
       case _icq6bnw1.StreamInfo():
         return 'StreamInfo';
       case _i96lb0h9.DayCamera():
@@ -599,6 +613,9 @@ class Protocol extends _isc.SerializationManager
     }
     if (dataClassName == 'CameraStatus') {
       return deserialize<_iuf4f60h.CameraStatus>(data['data']);
+    }
+    if (dataClassName == 'FilmInterval') {
+      return deserialize<_i68vsmtl.FilmInterval>(data['data']);
     }
     if (dataClassName == 'StreamInfo') {
       return deserialize<_icq6bnw1.StreamInfo>(data['data']);

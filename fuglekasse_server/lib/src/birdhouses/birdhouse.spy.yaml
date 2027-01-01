@@ -11,6 +11,8 @@ fields:
   ### Whether visitors can look back at earlier days, with a time-lapse and a
   ### chart of the movement.
   showDayByDay: bool, default=true
+  ### How close together the pictures in the time-lapse are.
+  filmInterval: FilmInterval, default=every5Minutes
   ### Minutes between two pictures from the same camera, taken also when nothing
   ### moves. 0 is none.
   pictureIntervalMinutes: int, default=5

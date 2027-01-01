@@ -8,6 +8,10 @@ import 'package:universal_web/web.dart' as web;
 import '../language.dart';
 import 'icon_button.dart';
 
+/// How long each of [count] pictures from a day is shown. A film with few, such
+/// as from an old day, goes slower so that there is time to see them.
+Duration filmPace(int count) => Duration(milliseconds: (1000 / (count / 12).clamp(2, 12)).round());
+
 /// Plays the pictures from a day like a film. They are only fetched when they
 /// are about to be shown.
 class TimeLapse extends StatefulComponent {
@@ -59,13 +63,6 @@ class _TimeLapseState extends State<TimeLapse> {
     super.dispose();
   }
 
-  /// A full day takes about 24 seconds. One with few pictures, such as an old
-  /// one, goes slower so that there is time to see them.
-  Duration get _pace {
-    final perSecond = (component.frames.length / 12).clamp(2, 12);
-    return Duration(milliseconds: (1000 / perSecond).round());
-  }
-
   /// Starts or stops the clock to match [TimeLapse.playing].
   void _follow() {
     if (!component.playing) {
@@ -74,7 +71,7 @@ class _TimeLapseState extends State<TimeLapse> {
       return;
     }
     _fetchAhead();
-    _timer ??= Timer.periodic(_pace, (_) => _next());
+    _timer ??= Timer.periodic(filmPace(component.frames.length), (_) => _next());
   }
 
   void _fetchAhead() {

@@ -11,10 +11,6 @@ class HistoryEndpoint extends Endpoint {
   /// A day is 25 hours when summer time ends.
   static const _longestDay = Duration(hours: 25);
 
-  /// The time-lapse has at most one picture from each of these. Movement can
-  /// give many more, and then time would seem to slow down.
-  static const _frameInterval = Duration(minutes: 5);
-
   /// What happened between [from] and [to], which are a day where the visitor
   /// is. Without [cameraId], or if that camera has nothing from the day, the
   /// first one that has is used. Null if the caller may not see the box, or if
@@ -78,7 +74,11 @@ class HistoryEndpoint extends Endpoint {
       ),
       watchedMovement: camera.motionEnabled || events.isNotEmpty,
       frames: [
-        for (final snapshot in _spread(snapshots, start))
+        for (final snapshot in _spread(
+          snapshots,
+          start,
+          birdhouse.filmInterval,
+        ))
           TimeLapseFrame(
             takenAt: snapshot.takenAt,
             url: pictureAddress(
@@ -121,16 +121,17 @@ class HistoryEndpoint extends Endpoint {
     return result;
   }
 
-  /// The first picture of each interval.
+  /// The first picture of each interval. Movement can give many more, and then
+  /// time would seem to slow down.
   static Iterable<Snapshot> _spread(
     List<Snapshot> snapshots,
     DateTime start,
+    FilmInterval every,
   ) sync* {
     int? last;
     for (final snapshot in snapshots) {
       final interval =
-          snapshot.takenAt.difference(start).inSeconds ~/
-          _frameInterval.inSeconds;
+          snapshot.takenAt.difference(start).inMinutes ~/ every.minutes;
       if (interval != last) yield snapshot;
       last = interval;
     }

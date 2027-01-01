@@ -321,12 +321,16 @@ The page of each box has a part called **Day by day**. It plays the pictures of 
 like a film, and shows in which hours something moved. Choose an hour in the chart to go
 to it. It works for all days that have pictures, also from before this was added.
 
-The film has at most one picture from every 5 minutes, so it is smoothest when pictures
-are taken that often. Of older days, only one picture per hour is kept unless you change
-that for the box, and then the film is short.
+To change it for a box, choose **Edit box** on the admin page:
 
-To leave this part out, choose **Edit box** on the admin page and turn off **Show “Day by
-day”**.
+- **Show “Day by day”**: turn it off to leave this part out.
+- **Pictures in the film**: how close together they are. The film of a whole day then
+  takes from 12 seconds, with a picture every 15 minutes, to 2 minutes, with one every
+  minute. Every 5 minutes is the usual, and takes 24 seconds.
+
+The film cannot have more pictures than are taken, so **Take pictures regularly** must be
+at least as often. Of older days, only one picture per hour is kept unless you change that
+for the box.
 
 ## Choose what is saved
 

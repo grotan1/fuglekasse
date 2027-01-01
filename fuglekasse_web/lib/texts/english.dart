@@ -321,6 +321,28 @@ class EnglishTexts extends Texts {
   @override
   String get showDayByDayHint => 'Visitors can play a day as a time-lapse, and see a chart of when something moved.';
   @override
+  String get filmInterval => 'Pictures in the film';
+  @override
+  String get filmIntervalHint =>
+      'The length of the film is for a whole day. A longer film needs more bandwidth: '
+      'with a picture every minute, it can be more than 50 MB for each one who watches it.';
+  @override
+  String filmChoice(int minutes, int seconds) {
+    final every = minutes == 1 ? 'Every minute' : 'Every $minutes minutes';
+    final length = switch (seconds.toDouble() / 60) {
+      < 0.9 => '$seconds seconds',
+      < 1.5 => '1 minute',
+      final long => '${long.round()} minutes',
+    };
+    return '$every · $length';
+  }
+
+  @override
+  String filmHasFewer(int? minutes) => minutes == null
+      ? 'The film gets fewer pictures than this, since they are only taken when something moves. Change that under “$pictures”.'
+      : 'The film gets fewer pictures than this, since they are only taken every $minutes minutes and when something moves. '
+            'Change that under “$pictures”.';
+  @override
   String get takePicturesOfMovement => 'Take pictures when something moves';
   @override
   String get takePicturesOfMovementHint => 'The pictures are marked “$isMoving” on the page of the box.';
