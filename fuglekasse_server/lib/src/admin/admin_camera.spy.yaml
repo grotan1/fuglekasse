@@ -5,6 +5,7 @@ fields:
   name: String
   enabled: bool
   sourceUrl: String
+  smallSourceUrl: String?
   username: String?
   hasPassword: bool
   online: bool
@@ -17,3 +18,5 @@ fields:
   motionNow: double?
   ### The most that changed at once in the last minute.
   motionPeak: double?
+  ### Where it looks for movement now. Null when it is not being watched.
+  detectorVideo: DetectorVideo?

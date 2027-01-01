@@ -44,6 +44,7 @@ class CameraForm extends StatefulComponent {
 class _CameraFormState extends State<CameraForm> {
   late var _name = component.camera?.name ?? '';
   late var _sourceUrl = component.camera?.sourceUrl ?? '';
+  late var _smallSourceUrl = component.camera?.smallSourceUrl ?? '';
   late var _username = component.camera?.username ?? '';
   var _password = '';
   late var _enabled = component.camera?.enabled ?? true;
@@ -59,8 +60,14 @@ class _CameraFormState extends State<CameraForm> {
   var _testing = false;
   CameraTestResult? _result;
 
+  /// Whether the small video was tested too.
+  var _testedSmall = false;
+
   /// What the camera says that it has.
   CameraStreamsResult? _streams;
+
+  /// Whether the small video was filled in after asking the camera.
+  var _filledInSmall = false;
 
   CameraInput get _input => CameraInput(
     id: component.camera?.id,
@@ -68,6 +75,7 @@ class _CameraFormState extends State<CameraForm> {
     name: _name,
     enabled: _enabled,
     sourceUrl: _sourceUrl,
+    smallSourceUrl: _smallSourceUrl,
     username: _username,
     password: _password.isEmpty ? null : _password,
     soundEnabled: _soundEnabled,
@@ -102,16 +110,32 @@ class _CameraFormState extends State<CameraForm> {
   Future<void> _findVideo() async {
     _testing = true;
     _streams = null;
+    _filledInSmall = false;
     await _run(_Work.finding, () async {
       final found = await api.admin.findStreams(_input);
       _streams = found;
       if (found.streams case [final only]) _sourceUrl = only.url;
+      if (_smallSourceUrl.isEmpty) {
+        _smallSourceUrl = _smallestOf(found.streams)?.url ?? '';
+        _filledInSmall = _smallSourceUrl.isNotEmpty;
+      }
     });
   }
 
+  /// The smallest video that is large enough to look for movement in. The first
+  /// one is the largest, which is for the visitors.
+  CameraStream? _smallestOf(List<CameraStream> streams) => streams
+      .skip(1)
+      .where((stream) => stream.url != _sourceUrl && stream.width >= 320 && {'h264', 'h265'}.contains(stream.codec))
+      .lastOrNull;
+
   Future<void> _test() async {
     _testing = true;
-    await _run(_Work.testing, () async => _result = await api.admin.testCamera(_input));
+    await _run(_Work.testing, () async {
+      final input = _input;
+      _result = await api.admin.testCamera(input);
+      _testedSmall = input.smallSourceUrl!.trim().isNotEmpty;
+    });
   }
 
   Future<void> _save() => _finish(_Work.saving, () => api.admin.saveCamera(_input));
@@ -244,6 +268,21 @@ class _CameraFormState extends State<CameraForm> {
                     _ => texts.tooLittleMovement,
                   },
                 ),
+                Field(
+                  name: texts.smallVideo,
+                  hint: texts.smallVideoHint,
+                  value: _smallSourceUrl,
+                  onInput: (value) => _smallSourceUrl = value,
+                ),
+                if (_streams case CameraStreamsResult(:final streams) when streams.length > 1)
+                  _streamButtons(
+                    streams.where((stream) => stream.url != _sourceUrl),
+                    chosen: _smallSourceUrl,
+                    // Choosing it again takes it away.
+                    onChoose: (url) => _smallSourceUrl = url == _smallSourceUrl ? '' : url,
+                  ),
+                if (camera?.detectorVideo case final use? when _smallSourceUrl == camera?.smallSourceUrl)
+                  if (texts.smallVideoNow(use) case final text?) p(classes: 'muted', [.text(text)]),
               ],
             ),
           ],
@@ -287,24 +326,40 @@ class _CameraFormState extends State<CameraForm> {
       attributes: {'role': 'status'},
       [
         p([.text(result.streams.length == 1 ? texts.foundOneVideo : texts.foundManyVideos)]),
-        div(classes: 'choices', [
-          for (final stream in result.streams)
-            button(
-              key: ValueKey(stream.url),
-              type: ButtonType.button,
-              classes: 'plain',
-              attributes: {'aria-pressed': '${stream.url == _sourceUrl}'},
-              onClick: () => setState(() {
-                _sourceUrl = stream.url;
-                _result = null;
-              }),
-              [.text(_describe(stream, texts))],
-            ),
-        ]),
+        _streamButtons(
+          result.streams,
+          chosen: _sourceUrl,
+          onChoose: (url) {
+            _sourceUrl = url;
+            if (_smallSourceUrl == url) _smallSourceUrl = '';
+          },
+        ),
+        if (_filledInSmall && _motionEnabled && _smallSourceUrl.isNotEmpty)
+          p(classes: 'muted', [.text(texts.smallVideoFilledIn)]),
         if (result.streams.any((stream) => stream.codec != 'h264')) p(classes: 'muted', [.text(texts.preferH264)]),
       ],
     );
   }
+
+  /// One button for each of [streams], to choose its address.
+  Component _streamButtons(
+    Iterable<CameraStream> streams, {
+    required String chosen,
+    required void Function(String url) onChoose,
+  }) => div(classes: 'choices', [
+    for (final stream in streams)
+      button(
+        key: ValueKey(stream.url),
+        type: ButtonType.button,
+        classes: 'plain',
+        attributes: {'aria-pressed': '${stream.url == chosen}'},
+        onClick: () => setState(() {
+          onChoose(stream.url);
+          _result = null;
+        }),
+        [.text(_describe(stream, context.texts))],
+      ),
+  ]);
 
   static String _describe(CameraStream stream, Texts texts) => [
     '${stream.width} × ${stream.height}',
@@ -342,6 +397,11 @@ class _CameraFormState extends State<CameraForm> {
           if (_soundEnabled) p(classes: 'error', [.text(texts.soundIsSent)]) else p([.text(texts.soundIsNotSent)])
         else if (_soundEnabled)
           p([.text(texts.cameraHasNoSound)]),
+        if (_testedSmall)
+          if (result.smallProblem case final problem?)
+            p(classes: 'error', [.text(texts.smallVideoProblem(problem))])
+          else
+            p([.text(texts.smallVideoWorks)]),
       ],
     );
   }

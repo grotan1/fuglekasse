@@ -36,6 +36,9 @@ enum InputProblem implements _is.SerializableModel {
   /// The username or password is in the address, and not in its own field.
   loginInSourceUrl,
 
+  /// The small video is not from the same machine as the large one.
+  smallVideoElsewhere,
+
   /// Neither an IP address, a name nor an address with rtsp.
   cameraHostInvalid,
 
@@ -101,6 +104,8 @@ enum InputProblem implements _is.SerializableModel {
         return InputProblem.sourceUrlInvalid;
       case 'loginInSourceUrl':
         return InputProblem.loginInSourceUrl;
+      case 'smallVideoElsewhere':
+        return InputProblem.smallVideoElsewhere;
       case 'cameraHostInvalid':
         return InputProblem.cameraHostInvalid;
       case 'cameraPasswordNeeded':

@@ -64,13 +64,14 @@ class ClipRecorder {
     _running ??= _run().whenComplete(() => _running = null);
   }
 
-  /// Call this for each movement, with a picture of it.
-  void onMovement(DateTime time, Uint8List picture) {
+  /// Call this for each movement, with a picture of it. Returns whether it
+  /// started a new clip.
+  bool onMovement(DateTime time, Uint8List picture) {
     final cutter = _cutter;
     final header = _header;
-    if (cutter == null || header == null) return;
+    if (cutter == null || header == null) return false;
     final parts = cutter.onMovement(time);
-    if (parts == null) return;
+    if (parts == null) return false;
     _open = _OpenRecording(
       picture,
       startedAt: cutter.from!,
@@ -78,7 +79,11 @@ class ClipRecorder {
           ? null
           : await _store.newRecording(cameraId, key),
     )..write([header, ...parts]);
+    return true;
   }
+
+  /// Uses a better picture for the clip that is being recorded, if any.
+  void replacePicture(Uint8List picture) => _open?.picture = picture;
 
   /// Saves the clip that is being recorded, and stops.
   Future<void> stop() async {
@@ -163,7 +168,7 @@ class _OpenRecording {
   }
 
   final key = const Uuid().v4obj();
-  final Uint8List picture;
+  Uint8List picture;
   final DateTime startedAt;
 
   /// Null if there is not enough space left.

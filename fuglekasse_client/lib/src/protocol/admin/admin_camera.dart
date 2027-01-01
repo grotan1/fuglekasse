@@ -11,6 +11,7 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:serverpod_client/serverpod_client.dart' as _isc;
+import '../motion/detector_video.dart' as _icf2zazu;
 
 /// A camera as the admin sees it. The password is never included.
 abstract class AdminCamera
@@ -20,6 +21,7 @@ abstract class AdminCamera
     required this.name,
     required this.enabled,
     required this.sourceUrl,
+    this.smallSourceUrl,
     this.username,
     required this.hasPassword,
     required this.online,
@@ -29,6 +31,7 @@ abstract class AdminCamera
     required this.motionLimit,
     this.motionNow,
     this.motionPeak,
+    this.detectorVideo,
   });
 
   factory AdminCamera({
@@ -36,6 +39,7 @@ abstract class AdminCamera
     required String name,
     required bool enabled,
     required String sourceUrl,
+    String? smallSourceUrl,
     String? username,
     required bool hasPassword,
     required bool online,
@@ -45,6 +49,7 @@ abstract class AdminCamera
     required double motionLimit,
     double? motionNow,
     double? motionPeak,
+    _icf2zazu.DetectorVideo? detectorVideo,
   }) = _AdminCameraImpl;
 
   factory AdminCamera.fromJson(Map<String, dynamic> jsonSerialization) {
@@ -53,6 +58,7 @@ abstract class AdminCamera
       name: jsonSerialization['name'] as String,
       enabled: _isc.BoolJsonExtension.fromJson(jsonSerialization['enabled']),
       sourceUrl: jsonSerialization['sourceUrl'] as String,
+      smallSourceUrl: jsonSerialization['smallSourceUrl'] as String?,
       username: jsonSerialization['username'] as String?,
       hasPassword: _isc.BoolJsonExtension.fromJson(
         jsonSerialization['hasPassword'],
@@ -72,6 +78,11 @@ abstract class AdminCamera
       motionLimit: (jsonSerialization['motionLimit'] as num).toDouble(),
       motionNow: (jsonSerialization['motionNow'] as num?)?.toDouble(),
       motionPeak: (jsonSerialization['motionPeak'] as num?)?.toDouble(),
+      detectorVideo: jsonSerialization['detectorVideo'] == null
+          ? null
+          : _icf2zazu.DetectorVideo.fromJson(
+              (jsonSerialization['detectorVideo'] as String),
+            ),
     );
   }
 
@@ -82,6 +93,8 @@ abstract class AdminCamera
   bool enabled;
 
   String sourceUrl;
+
+  String? smallSourceUrl;
 
   String? username;
 
@@ -104,6 +117,9 @@ abstract class AdminCamera
   /// The most that changed at once in the last minute.
   double? motionPeak;
 
+  /// Where it looks for movement now. Null when it is not being watched.
+  _icf2zazu.DetectorVideo? detectorVideo;
+
   /// Returns a shallow copy of this [AdminCamera]
   /// with some or all fields replaced by the given arguments.
   @_isc.useResult
@@ -112,6 +128,7 @@ abstract class AdminCamera
     String? name,
     bool? enabled,
     String? sourceUrl,
+    String? smallSourceUrl,
     String? username,
     bool? hasPassword,
     bool? online,
@@ -121,6 +138,7 @@ abstract class AdminCamera
     double? motionLimit,
     double? motionNow,
     double? motionPeak,
+    _icf2zazu.DetectorVideo? detectorVideo,
   });
   @override
   Map<String, dynamic> toJson() {
@@ -130,6 +148,7 @@ abstract class AdminCamera
       'name': name,
       'enabled': enabled,
       'sourceUrl': sourceUrl,
+      if (smallSourceUrl != null) 'smallSourceUrl': smallSourceUrl,
       if (username != null) 'username': username,
       'hasPassword': hasPassword,
       'online': online,
@@ -139,6 +158,7 @@ abstract class AdminCamera
       'motionLimit': motionLimit,
       if (motionNow != null) 'motionNow': motionNow,
       if (motionPeak != null) 'motionPeak': motionPeak,
+      if (detectorVideo != null) 'detectorVideo': detectorVideo?.toJson(),
     };
   }
 
@@ -150,6 +170,7 @@ abstract class AdminCamera
       'name': name,
       'enabled': enabled,
       'sourceUrl': sourceUrl,
+      if (smallSourceUrl != null) 'smallSourceUrl': smallSourceUrl,
       if (username != null) 'username': username,
       'hasPassword': hasPassword,
       'online': online,
@@ -159,6 +180,7 @@ abstract class AdminCamera
       'motionLimit': motionLimit,
       if (motionNow != null) 'motionNow': motionNow,
       if (motionPeak != null) 'motionPeak': motionPeak,
+      if (detectorVideo != null) 'detectorVideo': detectorVideo?.toJson(),
     };
   }
 
@@ -176,6 +198,7 @@ class _AdminCameraImpl extends AdminCamera {
     required String name,
     required bool enabled,
     required String sourceUrl,
+    String? smallSourceUrl,
     String? username,
     required bool hasPassword,
     required bool online,
@@ -185,11 +208,13 @@ class _AdminCameraImpl extends AdminCamera {
     required double motionLimit,
     double? motionNow,
     double? motionPeak,
+    _icf2zazu.DetectorVideo? detectorVideo,
   }) : super._(
          id: id,
          name: name,
          enabled: enabled,
          sourceUrl: sourceUrl,
+         smallSourceUrl: smallSourceUrl,
          username: username,
          hasPassword: hasPassword,
          online: online,
@@ -199,6 +224,7 @@ class _AdminCameraImpl extends AdminCamera {
          motionLimit: motionLimit,
          motionNow: motionNow,
          motionPeak: motionPeak,
+         detectorVideo: detectorVideo,
        );
 
   /// Returns a shallow copy of this [AdminCamera]
@@ -210,6 +236,7 @@ class _AdminCameraImpl extends AdminCamera {
     String? name,
     bool? enabled,
     String? sourceUrl,
+    Object? smallSourceUrl = _Undefined,
     Object? username = _Undefined,
     bool? hasPassword,
     bool? online,
@@ -219,12 +246,16 @@ class _AdminCameraImpl extends AdminCamera {
     double? motionLimit,
     Object? motionNow = _Undefined,
     Object? motionPeak = _Undefined,
+    Object? detectorVideo = _Undefined,
   }) {
     return AdminCamera(
       id: id ?? this.id,
       name: name ?? this.name,
       enabled: enabled ?? this.enabled,
       sourceUrl: sourceUrl ?? this.sourceUrl,
+      smallSourceUrl: smallSourceUrl is String?
+          ? smallSourceUrl
+          : this.smallSourceUrl,
       username: username is String? ? username : this.username,
       hasPassword: hasPassword ?? this.hasPassword,
       online: online ?? this.online,
@@ -236,6 +267,9 @@ class _AdminCameraImpl extends AdminCamera {
       motionLimit: motionLimit ?? this.motionLimit,
       motionNow: motionNow is double? ? motionNow : this.motionNow,
       motionPeak: motionPeak is double? ? motionPeak : this.motionPeak,
+      detectorVideo: detectorVideo is _icf2zazu.DetectorVideo?
+          ? detectorVideo
+          : this.detectorVideo,
     );
   }
 }

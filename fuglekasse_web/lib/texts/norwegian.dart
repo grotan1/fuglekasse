@@ -501,6 +501,24 @@ class NorwegianTexts extends Texts {
       'Det siste minuttet var det for lite bevegelse til å slå ut. '
       'Var det en fugl der, bør du velge høyere følsomhet.';
   @override
+  String get smallVideo => 'Adressen til den lille videoen';
+  @override
+  String get smallVideoHint =>
+      'De fleste kameraer sender også en liten video. Serveren får mye mindre å gjøre når den ser etter bevegelse i den. '
+      'Direktevideo, bilder og klipp bruker fortsatt den store. '
+      'Trykk «$findVideo» over for å få adressen, eller la feltet stå tomt.';
+  @override
+  String? smallVideoNow(DetectorVideo use) => switch (use) {
+    DetectorVideo.large => null,
+    DetectorVideo.small => 'Den lille videoen er i bruk nå.',
+    DetectorVideo.largeSmallFailed =>
+      'Den lille videoen virket ikke, så den store er i bruk. Den lille blir prøvd igjen innen en time. '
+          'Sjekk adressen med «$testConnection».',
+    DetectorVideo.largeFewKeyFrames =>
+      'Den store videoen er i bruk, siden den har for få nøkkelbilder til å hente bilder på en annen måte. '
+          'Velg et nøkkelbilde (I-frame) minst hvert 5. sekund i kameraets egne innstillinger.',
+  };
+  @override
   String get saveCamera => 'Lagre kameraet';
   @override
   String get deleteCamera => 'Slett kameraet';
@@ -520,9 +538,9 @@ class NorwegianTexts extends Texts {
   @override
   String get foundOneVideo => 'Kameraet har én video, og adressen er fylt ut.';
   @override
-  String get foundManyVideos =>
-      'Velg videoen som skal brukes. En stor video er skarpest. '
-      'En liten bruker mindre nettlinje og gir serveren mindre å gjøre.';
+  String get foundManyVideos => 'Velg videoen som skal vises. En stor er skarpest. En liten bruker mindre nettlinje.';
+  @override
+  String get smallVideoFilledIn => 'Den lille videoen er fylt ut under «$watchMovement».';
   @override
   String get preferH264 => 'Velg helst H.264. Mange nettlesere kan ikke spille av andre formater.';
   @override
@@ -549,6 +567,10 @@ class NorwegianTexts extends Texts {
   String get soundIsNotSent => 'Kameraet har lyd, men den blir ikke sendt til besøkende.';
   @override
   String get cameraHasNoSound => 'Kameraet sender ikke lyd. Den kan være slått av i kameraets egne innstillinger.';
+  @override
+  String get smallVideoWorks => 'Den lille videoen virker også.';
+  @override
+  String smallVideoProblem(CameraProblem problem) => 'Den lille videoen virker ikke. ${testProblem(problem)}';
 
   @override
   String get settingsIntro =>
@@ -721,6 +743,8 @@ class NorwegianTexts extends Texts {
         'Adressen må se slik ut: rtsp://192.168.1.20:554/stream1. '
             'Trykk «$findVideo» hvis du bare har IP-adressen.',
       InputProblem.loginInSourceUrl => 'Skriv brukernavnet og passordet i egne felt, ikke i adressen.',
+      InputProblem.smallVideoElsewhere =>
+        'Den lille videoen må komme fra samme kamera som den store, så begge adressene må ha samme IP-adresse.',
       InputProblem.cameraHostInvalid => 'Skriv IP-adressen til kameraet, for eksempel 192.168.1.20.',
       InputProblem.cameraPasswordNeeded => 'Skriv inn passordet til kameraet på nytt, siden adressen er endret.',
       InputProblem.pictureIntervalOutOfRange => outOfRange(timeBetween, minutes),

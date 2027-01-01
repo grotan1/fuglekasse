@@ -245,13 +245,15 @@ A bird that sits in the box all day moves often. Without the limits in steps 3 a
 
 Sensitivity is set per camera on the admin page, which shows the current amount of movement so that it is easy to adjust. Motion detection can also be turned off per camera, and then the form of the box says so.
 
+If the camera also has a small video, and its address is filled in, the detector looks at that one instead. The server reads it straight from the camera, so there is no path in MediaMTX that a visitor could watch. The pictures of movement are then the key frames of the large video. The newest one can be from before the movement, so the server waits for the next. The large video is used for everything when the small one does not work, or when the key frames of the large one are more than 6 seconds apart. Then the small one is tried again after an hour. The form of the camera tells which video is in use.
+
 **Tested 2026-12-29** with a synthetic video: a small moving object was detected for exactly the seconds it moved, picture noise gave no false alarms, and a light change was easy to tell apart. It used about 5 % of one CPU core per camera on the development machine.
 
 **Tested the same day with a Reolink** outdoors at night (2560×1920, 30 fps):
 
 - Noise changed at most 0.24 % of the picture with nothing moving. Shapes of 0.5 % of the picture and larger, laid over a recorded clip, always gave more than 0.5 %.
 - The first event was a real car passing on the road.
-- It used 27 % of one CPU core and 144 MB of memory. Nearly all of it is decoding the large video, so a smaller stream from the camera makes it cheaper. See phase 7.
+- It used 27 % of one CPU core and 144 MB of memory. Nearly all of it is decoding the large video, so a small video from the camera makes it cheaper. See phase 7.
 
 The detector starts as part of Serverpod. Move it to its own pod if it uses noticeable CPU. Keep motionEye's motion detection running alongside at first and compare the two.
 
@@ -262,7 +264,7 @@ Alternative considered: Frigate can recognise that something is a bird, but it i
 | Table | Main fields |
 |---|---|
 | `Birdhouse` | name, slug, description, visibility (`public` / `private`), approximate area, whether to show day by day and how close together the pictures are there, minutes between pictures, whether movement gives pictures and the seconds between them, how long pictures are kept, whether to save clips, and their length, pause and days to keep. An owner is added in phase 4 |
-| `Camera` | birdhouseId, streamPath (random), name, enabled, source address, username and encrypted password, online, lastSeenAt, motionEnabled, motionLimit. Cameras elsewhere will also need a publishTokenHash |
+| `Camera` | birdhouseId, streamPath (random), name, enabled, source address, address of the small video, username and encrypted password, online, lastSeenAt, motionEnabled, motionLimit. Cameras elsewhere will also need a publishTokenHash |
 | `Snapshot` | cameraId, takenAt, fileKey, motionEventId (set when something moved) |
 | `OpenAlert` | cameraId (null for the disk). One row for each problem the admin has been told about |
 | `MotionEvent` | cameraId, startedAt, endedAt, peakChange |
@@ -449,17 +451,30 @@ docker compose -f deploy/compose.yaml down      # stop
 Worth doing mainly for notifications. The web app already works on phones and can be added to the home screen.
 
 ### Phase 7: look for movement in a smaller video
-Most cameras also send a small video, often called the substream, for example 640×360. The detector only needs a picture that is 320 pixels wide, but today it decodes the large video. That is nearly all of the 27 % of a CPU core that one camera used in the test in section 5.
+Most cameras also send a small video, often called the substream, for example 640×360. The detector only needs a picture that is 320 pixels wide, but until now it decoded the large video. That was nearly all of the 27 % of a CPU core that one camera used in the test in section 5.
 
-- [ ] Measure first: CPU and memory for one camera with the large and the small video, on the same machine
-- [ ] Let the admin choose the small video in the form of the camera, from the list that **Find video** already gets from the camera. Suggest the smallest one that is at least 320 pixels wide
-- [ ] Save its address with the camera. The login is the same, and it must be on the same machine as the large video, so that the saved password is not sent elsewhere
-- [ ] Read it through MediaMTX on a path of its own, which visitors can never watch
-- [ ] Use the large video for live video, clips and all pictures, as now. Pictures of movement come from the detector's own video today, so they need another way to get a large one
-- [ ] Use the large video for the detector when the camera has no small one, or when the small one does not work. Show on the admin page which one is used
-- [ ] Check the sensitivity again. A small video is compressed harder, so the same limit may not fit
+- [x] Measure first: CPU and memory for one camera with the large and the small video, on the same machine. See below
+- [x] Let the admin fill in the small video in the form of the camera. **Find video** suggests the smallest one that is at least 320 pixels wide, and **Test the connection** tries both
+- [x] Save its address with the camera. The login is the same, and it must be on the same machine as the large video, so that the saved password is not sent elsewhere
+- [x] Read it straight from the camera, and not through MediaMTX as first planned. Nobody else needs it, and then there is nothing to hide from visitors
+- [x] Use the large video for live video, clips and all pictures, as now
+- [x] Use the large video for the detector when the camera has no small one, or when the small one does not work. Show in the form which one is used
+- [x] Check the sensitivity with test videos: the same limit fits both, also with much noise
+- [ ] Try it with a real camera: how much it saves, false alarms at night, and the pictures
 
-**To find out:** how to get the large picture of a movement without decoding the large video all the time. Fetching one when something moves is simple, but it can come a second or two late and miss a short visit. Another way is to take it from the seconds of large video that are kept in memory for clips, but those are only kept when clips are turned on.
+**Measured 2027-01-01** with version 0.18.0 and test videos in the two formats the Reolink has, 2560×1920 at 30 pictures per second (8.5 Mbit/s) and 640×480 at 15 (0.5 Mbit/s):
+
+| What | One CPU core | Memory |
+|---|---|---|
+| Detector with the large video, as before | 22.7 % | 96 MB |
+| Detector with the small video | 1.8 % | 25 MB |
+| Only the whole pictures (key frames) of the large video, one every 2 seconds | 3.0 % | 66 MB |
+
+Both detectors saw the same movement, with the same numbers. With much more noise, neither gave a false alarm, and both found a thing of 0.5 % of the picture each time it moved.
+
+**Pictures of movement:** the last row is how they are made now. Together with the small video it used 4.8 %, about a fifth of before. It is only done when the box saves pictures or clips of movement. A picture is ready 0.04 seconds after its key frame, both in H.264 and H.265.
+
+**Known limit:** if the camera uses B-frames, the picture comes one key frame late and can be from before the movement. Cameras seldom use them, since they also delay the live video.
 
 **Done when:** a camera with a small video uses clearly less CPU than before, test movements are still found, an empty box gives no more false alarms than with the large video, and pictures of movement are as sharp as now and show what moved.
 

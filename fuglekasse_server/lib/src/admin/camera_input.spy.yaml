@@ -8,6 +8,8 @@ fields:
   enabled: bool
   ### RTSP address without username and password.
   sourceUrl: String
+  ### A smaller video from the same camera, used to look for movement.
+  smallSourceUrl: String?
   username: String?
   ### Null keeps the password that is already saved.
   password: String?

@@ -27,6 +27,7 @@ Future<void> addDevelopmentData(Session session) async {
         name: 'Testkamera',
         streamPath: 'test',
         sourceUrl: 'rtsp://127.0.0.1:8654/nest',
+        smallSourceUrl: 'rtsp://127.0.0.1:8654/nest-small',
         // The test camera's own login, see deploy/testcamera.yml.
         sourceUsername: 'viewer',
         sourcePassword: cameraPasswords(session).encrypt('test-camera'),

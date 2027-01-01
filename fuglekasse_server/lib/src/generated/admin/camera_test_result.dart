@@ -24,6 +24,7 @@ abstract class CameraTestResult
     this.width,
     this.height,
     bool? hasAudio,
+    this.smallProblem,
   }) : hasAudio = hasAudio ?? false;
 
   factory CameraTestResult({
@@ -33,6 +34,7 @@ abstract class CameraTestResult
     int? width,
     int? height,
     bool? hasAudio,
+    _ivw43k2x.CameraProblem? smallProblem,
   }) = _CameraTestResultImpl;
 
   factory CameraTestResult.fromJson(Map<String, dynamic> jsonSerialization) {
@@ -51,6 +53,11 @@ abstract class CameraTestResult
       hasAudio: jsonSerialization['hasAudio'] == null
           ? null
           : _is.BoolJsonExtension.fromJson(jsonSerialization['hasAudio']),
+      smallProblem: jsonSerialization['smallProblem'] == null
+          ? null
+          : _ivw43k2x.CameraProblem.fromJson(
+              (jsonSerialization['smallProblem'] as String),
+            ),
     );
   }
 
@@ -70,6 +77,9 @@ abstract class CameraTestResult
   /// Whether the camera also sends sound.
   bool hasAudio;
 
+  /// Null when the small video works too, or there is none.
+  _ivw43k2x.CameraProblem? smallProblem;
+
   /// Returns a shallow copy of this [CameraTestResult]
   /// with some or all fields replaced by the given arguments.
   @_is.useResult
@@ -80,6 +90,7 @@ abstract class CameraTestResult
     int? width,
     int? height,
     bool? hasAudio,
+    _ivw43k2x.CameraProblem? smallProblem,
   });
   @override
   Map<String, dynamic> toJson() {
@@ -91,6 +102,7 @@ abstract class CameraTestResult
       if (width != null) 'width': width,
       if (height != null) 'height': height,
       'hasAudio': hasAudio,
+      if (smallProblem != null) 'smallProblem': smallProblem?.toJson(),
     };
   }
 
@@ -104,6 +116,7 @@ abstract class CameraTestResult
       if (width != null) 'width': width,
       if (height != null) 'height': height,
       'hasAudio': hasAudio,
+      if (smallProblem != null) 'smallProblem': smallProblem?.toJson(),
     };
   }
 
@@ -123,6 +136,7 @@ class _CameraTestResultImpl extends CameraTestResult {
     int? width,
     int? height,
     bool? hasAudio,
+    _ivw43k2x.CameraProblem? smallProblem,
   }) : super._(
          problem: problem,
          picture: picture,
@@ -130,6 +144,7 @@ class _CameraTestResultImpl extends CameraTestResult {
          width: width,
          height: height,
          hasAudio: hasAudio,
+         smallProblem: smallProblem,
        );
 
   /// Returns a shallow copy of this [CameraTestResult]
@@ -143,6 +158,7 @@ class _CameraTestResultImpl extends CameraTestResult {
     Object? width = _Undefined,
     Object? height = _Undefined,
     bool? hasAudio,
+    Object? smallProblem = _Undefined,
   }) {
     return CameraTestResult(
       problem: problem is _ivw43k2x.CameraProblem? ? problem : this.problem,
@@ -151,6 +167,9 @@ class _CameraTestResultImpl extends CameraTestResult {
       width: width is int? ? width : this.width,
       height: height is int? ? height : this.height,
       hasAudio: hasAudio ?? this.hasAudio,
+      smallProblem: smallProblem is _ivw43k2x.CameraProblem?
+          ? smallProblem
+          : this.smallProblem,
     );
   }
 }

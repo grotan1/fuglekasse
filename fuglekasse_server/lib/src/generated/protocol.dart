@@ -53,6 +53,7 @@ import 'diary/diary_note.dart' as _im6e6sou;
 import 'history/day_camera.dart' as _i96lb0h9;
 import 'history/day_history.dart' as _ih0p9zye;
 import 'history/time_lapse_frame.dart' as _i8k4mqoe;
+import 'motion/detector_video.dart' as _ihpbzyex;
 import 'motion/motion_event.dart' as _ie9vew0d;
 import 'pictures/picture.dart' as _i2pmd1zt;
 import 'pictures/snapshot.dart' as _ijphdlwj;
@@ -88,6 +89,7 @@ export 'diary/diary_note.dart';
 export 'history/day_camera.dart';
 export 'history/day_history.dart';
 export 'history/time_lapse_frame.dart';
+export 'motion/detector_video.dart';
 export 'motion/motion_event.dart';
 export 'pictures/picture.dart';
 export 'pictures/snapshot.dart';
@@ -137,6 +139,7 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<_i96lb0h9.DayCamera>,
           _is.getType<_ih0p9zye.DayHistory>,
           _is.getType<_i8k4mqoe.TimeLapseFrame>,
+          _is.getType<_ihpbzyex.DetectorVideo>,
           _is.getType<_ie9vew0d.MotionEvent>,
           _is.getType<_i2pmd1zt.Picture>,
           _is.getType<_ijphdlwj.Snapshot>,
@@ -172,6 +175,7 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<_i96lb0h9.DayCamera?>,
           _is.getType<_ih0p9zye.DayHistory?>,
           _is.getType<_i8k4mqoe.TimeLapseFrame?>,
+          _is.getType<_ihpbzyex.DetectorVideo?>,
           _is.getType<_ie9vew0d.MotionEvent?>,
           _is.getType<_i2pmd1zt.Picture?>,
           _is.getType<_ijphdlwj.Snapshot?>,
@@ -224,6 +228,7 @@ class Protocol extends _is.DatabaseSerializationManager
           'DayCamera',
           'DayHistory',
           'TimeLapseFrame',
+          'DetectorVideo',
           'MotionEvent',
           'Picture',
           'Snapshot',
@@ -540,6 +545,12 @@ class Protocol extends _is.DatabaseSerializationManager
           columnType: _isp.ColumnType.text,
           isNullable: false,
           dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'smallSourceUrl',
+          columnType: _isp.ColumnType.text,
+          isNullable: true,
+          dartType: 'String?',
         ),
         _isp.ColumnDefinition(
           name: 'sourceUsername',
@@ -1159,6 +1170,9 @@ class Protocol extends _is.DatabaseSerializationManager
     if (t == _i8k4mqoe.TimeLapseFrame) {
       return _i8k4mqoe.TimeLapseFrame.fromJson(data) as T;
     }
+    if (t == _ihpbzyex.DetectorVideo) {
+      return _ihpbzyex.DetectorVideo.fromJson(data) as T;
+    }
     if (t == _ie9vew0d.MotionEvent) {
       return _ie9vew0d.MotionEvent.fromJson(data) as T;
     }
@@ -1280,6 +1294,10 @@ class Protocol extends _is.DatabaseSerializationManager
       return (data != null ? _i8k4mqoe.TimeLapseFrame.fromJson(data) : null)
           as T;
     }
+    if (t == _is.getType<_ihpbzyex.DetectorVideo?>()) {
+      return (data != null ? _ihpbzyex.DetectorVideo.fromJson(data) : null)
+          as T;
+    }
     if (t == _is.getType<_ie9vew0d.MotionEvent?>()) {
       return (data != null ? _ie9vew0d.MotionEvent.fromJson(data) : null) as T;
     }
@@ -1398,6 +1416,7 @@ class Protocol extends _is.DatabaseSerializationManager
       _i96lb0h9.DayCamera => 'DayCamera',
       _ih0p9zye.DayHistory => 'DayHistory',
       _i8k4mqoe.TimeLapseFrame => 'TimeLapseFrame',
+      _ihpbzyex.DetectorVideo => 'DetectorVideo',
       _ie9vew0d.MotionEvent => 'MotionEvent',
       _i2pmd1zt.Picture => 'Picture',
       _ijphdlwj.Snapshot => 'Snapshot',
@@ -1477,6 +1496,8 @@ class Protocol extends _is.DatabaseSerializationManager
         return 'DayHistory';
       case _i8k4mqoe.TimeLapseFrame():
         return 'TimeLapseFrame';
+      case _ihpbzyex.DetectorVideo():
+        return 'DetectorVideo';
       case _ie9vew0d.MotionEvent():
         return 'MotionEvent';
       case _i2pmd1zt.Picture():
@@ -1602,6 +1623,9 @@ class Protocol extends _is.DatabaseSerializationManager
     }
     if (dataClassName == 'TimeLapseFrame') {
       return deserialize<_i8k4mqoe.TimeLapseFrame>(data['data']);
+    }
+    if (dataClassName == 'DetectorVideo') {
+      return deserialize<_ihpbzyex.DetectorVideo>(data['data']);
     }
     if (dataClassName == 'MotionEvent') {
       return deserialize<_ie9vew0d.MotionEvent>(data['data']);

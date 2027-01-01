@@ -47,6 +47,7 @@ import 'diary/diary_note.dart' as _im6e6sou;
 import 'history/day_camera.dart' as _i96lb0h9;
 import 'history/day_history.dart' as _ih0p9zye;
 import 'history/time_lapse_frame.dart' as _i8k4mqoe;
+import 'motion/detector_video.dart' as _ihpbzyex;
 import 'pictures/picture.dart' as _i2pmd1zt;
 import 'settings/app_settings.dart' as _i55k27ja;
 import 'settings/settings_overview.dart' as _ibq0t6a2;
@@ -75,6 +76,7 @@ export 'diary/diary_note.dart';
 export 'history/day_camera.dart';
 export 'history/day_history.dart';
 export 'history/time_lapse_frame.dart';
+export 'motion/detector_video.dart';
 export 'pictures/picture.dart';
 export 'settings/app_settings.dart';
 export 'settings/settings_overview.dart';
@@ -118,6 +120,7 @@ class Protocol extends _isc.SerializationManager
           _isc.getType<_i96lb0h9.DayCamera>,
           _isc.getType<_ih0p9zye.DayHistory>,
           _isc.getType<_i8k4mqoe.TimeLapseFrame>,
+          _isc.getType<_ihpbzyex.DetectorVideo>,
           _isc.getType<_i2pmd1zt.Picture>,
           _isc.getType<_i55k27ja.AppSettings>,
           _isc.getType<_ibq0t6a2.SettingsOverview>,
@@ -146,6 +149,7 @@ class Protocol extends _isc.SerializationManager
           _isc.getType<_i96lb0h9.DayCamera?>,
           _isc.getType<_ih0p9zye.DayHistory?>,
           _isc.getType<_i8k4mqoe.TimeLapseFrame?>,
+          _isc.getType<_ihpbzyex.DetectorVideo?>,
           _isc.getType<_i2pmd1zt.Picture?>,
           _isc.getType<_i55k27ja.AppSettings?>,
           _isc.getType<_ibq0t6a2.SettingsOverview?>,
@@ -190,6 +194,7 @@ class Protocol extends _isc.SerializationManager
           'DayCamera',
           'DayHistory',
           'TimeLapseFrame',
+          'DetectorVideo',
           'Picture',
           'AppSettings',
           'SettingsOverview',
@@ -295,6 +300,9 @@ class Protocol extends _isc.SerializationManager
     if (t == _i8k4mqoe.TimeLapseFrame) {
       return _i8k4mqoe.TimeLapseFrame.fromJson(data) as T;
     }
+    if (t == _ihpbzyex.DetectorVideo) {
+      return _ihpbzyex.DetectorVideo.fromJson(data) as T;
+    }
     if (t == _i2pmd1zt.Picture) {
       return _i2pmd1zt.Picture.fromJson(data) as T;
     }
@@ -393,6 +401,10 @@ class Protocol extends _isc.SerializationManager
     }
     if (t == _isc.getType<_i8k4mqoe.TimeLapseFrame?>()) {
       return (data != null ? _i8k4mqoe.TimeLapseFrame.fromJson(data) : null)
+          as T;
+    }
+    if (t == _isc.getType<_ihpbzyex.DetectorVideo?>()) {
+      return (data != null ? _ihpbzyex.DetectorVideo.fromJson(data) : null)
           as T;
     }
     if (t == _isc.getType<_i2pmd1zt.Picture?>()) {
@@ -502,6 +514,7 @@ class Protocol extends _isc.SerializationManager
       _i96lb0h9.DayCamera => 'DayCamera',
       _ih0p9zye.DayHistory => 'DayHistory',
       _i8k4mqoe.TimeLapseFrame => 'TimeLapseFrame',
+      _ihpbzyex.DetectorVideo => 'DetectorVideo',
       _i2pmd1zt.Picture => 'Picture',
       _i55k27ja.AppSettings => 'AppSettings',
       _ibq0t6a2.SettingsOverview => 'SettingsOverview',
@@ -569,6 +582,8 @@ class Protocol extends _isc.SerializationManager
         return 'DayHistory';
       case _i8k4mqoe.TimeLapseFrame():
         return 'TimeLapseFrame';
+      case _ihpbzyex.DetectorVideo():
+        return 'DetectorVideo';
       case _i2pmd1zt.Picture():
         return 'Picture';
       case _i55k27ja.AppSettings():
@@ -671,6 +686,9 @@ class Protocol extends _isc.SerializationManager
     }
     if (dataClassName == 'TimeLapseFrame') {
       return deserialize<_i8k4mqoe.TimeLapseFrame>(data['data']);
+    }
+    if (dataClassName == 'DetectorVideo') {
+      return deserialize<_ihpbzyex.DetectorVideo>(data['data']);
     }
     if (dataClassName == 'Picture') {
       return deserialize<_i2pmd1zt.Picture>(data['data']);

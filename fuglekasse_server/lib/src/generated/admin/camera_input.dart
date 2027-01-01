@@ -21,6 +21,7 @@ abstract class CameraInput
     required this.name,
     required this.enabled,
     required this.sourceUrl,
+    this.smallSourceUrl,
     this.username,
     this.password,
     bool? soundEnabled,
@@ -36,6 +37,7 @@ abstract class CameraInput
     required String name,
     required bool enabled,
     required String sourceUrl,
+    String? smallSourceUrl,
     String? username,
     String? password,
     bool? soundEnabled,
@@ -50,6 +52,7 @@ abstract class CameraInput
       name: jsonSerialization['name'] as String,
       enabled: _is.BoolJsonExtension.fromJson(jsonSerialization['enabled']),
       sourceUrl: jsonSerialization['sourceUrl'] as String,
+      smallSourceUrl: jsonSerialization['smallSourceUrl'] as String?,
       username: jsonSerialization['username'] as String?,
       password: jsonSerialization['password'] as String?,
       soundEnabled: jsonSerialization['soundEnabled'] == null
@@ -74,6 +77,9 @@ abstract class CameraInput
   /// RTSP address without username and password.
   String sourceUrl;
 
+  /// A smaller video from the same camera, used to look for movement.
+  String? smallSourceUrl;
+
   String? username;
 
   /// Null keeps the password that is already saved.
@@ -96,6 +102,7 @@ abstract class CameraInput
     String? name,
     bool? enabled,
     String? sourceUrl,
+    String? smallSourceUrl,
     String? username,
     String? password,
     bool? soundEnabled,
@@ -111,6 +118,7 @@ abstract class CameraInput
       'name': name,
       'enabled': enabled,
       'sourceUrl': sourceUrl,
+      if (smallSourceUrl != null) 'smallSourceUrl': smallSourceUrl,
       if (username != null) 'username': username,
       if (password != null) 'password': password,
       'soundEnabled': soundEnabled,
@@ -128,6 +136,7 @@ abstract class CameraInput
       'name': name,
       'enabled': enabled,
       'sourceUrl': sourceUrl,
+      if (smallSourceUrl != null) 'smallSourceUrl': smallSourceUrl,
       if (username != null) 'username': username,
       if (password != null) 'password': password,
       'soundEnabled': soundEnabled,
@@ -151,6 +160,7 @@ class _CameraInputImpl extends CameraInput {
     required String name,
     required bool enabled,
     required String sourceUrl,
+    String? smallSourceUrl,
     String? username,
     String? password,
     bool? soundEnabled,
@@ -162,6 +172,7 @@ class _CameraInputImpl extends CameraInput {
          name: name,
          enabled: enabled,
          sourceUrl: sourceUrl,
+         smallSourceUrl: smallSourceUrl,
          username: username,
          password: password,
          soundEnabled: soundEnabled,
@@ -179,6 +190,7 @@ class _CameraInputImpl extends CameraInput {
     String? name,
     bool? enabled,
     String? sourceUrl,
+    Object? smallSourceUrl = _Undefined,
     Object? username = _Undefined,
     Object? password = _Undefined,
     bool? soundEnabled,
@@ -191,6 +203,9 @@ class _CameraInputImpl extends CameraInput {
       name: name ?? this.name,
       enabled: enabled ?? this.enabled,
       sourceUrl: sourceUrl ?? this.sourceUrl,
+      smallSourceUrl: smallSourceUrl is String?
+          ? smallSourceUrl
+          : this.smallSourceUrl,
       username: username is String? ? username : this.username,
       password: password is String? ? password : this.password,
       soundEnabled: soundEnabled ?? this.soundEnabled,

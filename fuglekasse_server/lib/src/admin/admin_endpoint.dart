@@ -131,7 +131,7 @@ class AdminEndpoint extends Endpoint {
         highest: highest,
       );
     }
-    final (:url, :username, :password, :existing) = await _source(
+    final (:url, :small, :username, :password, :existing) = await _source(
       session,
       input,
     );
@@ -150,6 +150,7 @@ class AdminEndpoint extends Endpoint {
           // Not guessable, and says nothing about the box.
           streamPath: const Uuid().v4().replaceAll('-', ''),
           sourceUrl: url,
+          smallSourceUrl: small,
           sourceUsername: username,
           sourcePassword: encrypted,
           soundEnabled: input.soundEnabled,
@@ -167,6 +168,7 @@ class AdminEndpoint extends Endpoint {
           enabled: input.enabled,
           streamPath: existing.streamPath,
           sourceUrl: url,
+          smallSourceUrl: small,
           sourceUsername: username,
           sourcePassword: encrypted,
           soundEnabled: input.soundEnabled,
@@ -177,6 +179,7 @@ class AdminEndpoint extends Endpoint {
           t.name,
           t.enabled,
           t.sourceUrl,
+          t.smallSourceUrl,
           t.sourceUsername,
           t.sourcePassword,
           t.soundEnabled,
@@ -254,18 +257,23 @@ class AdminEndpoint extends Endpoint {
     return note;
   }
 
-  /// Fetches a picture straight from the camera, without saving anything.
+  /// Fetches a picture straight from the camera, and one from its small video if
+  /// it has one. Saves nothing.
   Future<CameraTestResult> testCamera(
     Session session,
     CameraInput input,
   ) async {
-    final (:url, :username, :password, existing: _) = await _source(
+    final (:url, :small, :username, :password, existing: _) = await _source(
       session,
       input,
     );
     try {
       final frame = await grabFrame(addLogin(url, username, password));
       return CameraTestResult(
+        // After the large one, since some cameras only answer one at a time.
+        smallProblem: small == null
+            ? null
+            : await _problemWith(addLogin(small, username, password)),
         picture: ByteData.sublistView(frame.jpeg),
         codec: frame.codec,
         width: frame.width,
@@ -274,6 +282,15 @@ class AdminEndpoint extends Endpoint {
       );
     } on FrameException catch (error) {
       return CameraTestResult(problem: error.problem);
+    }
+  }
+
+  static Future<CameraProblem?> _problemWith(String rtspUrl) async {
+    try {
+      await grabFrame(rtspUrl);
+      return null;
+    } on FrameException catch (error) {
+      return error.problem;
     }
   }
 
@@ -396,11 +413,27 @@ class AdminEndpoint extends Endpoint {
     );
   }
 
-  /// The address and login to use for [input], with the saved password if no
+  /// The addresses and login to use for [input], with the saved password if no
   /// new one was entered.
-  Future<({String url, String? username, String? password, Camera? existing})>
+  Future<
+    ({
+      String url,
+      String? small,
+      String? username,
+      String? password,
+      Camera? existing,
+    })
+  >
   _source(Session session, CameraInput input) async {
     final url = validSourceUrl(input.sourceUrl);
+    final small = switch (_optional(input.smallSourceUrl)) {
+      null => null,
+      final text => validSourceUrl(text),
+    };
+    // It gets the same login, which must not be sent to another machine.
+    if (small != null && Uri.parse(small).host != Uri.parse(url).host) {
+      throw InvalidInputException(problem: InputProblem.smallVideoElsewhere);
+    }
     final (:username, :password, :existing) = await _login(
       session,
       input,
@@ -408,6 +441,7 @@ class AdminEndpoint extends Endpoint {
     );
     return (
       url: url,
+      small: small == url ? null : small,
       username: username,
       password: password,
       existing: existing,
@@ -474,6 +508,7 @@ class AdminEndpoint extends Endpoint {
       name: camera.name,
       enabled: camera.enabled,
       sourceUrl: camera.sourceUrl,
+      smallSourceUrl: camera.smallSourceUrl,
       username: camera.sourceUsername,
       hasPassword: camera.sourcePassword != null,
       online: camera.online,
@@ -483,6 +518,7 @@ class AdminEndpoint extends Endpoint {
       motionLimit: camera.motionLimit,
       motionNow: level?.now,
       motionPeak: level?.peakLastMinute,
+      detectorVideo: motionMonitor?.videoOf(camera.id!),
     );
   }
 

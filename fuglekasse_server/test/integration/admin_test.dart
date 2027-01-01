@@ -33,6 +33,7 @@ void main() {
     CameraInput input({
       int? id,
       String url = 'rtsp://192.0.2.1/stream',
+      String? small,
       String? username = 'bird',
       String? password,
     }) => CameraInput(
@@ -41,6 +42,7 @@ void main() {
       name: 'Lid',
       enabled: true,
       sourceUrl: url,
+      smallSourceUrl: small,
       username: username,
       password: password,
     );
@@ -150,6 +152,43 @@ void main() {
         ),
         refusedWith(InputProblem.loginInSourceUrl),
       );
+    });
+
+    test('the small video must come from the same camera', () async {
+      final saved = await endpoints.admin.saveCamera(
+        admin,
+        input(small: ' rtsp://192.0.2.1/small ', password: 'secret'),
+      );
+      expect(saved.smallSourceUrl, 'rtsp://192.0.2.1/small');
+
+      // Otherwise the saved password could be sent anywhere.
+      for (final call in [
+        endpoints.admin.saveCamera,
+        endpoints.admin.testCamera,
+      ]) {
+        await expectLater(
+          () => call(admin, input(id: saved.id, small: 'rtsp://192.0.2.99/a')),
+          refusedWith(InputProblem.smallVideoElsewhere),
+        );
+        for (final (url, problem) in [
+          ('http://192.0.2.1/', InputProblem.sourceUrlInvalid),
+          ('rtsp://bird:secret@192.0.2.1/', InputProblem.loginInSourceUrl),
+        ]) {
+          await expectLater(
+            () => call(admin, input(id: saved.id, small: url)),
+            refusedWith(problem),
+          );
+        }
+      }
+
+      // The same as the large one is no small one, and neither is nothing.
+      for (final small in ['rtsp://192.0.2.1/stream', '']) {
+        final changed = await endpoints.admin.saveCamera(
+          admin,
+          input(id: saved.id, small: small),
+        );
+        expect(changed.smallSourceUrl, isNull);
+      }
     });
 
     test('a web address must be valid and unique', () async {

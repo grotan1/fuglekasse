@@ -157,7 +157,9 @@ what stands there, since the server only looks for a change.
    password of the camera.
 4. Choose **Find video**, and pick one of the videos that the camera has. This
    uses ONVIF, which may have to be turned on in the camera's own settings.
-   Without it, enter the whole RTSP address from the manual instead.
+   Without ONVIF, enter the whole RTSP address from the manual instead. If the camera
+   has a small video too, it is filled in under **Look for movement**, see
+   [Give the server less to do](#give-the-server-less-to-do).
 5. Choose **Test the connection**. When you see a picture, save the camera.
 
 The video is on the web page after a few seconds.
@@ -345,6 +347,23 @@ Everything is on the admin page, in three places:
 For each box you can take pictures regularly, when something moves, or both. **Look for
 movement** must be on for the camera to get pictures and clips of movement. The form of the
 box tells you if it is not.
+
+## Give the server less to do
+
+Looking for movement is what uses the most of the processor. Most cameras also send a
+small video, and the server can look at that one instead. In a test it then used about a
+fifth as much. Live video, pictures and clips are still taken from the large one.
+
+New cameras get this when you choose **Find video**. For a camera you already have:
+
+1. Choose **Edit camera** on the admin page, and then **Find video**. The address is filled
+   in under **Look for movement**. You can also enter it yourself.
+2. Choose **Test the connection**, and save.
+
+The form tells if the small video is in use. If it does not work, the large one is used.
+That also happens if the large video has more than 6 seconds between its key frames (also
+called I-frames), which the pictures of movement are made from. You can usually change
+that in the camera's own settings.
 
 ## Write a diary
 

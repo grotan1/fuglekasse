@@ -487,6 +487,24 @@ class EnglishTexts extends Texts {
       'In the last minute there was too little movement to react to. '
       'If a bird was there, choose a higher sensitivity.';
   @override
+  String get smallVideo => 'Address of the small video';
+  @override
+  String get smallVideoHint =>
+      'Most cameras also send a small video. Looking for movement in that one gives the server much less to do. '
+      'Live video, pictures and clips still use the large one. '
+      'Choose “$findVideo” above to get the address, or leave the field empty.';
+  @override
+  String? smallVideoNow(DetectorVideo use) => switch (use) {
+    DetectorVideo.large => null,
+    DetectorVideo.small => 'The small video is in use now.',
+    DetectorVideo.largeSmallFailed =>
+      'The small video did not work, so the large one is in use. The small one is tried again within an hour. '
+          'Check the address with “$testConnection”.',
+    DetectorVideo.largeFewKeyFrames =>
+      'The large video is in use, since it has too few key frames to take pictures from in another way. '
+          'In the camera\'s own settings, choose a key frame (I-frame) at least every 5 seconds.',
+  };
+  @override
   String get saveCamera => 'Save camera';
   @override
   String get deleteCamera => 'Delete camera';
@@ -506,9 +524,9 @@ class EnglishTexts extends Texts {
   @override
   String get foundOneVideo => 'The camera has one video, and the address is filled in.';
   @override
-  String get foundManyVideos =>
-      'Choose the video to use. A large video is sharpest. '
-      'A small one uses less bandwidth and gives the server less to do.';
+  String get foundManyVideos => 'Choose the video to show. A large one is sharpest. A small one uses less bandwidth.';
+  @override
+  String get smallVideoFilledIn => 'The small video is filled in under “$watchMovement”.';
   @override
   String get preferH264 => 'Choose H.264 if you can. Many browsers cannot play other formats.';
   @override
@@ -535,6 +553,10 @@ class EnglishTexts extends Texts {
   String get soundIsNotSent => 'The camera has sound, but it is not sent to visitors.';
   @override
   String get cameraHasNoSound => 'The camera sends no sound. It may be turned off in the camera\'s own settings.';
+  @override
+  String get smallVideoWorks => 'The small video works too.';
+  @override
+  String smallVideoProblem(CameraProblem problem) => 'The small video does not work. ${testProblem(problem)}';
 
   @override
   String get settingsIntro => 'Common to all boxes. What is about one box or one camera is chosen under “$tabBoxes”.';
@@ -706,6 +728,8 @@ class EnglishTexts extends Texts {
         'The address must look like this: rtsp://192.168.1.20:554/stream1. '
             'Choose “$findVideo” if you only have the IP address.',
       InputProblem.loginInSourceUrl => 'Enter the username and password in their own fields, not in the address.',
+      InputProblem.smallVideoElsewhere =>
+        'The small video must come from the same camera as the large one, so both addresses must have the same IP address.',
       InputProblem.cameraHostInvalid => 'Enter the IP address of the camera, for example 192.168.1.20.',
       InputProblem.cameraPasswordNeeded => 'Enter the password of the camera again, since the address has changed.',
       InputProblem.pictureIntervalOutOfRange => outOfRange(timeBetween, minutes),

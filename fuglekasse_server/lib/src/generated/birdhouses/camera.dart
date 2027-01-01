@@ -26,6 +26,7 @@ abstract class Camera implements _is.TableRow<int?>, _is.ProtocolSerialization {
     bool? enabled,
     required this.streamPath,
     required this.sourceUrl,
+    this.smallSourceUrl,
     this.sourceUsername,
     this.sourcePassword,
     bool? soundEnabled,
@@ -47,6 +48,7 @@ abstract class Camera implements _is.TableRow<int?>, _is.ProtocolSerialization {
     bool? enabled,
     required String streamPath,
     required String sourceUrl,
+    String? smallSourceUrl,
     String? sourceUsername,
     String? sourcePassword,
     bool? soundEnabled,
@@ -71,6 +73,7 @@ abstract class Camera implements _is.TableRow<int?>, _is.ProtocolSerialization {
           : _is.BoolJsonExtension.fromJson(jsonSerialization['enabled']),
       streamPath: jsonSerialization['streamPath'] as String,
       sourceUrl: jsonSerialization['sourceUrl'] as String,
+      smallSourceUrl: jsonSerialization['smallSourceUrl'] as String?,
       sourceUsername: jsonSerialization['sourceUsername'] as String?,
       sourcePassword: jsonSerialization['sourcePassword'] as String?,
       soundEnabled: jsonSerialization['soundEnabled'] == null
@@ -110,6 +113,10 @@ abstract class Camera implements _is.TableRow<int?>, _is.ProtocolSerialization {
   /// The camera's own RTSP address, without username and password.
   String sourceUrl;
 
+  /// The address of a smaller video from the same camera, used to look for
+  /// movement. Without it, the large one is used for that too.
+  String? smallSourceUrl;
+
   String? sourceUsername;
 
   /// Encrypted, see CameraPasswords.
@@ -143,6 +150,7 @@ abstract class Camera implements _is.TableRow<int?>, _is.ProtocolSerialization {
     bool? enabled,
     String? streamPath,
     String? sourceUrl,
+    String? smallSourceUrl,
     String? sourceUsername,
     String? sourcePassword,
     bool? soundEnabled,
@@ -162,6 +170,7 @@ abstract class Camera implements _is.TableRow<int?>, _is.ProtocolSerialization {
       'enabled': enabled,
       'streamPath': streamPath,
       'sourceUrl': sourceUrl,
+      if (smallSourceUrl != null) 'smallSourceUrl': smallSourceUrl,
       if (sourceUsername != null) 'sourceUsername': sourceUsername,
       if (sourcePassword != null) 'sourcePassword': sourcePassword,
       'soundEnabled': soundEnabled,
@@ -221,6 +230,7 @@ class _CameraImpl extends Camera {
     bool? enabled,
     required String streamPath,
     required String sourceUrl,
+    String? smallSourceUrl,
     String? sourceUsername,
     String? sourcePassword,
     bool? soundEnabled,
@@ -236,6 +246,7 @@ class _CameraImpl extends Camera {
          enabled: enabled,
          streamPath: streamPath,
          sourceUrl: sourceUrl,
+         smallSourceUrl: smallSourceUrl,
          sourceUsername: sourceUsername,
          sourcePassword: sourcePassword,
          soundEnabled: soundEnabled,
@@ -257,6 +268,7 @@ class _CameraImpl extends Camera {
     bool? enabled,
     String? streamPath,
     String? sourceUrl,
+    Object? smallSourceUrl = _Undefined,
     Object? sourceUsername = _Undefined,
     Object? sourcePassword = _Undefined,
     bool? soundEnabled,
@@ -275,6 +287,9 @@ class _CameraImpl extends Camera {
       enabled: enabled ?? this.enabled,
       streamPath: streamPath ?? this.streamPath,
       sourceUrl: sourceUrl ?? this.sourceUrl,
+      smallSourceUrl: smallSourceUrl is String?
+          ? smallSourceUrl
+          : this.smallSourceUrl,
       sourceUsername: sourceUsername is String?
           ? sourceUsername
           : this.sourceUsername,
@@ -319,6 +334,12 @@ class CameraUpdateTable extends _is.UpdateTable<CameraTable> {
     table.sourceUrl,
     value,
   );
+
+  _is.ColumnValue<String, String> smallSourceUrl(String? value) =>
+      _is.ColumnValue(
+        table.smallSourceUrl,
+        value,
+      );
 
   _is.ColumnValue<String, String> sourceUsername(String? value) =>
       _is.ColumnValue(
@@ -383,6 +404,10 @@ class CameraTable extends _is.Table<int?> {
       'sourceUrl',
       this,
     );
+    smallSourceUrl = _is.ColumnString(
+      'smallSourceUrl',
+      this,
+    );
     sourceUsername = _is.ColumnString(
       'sourceUsername',
       this,
@@ -433,6 +458,10 @@ class CameraTable extends _is.Table<int?> {
   /// The camera's own RTSP address, without username and password.
   late final _is.ColumnString sourceUrl;
 
+  /// The address of a smaller video from the same camera, used to look for
+  /// movement. Without it, the large one is used for that too.
+  late final _is.ColumnString smallSourceUrl;
+
   late final _is.ColumnString sourceUsername;
 
   /// Encrypted, see CameraPasswords.
@@ -473,6 +502,7 @@ class CameraTable extends _is.Table<int?> {
     enabled,
     streamPath,
     sourceUrl,
+    smallSourceUrl,
     sourceUsername,
     sourcePassword,
     soundEnabled,

@@ -88,9 +88,10 @@ void run(List<String> args) async {
 
 void _startJobs(Serverpod pod, String serverPassword) {
   String streamUrl(String streamPath) => rtspUrlFor(streamPath, serverPassword);
+  final passwords = CameraPasswords(pod.requiredPassword('cameraPasswordKey'));
   final monitor = cameraMonitor = CameraMonitor(
     mediaMtx,
-    CameraPasswords(pod.requiredPassword('cameraPasswordKey')),
+    passwords,
     statusHub,
     SilentVideo(publishUrl: streamUrl),
   );
@@ -98,6 +99,7 @@ void _startJobs(Serverpod pod, String serverPassword) {
     pod,
     pictureStore,
     statusHub,
+    passwords,
     streamUrl: streamUrl,
   );
   const checkInterval = Duration(seconds: 10);

@@ -339,7 +339,8 @@ class EndpointStream extends _isc.EndpointRef {
 
   /// The status of a box now and each time it changes.
   ///
-  /// Ends when the caller may not see the box, also if that happens later.
+  /// Ends when the caller may not see the box, also if that happens later, and
+  /// at once if the same connection already follows many.
   _ida.Stream<_irrlohtg.BoxStatus> watchStatus(String slug) =>
       caller.callStreamingServerEndpoint<
         _ida.Stream<_irrlohtg.BoxStatus>,

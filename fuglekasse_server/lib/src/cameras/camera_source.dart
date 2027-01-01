@@ -10,13 +10,24 @@ CameraPasswords cameraPasswords(Session session) =>
 
 /// The address MediaMTX uses to read [camera], with username and password.
 /// Must not be logged or sent to clients.
-String sourceWithLogin(Camera camera, CameraPasswords passwords) => addLogin(
-  camera.sourceUrl,
-  camera.sourceUsername,
-  camera.sourcePassword == null
-      ? null
-      : passwords.decrypt(camera.sourcePassword!),
-);
+String sourceWithLogin(Camera camera, CameraPasswords passwords) =>
+    _withLogin(camera.sourceUrl, camera, passwords);
+
+/// The same for the small video, or null if [camera] has none.
+String? smallSourceWithLogin(Camera camera, CameraPasswords passwords) =>
+    switch (camera.smallSourceUrl) {
+      null => null,
+      final url => _withLogin(url, camera, passwords),
+    };
+
+String _withLogin(String url, Camera camera, CameraPasswords passwords) =>
+    addLogin(
+      url,
+      camera.sourceUsername,
+      camera.sourcePassword == null
+          ? null
+          : passwords.decrypt(camera.sourcePassword!),
+    );
 
 /// Adds a login to an RTSP address.
 String addLogin(String url, String? username, String? password) {

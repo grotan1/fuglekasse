@@ -10,6 +10,9 @@ fields:
   streamPath: String
   ### The camera's own RTSP address, without username and password.
   sourceUrl: String
+  ### The address of a smaller video from the same camera, used to look for
+  ### movement. Without it, the large one is used for that too.
+  smallSourceUrl: String?
   sourceUsername: String?
   ### Encrypted, see CameraPasswords.
   sourcePassword: String?

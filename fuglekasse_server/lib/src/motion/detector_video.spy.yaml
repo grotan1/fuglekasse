@@ -1,0 +1,11 @@
+### Which video from a camera is used to look for movement.
+enum: DetectorVideo
+serialized: byName
+values:
+  ### The only one the camera has been given.
+  - large
+  - small
+  ### The large one, since the small one did not work.
+  - largeSmallFailed
+  ### The large one, since it has too few key frames to take pictures from.
+  - largeFewKeyFrames

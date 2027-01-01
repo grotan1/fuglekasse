@@ -18,6 +18,8 @@ values:
   - sourceUrlInvalid
   ### The username or password is in the address, and not in its own field.
   - loginInSourceUrl
+  ### The small video is not from the same machine as the large one.
+  - smallVideoElsewhere
   ### Neither an IP address, a name nor an address with rtsp.
   - cameraHostInvalid
   ### The address is changed, so the saved password is not sent there.

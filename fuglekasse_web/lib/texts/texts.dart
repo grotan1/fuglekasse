@@ -337,6 +337,11 @@ abstract class Texts {
   String sensitivityOwn(String percent);
   String get enoughMovement;
   String get tooLittleMovement;
+  String get smallVideo;
+  String get smallVideoHint;
+
+  /// How it goes with the small video. Null when there is nothing to tell.
+  String? smallVideoNow(DetectorVideo use);
   String get saveCamera;
   String get deleteCamera;
   String get deleting;
@@ -346,6 +351,7 @@ abstract class Texts {
   String findProblem(CameraProblem problem);
   String get foundOneVideo;
   String get foundManyVideos;
+  String get smallVideoFilledIn;
   String get preferH264;
   String pictureRate(int perSecond);
 
@@ -357,6 +363,8 @@ abstract class Texts {
   String get soundIsSent;
   String get soundIsNotSent;
   String get cameraHasNoSound;
+  String get smallVideoWorks;
+  String smallVideoProblem(CameraProblem problem);
 
   // The settings
 

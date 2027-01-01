@@ -32,8 +32,14 @@ paths:
       -f lavfi -i color=c=0x4a4032:size=1280x720:rate=20
       -f lavfi -i color=c=0xb8a040:size=160x120:rate=20
       -filter_complex "[0]noise=alls=12:allf=t[nest];
-      [nest][1]overlay=x='500+300*sin(t*2)':y='300+80*cos(t*3)':enable='lt(mod(t,60),10)',format=yuv420p"
-      -c:v libx264 -preset veryfast -tune zerolatency
+      [nest][1]overlay=x='500+300*sin(t*2)':y='300+80*cos(t*3)':enable='lt(mod(t,60),10)',format=yuv420p,
+      split[large][s];[s]scale=640:360,fps=10[small]"
+      -map [large] -c:v libx264 -preset veryfast -tune zerolatency
       -b:v 2M -minrate 2M -maxrate 2M -bufsize 2M -g 40 -keyint_min 40 -sc_threshold 0
       -f rtsp -rtsp_transport tcp rtsp://127.0.0.1:8554/nest
+      -map [small] -c:v libx264 -preset veryfast -tune zerolatency
+      -b:v 400k -maxrate 400k -bufsize 400k -g 20 -sc_threshold 0
+      -f rtsp -rtsp_transport tcp rtsp://127.0.0.1:8554/nest-small
     runOnInitRestart: true
+  # The same in a small video, like most cameras have.
+  nest-small:
