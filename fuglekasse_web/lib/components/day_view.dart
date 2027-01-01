@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:fuglekasse_client/fuglekasse_client.dart';
 import 'package:jaspr/dom.dart';
@@ -12,9 +13,12 @@ import 'time_lapse.dart';
 
 /// One day in a box: a time-lapse, and when there was movement. Starts with today.
 class DayView extends StatefulComponent {
-  const DayView({required this.slug, super.key});
+  const DayView({required this.slug, required this.deletions, super.key});
 
   final String slug;
+
+  /// The day is fetched again when this changes.
+  final int deletions;
 
   @override
   State<DayView> createState() => _DayViewState();
@@ -52,6 +56,12 @@ class _DayViewState extends State<DayView> {
   }
 
   @override
+  void didUpdateComponent(DayView oldComponent) {
+    super.didUpdateComponent(oldComponent);
+    if (component.deletions != oldComponent.deletions) _load();
+  }
+
+  @override
   void dispose() {
     _refresh.cancel();
     super.dispose();
@@ -80,6 +90,8 @@ class _DayViewState extends State<DayView> {
       failed = true;
     }
     if (!mounted || load != _loads) return;
+    // Where the visitor is in the day, if it is the same one as before.
+    final place = _changing || _atEnd ? null : _history!.frames[_index].takenAt;
     setState(() {
       // What is shown already is better than nothing, if it is the right day.
       if (!failed || _changing) _history = history;
@@ -88,7 +100,8 @@ class _DayViewState extends State<DayView> {
       _changing = false;
       if (history != null) {
         // The last picture, until the visitor plays the day.
-        _index = history.frames.isEmpty ? 0 : history.frames.length - 1;
+        final index = place == null ? -1 : history.frames.indexWhere((frame) => !frame.takenAt.isBefore(place));
+        _index = index >= 0 ? index : max(0, history.frames.length - 1);
       }
     });
   }

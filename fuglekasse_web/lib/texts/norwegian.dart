@@ -154,6 +154,16 @@ class NorwegianTexts extends Texts {
   String pictureTaken(String when) => 'Bilde tatt $when';
   @override
   String showPictureTaken(String when) => 'Vis bilde tatt $when';
+  @override
+  String get deletePicture => 'Slett bildet';
+  @override
+  String deletePictureTaken(String when) => 'Slett bilde tatt $when';
+  @override
+  String confirmDeletePicture(String when) => 'Vil du slette bildet tatt $when? Det kan ikke angres.';
+  @override
+  String get pictureNotDeleted => 'Bildet ble ikke slettet. Prøv igjen.';
+  @override
+  String get signInAgain => 'Du er ikke logget inn lenger. Logg inn igjen for å slette bilder.';
 
   @override
   String get dayByDay => 'Dag for dag';

@@ -21,6 +21,10 @@ class BoxPage extends StatefulComponent {
 class _BoxPageState extends State<BoxPage> {
   var _gone = false;
 
+  /// How many pictures the admin has deleted here. The other parts of the page
+  /// may show them too, and then get new ones.
+  var _deletions = 0;
+
   @override
   Component build(BuildContext context) {
     final nothingHere = p(classes: 'message', [.text(context.texts.noSuchBox)]);
@@ -33,10 +37,14 @@ class _BoxPageState extends State<BoxPage> {
         return .fragment([
           h1([.text(box.name)]),
           if (box.area case final area?) p(classes: 'muted', [.text(area)]),
-          LiveView(slug: component.slug, onGone: () => setState(() => _gone = true)),
+          LiveView(
+            slug: component.slug,
+            deletions: _deletions,
+            onGone: () => setState(() => _gone = true),
+          ),
           if (box.description case final description?) p([.text(description)]),
-          if (box.showDayByDay) DayView(slug: component.slug),
-          Gallery(slug: component.slug),
+          if (box.showDayByDay) DayView(slug: component.slug, deletions: _deletions),
+          Gallery(slug: component.slug, onDeleted: () => setState(() => _deletions++)),
         ]);
       },
     );

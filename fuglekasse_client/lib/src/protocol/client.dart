@@ -162,6 +162,14 @@ class EndpointAdmin extends _isc.EndpointRef {
     {'id': id},
   );
 
+  /// Removes one picture. Does nothing if it is already gone.
+  _ida.Future<void> deletePicture(_isc.UuidValue key) =>
+      caller.callServerEndpoint<void>(
+        'admin',
+        'deletePicture',
+        {'key': key},
+      );
+
   /// Fetches a picture straight from the camera, without saving anything.
   _ida.Future<_imz54d89.CameraTestResult> testCamera(
     _im17elg4.CameraInput input,

@@ -172,6 +172,17 @@ class AdminEndpoint extends Endpoint {
     await pictureStore.deleteCamera(id);
   }
 
+  /// Removes one picture. Does nothing if it is already gone.
+  Future<void> deletePicture(Session session, UuidValue key) async {
+    final removed = await Snapshot.db.deleteWhere(
+      session,
+      where: (t) => t.fileKey.equals(key),
+    );
+    for (final snapshot in removed) {
+      await pictureStore.delete(snapshot);
+    }
+  }
+
   /// Fetches a picture straight from the camera, without saving anything.
   Future<CameraTestResult> testCamera(
     Session session,

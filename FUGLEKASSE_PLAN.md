@@ -243,7 +243,7 @@ Alternative considered: Frigate can recognise that something is a bird, but it i
 | `GET /pictures/<key>.jpg` | Web server route with the picture files | Same rule |
 | `account` | `signIn` | Everyone. There is no sign-up |
 | `history` | `day` (pictures for a time-lapse, and movement per hour) | Same rule |
-| `admin` | `overview`, save and remove boxes and cameras (pausing is part of saving), `testCamera`, `testAlert` | Signed-in users with `Scope.admin` |
+| `admin` | `overview`, save and remove boxes and cameras (pausing is part of saving), `deletePicture`, `testCamera`, `testAlert` | Signed-in users with `Scope.admin` |
 | `POST /internal/mediamtx/auth` | Web server route, not an endpoint | Inside the cluster only |
 
 The viewing rule is in **one** place, `BirdhouseAccess`, and is used everywhere, including in the MediaMTX route. That route also lets Serverpod itself read video and use the control API, with a password of its own. It refuses everything else. MediaMTX asks once per viewer, so Serverpod disconnects the viewers when a box is made private.
@@ -370,7 +370,7 @@ docker compose -f deploy/compose.yaml down      # stop
 - [x] The MediaMTX permission route
 - [x] Online status with live updates, automatic reconnect, clear "offline" state with last picture
 - [x] Still picture job with thumbnails and automatic clean-up
-- [x] Picture gallery under the player: last 20 and last 5 hours
+- [x] Picture gallery under the player: last 20 and last 5 hours, where the admin can delete pictures
 - [x] Try it with a real camera: a Reolink works. Its main stream measured about 8.5 Mbit/s (2560×1920, with sound), so lower that before going online
 - [ ] Camera tokens, if any box is elsewhere
 - [x] Image build in GitHub Actions, for amd64

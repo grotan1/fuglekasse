@@ -16,6 +16,7 @@ import 'package:serverpod/serverpod.dart' as _is;
 abstract class Picture
     implements _is.SerializableModel, _is.ProtocolSerialization {
   Picture._({
+    required this.key,
     required this.takenAt,
     required this.url,
     required this.thumbnailUrl,
@@ -24,6 +25,7 @@ abstract class Picture
   });
 
   factory Picture({
+    required _is.UuidValue key,
     required DateTime takenAt,
     required String url,
     required String thumbnailUrl,
@@ -33,6 +35,7 @@ abstract class Picture
 
   factory Picture.fromJson(Map<String, dynamic> jsonSerialization) {
     return Picture(
+      key: _is.UuidValueJsonExtension.fromJson(jsonSerialization['key']),
       takenAt: _is.DateTimeJsonExtension.fromJson(jsonSerialization['takenAt']),
       url: jsonSerialization['url'] as String,
       thumbnailUrl: jsonSerialization['thumbnailUrl'] as String,
@@ -40,6 +43,9 @@ abstract class Picture
       cameraName: jsonSerialization['cameraName'] as String,
     );
   }
+
+  /// Tells the server which picture it is.
+  _is.UuidValue key;
 
   DateTime takenAt;
 
@@ -57,6 +63,7 @@ abstract class Picture
   /// with some or all fields replaced by the given arguments.
   @_is.useResult
   Picture copyWith({
+    _is.UuidValue? key,
     DateTime? takenAt,
     String? url,
     String? thumbnailUrl,
@@ -67,6 +74,7 @@ abstract class Picture
   Map<String, dynamic> toJson() {
     return {
       '__className__': 'Picture',
+      'key': key.toJson(),
       'takenAt': takenAt.toJson(),
       'url': url,
       'thumbnailUrl': thumbnailUrl,
@@ -79,6 +87,7 @@ abstract class Picture
   Map<String, dynamic> toJsonForProtocol() {
     return {
       '__className__': 'Picture',
+      'key': key.toJson(),
       'takenAt': takenAt.toJson(),
       'url': url,
       'thumbnailUrl': thumbnailUrl,
@@ -95,12 +104,14 @@ abstract class Picture
 
 class _PictureImpl extends Picture {
   _PictureImpl({
+    required _is.UuidValue key,
     required DateTime takenAt,
     required String url,
     required String thumbnailUrl,
     required bool isMotion,
     required String cameraName,
   }) : super._(
+         key: key,
          takenAt: takenAt,
          url: url,
          thumbnailUrl: thumbnailUrl,
@@ -113,6 +124,7 @@ class _PictureImpl extends Picture {
   @_is.useResult
   @override
   Picture copyWith({
+    _is.UuidValue? key,
     DateTime? takenAt,
     String? url,
     String? thumbnailUrl,
@@ -120,6 +132,7 @@ class _PictureImpl extends Picture {
     String? cameraName,
   }) {
     return Picture(
+      key: key ?? this.key,
       takenAt: takenAt ?? this.takenAt,
       url: url ?? this.url,
       thumbnailUrl: thumbnailUrl ?? this.thumbnailUrl,

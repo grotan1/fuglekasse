@@ -8,6 +8,7 @@ admin:
   - deleteBirdhouse:
   - saveCamera:
   - deleteCamera:
+  - deletePicture:
   - testCamera:
   - findStreams:
   - changePassword:

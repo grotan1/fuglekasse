@@ -232,6 +232,25 @@ class Endpoints extends _is.EndpointDispatch {
                     params['id'],
                   ),
         ),
+        'deletePicture': _is.MethodConnector(
+          name: 'deletePicture',
+          params: {
+            'key': _is.ParameterDescription(
+              name: 'key',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['admin'] as _ido5l6pj.AdminEndpoint).deletePicture(
+                    session,
+                    params['key'],
+                  ),
+        ),
         'testCamera': _is.MethodConnector(
           name: 'testCamera',
           params: {

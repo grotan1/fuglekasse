@@ -1,6 +1,8 @@
 ### A still picture, as visitors see it.
 class: Picture
 fields:
+  ### Tells the server which picture it is.
+  key: UuidValue
   takenAt: DateTime
   url: String
   thumbnailUrl: String

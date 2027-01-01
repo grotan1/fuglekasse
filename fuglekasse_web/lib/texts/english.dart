@@ -141,6 +141,16 @@ class EnglishTexts extends Texts {
   String pictureTaken(String when) => 'Picture taken $when';
   @override
   String showPictureTaken(String when) => 'Show picture taken $when';
+  @override
+  String get deletePicture => 'Delete the picture';
+  @override
+  String deletePictureTaken(String when) => 'Delete picture taken $when';
+  @override
+  String confirmDeletePicture(String when) => 'Do you want to delete the picture taken $when? This cannot be undone.';
+  @override
+  String get pictureNotDeleted => 'The picture was not deleted. Try again.';
+  @override
+  String get signInAgain => 'You are no longer signed in. Sign in again to delete pictures.';
 
   @override
   String get dayByDay => 'Day by day';

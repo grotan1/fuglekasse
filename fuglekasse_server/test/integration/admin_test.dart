@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:fuglekasse_server/src/cameras/camera_source.dart';
 import 'package:fuglekasse_server/src/generated/protocol.dart';
@@ -55,6 +56,7 @@ void main() {
         (s) => endpoints.admin.deleteBirdhouse(s, box.id!),
         (s) => endpoints.admin.saveCamera(s, input()),
         (s) => endpoints.admin.deleteCamera(s, 1),
+        (s) => endpoints.admin.deletePicture(s, const Uuid().v4obj()),
         (s) => endpoints.admin.testCamera(s, input()),
         (s) => endpoints.admin.findStreams(s, input()),
         endpoints.admin.settings,
@@ -197,6 +199,40 @@ void main() {
           box.copyWith(pictureIntervalMinutes: minutes),
         );
         expect(saved.pictureIntervalMinutes, minutes);
+      }
+    });
+
+    test('one picture is deleted with its files, and no others', () async {
+      final session = sessionBuilder.build();
+      final camera = await addCamera(session, box, 'lid');
+      final bytes = Uint8List.fromList([1]);
+      for (final hour in [1, 2]) {
+        final snapshot = await addSnapshot(
+          session,
+          camera,
+          DateTime.utc(2027, 1, 1, hour),
+        );
+        await pictureStore.save(
+          snapshot,
+          picture: bytes,
+          medium: bytes,
+          thumbnail: bytes,
+        );
+      }
+      Future<List<Picture>> pictures() => endpoints.snapshot.list(
+        sessionBuilder,
+        'garden',
+        limit: 20,
+        onlyMotion: false,
+      );
+      final [newest, oldest] = await pictures();
+      expect(await pictureStore.usedBytes(), 6);
+
+      // The second time, it is already gone.
+      for (var i = 0; i < 2; i++) {
+        await endpoints.admin.deletePicture(admin, newest.key);
+        expect((await pictures()).map((p) => p.key), [oldest.key]);
+        expect(await pictureStore.usedBytes(), 3);
       }
     });
 

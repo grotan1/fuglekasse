@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:fuglekasse_client/fuglekasse_client.dart';
 import 'package:jaspr/dom.dart';
@@ -45,9 +46,12 @@ String _caption(Picture picture, List<Picture> all, Texts texts) => [
 
 /// Still pictures from a box, newest first.
 class Gallery extends StatefulComponent {
-  const Gallery({required this.slug, super.key});
+  const Gallery({required this.slug, required this.onDeleted, super.key});
 
   final String slug;
+
+  /// Called when the admin has deleted a picture.
+  final void Function() onDeleted;
 
   @override
   State<Gallery> createState() => _GalleryState();
@@ -65,6 +69,10 @@ class _GalleryState extends State<Gallery> {
   /// until the new ones are here, so that the page does not jump.
   var _changing = false;
   int? _open;
+
+  /// Left out when pictures that were asked for earlier arrive.
+  final _deleted = <UuidValue>{};
+  Message? _deleteError;
   late final Timer _refresh;
 
   final _sectionKey = GlobalNodeKey<web.HTMLElement>();
@@ -100,7 +108,7 @@ class _GalleryState extends State<Gallery> {
       );
       if (!mounted || load != _loads) return;
       setState(() {
-        _pictures = [...earlier, ...loaded];
+        _pictures = [...earlier, ...loaded].where((picture) => !_deleted.contains(picture.key)).toList();
         _mayHaveMore = loaded.length == choice.limit;
         _failed = false;
         _endChange();
@@ -142,6 +150,44 @@ class _GalleryState extends State<Gallery> {
     _load();
   }
 
+  Future<void> _delete(Picture picture) async {
+    final texts = context.texts;
+    if (!web.window.confirm(texts.confirmDeletePicture(texts.when(picture.takenAt)))) return;
+    setState(() => _deleteError = null);
+    Message? error;
+    try {
+      await api.admin.deletePicture(picture.key);
+    } on ServerpodClientUnauthorized {
+      error = (texts) => texts.signInAgain;
+      // Then the buttons for the admin go away.
+      await api.auth.signOutDevice();
+    } catch (_) {
+      error = (texts) => texts.pictureNotDeleted;
+    }
+    if (!mounted) return;
+    setState(() {
+      _deleteError = error;
+      if (error == null) _leaveOut(picture);
+    });
+    if (error != null) return;
+    component.onDeleted();
+    // There may be earlier ones.
+    if (_pictures?.isEmpty ?? false) _load();
+  }
+
+  /// Goes on to the next picture if this one is open.
+  void _leaveOut(Picture picture) {
+    _deleted.add(picture.key);
+    final before = _pictures;
+    if (before == null) return;
+    final after = before.where((other) => other.key != picture.key).toList();
+    _pictures = after;
+    if (_open case final open?) {
+      final place = after.indexWhere((other) => other.key == before[open].key);
+      _open = after.isEmpty ? null : (place >= 0 ? place : min(open, after.length - 1));
+    }
+  }
+
   @override
   void dispose() {
     _refresh.cancel();
@@ -152,6 +198,8 @@ class _GalleryState extends State<Gallery> {
   Component build(BuildContext context) {
     final texts = context.texts;
     final pictures = _pictures;
+    // Only the admin has an account. The server checks it again.
+    final onDelete = api.auth.isAuthenticated ? _delete : null;
     return section(key: _sectionKey, classes: 'gallery', styles: Styles(minHeight: _minHeight?.px), [
       div(classes: 'row', [
         h2([.text(texts.pictures)]),
@@ -165,6 +213,7 @@ class _GalleryState extends State<Gallery> {
             ),
         ]),
       ]),
+      if (_deleteError case final error?) p(classes: 'error', attributes: {'role': 'alert'}, [.text(error(texts))]),
       if (_failed && pictures == null)
         p(classes: 'message', [.text(texts.picturesFailed)])
       else if (pictures == null)
@@ -182,6 +231,12 @@ class _GalleryState extends State<Gallery> {
                   span([.text(_caption(picture, pictures, texts))]),
                 ],
               ),
+              if (onDelete != null)
+                IconButton(
+                  name: texts.deletePictureTaken(texts.when(picture.takenAt)),
+                  shape: 'M6 6l12 12M18 6L6 18',
+                  onClick: (_) => onDelete(picture),
+                ),
             ]),
         ]),
         if (_mayHaveMore)
@@ -190,6 +245,8 @@ class _GalleryState extends State<Gallery> {
           _Viewer(
             pictures: pictures,
             index: open,
+            error: _deleteError,
+            onDelete: onDelete,
             onChoose: (index) => setState(() => _open = index),
             onClose: () => setState(() => _open = null),
           ),
@@ -201,12 +258,25 @@ class _GalleryState extends State<Gallery> {
 /// A picture that fills the window, with a strip of the others below. The arrows
 /// follow the order of the list, and a tap on the picture closes it.
 class _Viewer extends StatefulComponent {
-  const _Viewer({required this.pictures, required this.index, required this.onChoose, required this.onClose});
+  const _Viewer({
+    required this.pictures,
+    required this.index,
+    required this.error,
+    required this.onDelete,
+    required this.onChoose,
+    required this.onClose,
+  });
 
   final List<Picture> pictures;
 
   /// The picture that is shown.
   final int index;
+
+  /// Why the last picture was not deleted.
+  final Message? error;
+
+  /// Null if the visitor may not delete pictures.
+  final void Function(Picture picture)? onDelete;
   final void Function(int index) onChoose;
   final void Function() onClose;
 
@@ -290,10 +360,22 @@ class _ViewerState extends State<_Viewer> {
           img(src: url, alt: texts.pictureTaken(texts.when(takenAt))),
           // A click on this one also reaches the dialog, which closes.
           IconButton(classes: 'close', name: texts.close, shape: 'M6 6l12 12M18 6L6 18'),
+          if (component.onDelete case final onDelete?)
+            IconButton(
+              classes: 'delete',
+              name: texts.deletePicture,
+              shape: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5',
+              onClick: (event) {
+                event.stopPropagation();
+                onDelete(pictures[index]);
+              },
+            ),
           _arrow('previous', texts.previousPicture, 'M15 5l-7 7 7 7', index - 1),
           _arrow('next', texts.nextPicture, 'M9 5l7 7-7 7', index + 1),
         ]),
         p([.text(_caption(pictures[index], pictures, texts))]),
+        if (component.error case final error?)
+          p(key: const ValueKey('error'), classes: 'error', attributes: {'role': 'alert'}, [.text(error(texts))]),
         div(
           key: _stripKey,
           classes: 'strip',

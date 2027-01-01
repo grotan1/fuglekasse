@@ -35,9 +35,12 @@ final _canEnlargeVideo = _Video(web.HTMLVideoElement()).webkitSupportsFullscreen
 /// Live video from a camera in a box when it is online, and otherwise its last
 /// picture. Changes by itself when the camera goes on or off.
 class LiveView extends StatefulComponent {
-  const LiveView({required this.slug, required this.onGone, super.key});
+  const LiveView({required this.slug, required this.deletions, required this.onGone, super.key});
 
   final String slug;
+
+  /// The last picture is fetched again when this changes.
+  final int deletions;
 
   /// Called when visitors may no longer see the box.
   final void Function() onGone;
@@ -200,7 +203,7 @@ class _LiveViewState extends State<LiveView> {
                       ownButtons: _canEnlargePage || _canEnlargeVideo,
                     )
                   else
-                    _Offline(slug: component.slug, cameraId: shown.id),
+                    _Offline(key: ValueKey(component.deletions), slug: component.slug, cameraId: shown.id),
                   if (shown.id != camera.id)
                     button(
                       attributes: {'aria-label': texts.showLarge(shown.name), 'title': shown.name},
@@ -275,7 +278,7 @@ class _LiveViewState extends State<LiveView> {
 
 /// The last picture from a camera that is not sending video.
 class _Offline extends StatelessComponent {
-  const _Offline({required this.slug, required this.cameraId});
+  const _Offline({required this.slug, required this.cameraId, super.key});
 
   final String slug;
   final int cameraId;

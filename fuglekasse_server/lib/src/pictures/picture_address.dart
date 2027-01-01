@@ -8,6 +8,7 @@ const picturePath = '/pictures';
 
 /// What visitors get to know about a snapshot, which must include its camera.
 Picture pictureOf(Session session, Snapshot snapshot) => Picture(
+  key: snapshot.fileKey,
   takenAt: snapshot.takenAt,
   url: pictureAddress(session, snapshot, PictureSize.full),
   thumbnailUrl: pictureAddress(session, snapshot, PictureSize.small),

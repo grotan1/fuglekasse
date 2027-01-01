@@ -143,6 +143,11 @@ abstract class Texts {
   String get nextPicture;
   String pictureTaken(String when);
   String showPictureTaken(String when);
+  String get deletePicture;
+  String deletePictureTaken(String when);
+  String confirmDeletePicture(String when);
+  String get pictureNotDeleted;
+  String get signInAgain;
 
   // Earlier days in a box
 

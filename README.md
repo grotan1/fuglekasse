@@ -331,6 +331,14 @@ Choose **Edit box** on the admin page to change this for a box:
 - **Take pictures regularly**: choose the time between pictures, or turn it off to only
   take pictures when something moves.
 
+## Delete pictures
+
+Old pictures are deleted by themselves, see **Settings** on the admin page. To delete one
+yourself, sign in and open the page of the box. Each picture under **Pictures** then has
+a ✕, and a picture that fills the window has a bin. It cannot be undone.
+
+Someone who has already seen the picture can have a copy in their browser.
+
 ## Get alerts by email
 
 The server can send an email when a camera has sent no video for 10 minutes, when it
