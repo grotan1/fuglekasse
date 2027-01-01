@@ -201,6 +201,7 @@ void main() {
       await store.save(
         snapshot,
         picture: Uint8List.fromList([1, 2, 3]),
+        medium: Uint8List.fromList([5, 6]),
         thumbnail: Uint8List.fromList([4]),
       );
     });
@@ -231,9 +232,10 @@ void main() {
       expect(store.isMoving, isFalse);
       expect((await loadSettings(session)).movingPicturesFrom, isNull);
       expect(await store.read(snapshot), [1, 2, 3]);
-      expect(await store.read(snapshot, thumbnail: true), [4]);
-      expect(await store.usedBytes(), 4);
-      expect(filesIn(after), hasLength(2));
+      expect(await store.read(snapshot, size: PictureSize.small), [4]);
+      expect(await store.read(snapshot, size: PictureSize.medium), [5, 6]);
+      expect(await store.usedBytes(), 6);
+      expect(filesIn(after), hasLength(3));
       expect(filesIn(before), ['holiday.jpg']);
 
       await store.deleteCamera(snapshot.cameraId);
@@ -246,7 +248,7 @@ void main() {
       expect(store.isMoving, isFalse);
       await movePictures(session, store);
       expect(await store.read(snapshot), [1, 2, 3]);
-      expect(filesIn(before), hasLength(2));
+      expect(filesIn(before), hasLength(3));
     });
 
     test('a picture deleted while it waits to be moved stays gone', () async {
@@ -286,7 +288,12 @@ void main() {
       await movePictures(session, store);
       await after.delete(recursive: true);
       await expectLater(
-        store.save(snapshot, picture: Uint8List(1), thumbnail: Uint8List(1)),
+        store.save(
+          snapshot,
+          picture: Uint8List(1),
+          medium: Uint8List(1),
+          thumbnail: Uint8List(1),
+        ),
         throwsA(isA<FileSystemException>()),
       );
       expect(await after.exists(), isFalse);
@@ -320,6 +327,7 @@ void main() {
           await store.save(
             await addSnapshot(session, camera, time),
             picture: Uint8List(1),
+            medium: Uint8List(1),
             thumbnail: Uint8List(1),
           );
         }
@@ -348,7 +356,7 @@ void main() {
         }
       }
       final files = folder.listSync(recursive: true).whereType<File>();
-      expect(files, hasLength(2 * 4 * 2));
+      expect(files, hasLength(2 * 4 * 3));
 
       // Keeps one per hour for 4 more days, so that the ones from 1 May go.
       Future<List<DateTime>> left() async => [
@@ -367,7 +375,7 @@ void main() {
       expect(await left(), [times[4], times[5]]);
       expect(
         folder.listSync(recursive: true).whereType<File>(),
-        hasLength(2 * 2 * 2),
+        hasLength(2 * 2 * 3),
       );
       expect(await AppSettings.db.count(session), 1);
     });

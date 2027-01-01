@@ -39,6 +39,9 @@ import 'birdhouses/birdhouse_visibility.dart' as _ie6poxz0;
 import 'birdhouses/box_status.dart' as _i6t77kub;
 import 'birdhouses/camera_status.dart' as _iuf4f60h;
 import 'birdhouses/stream_info.dart' as _icq6bnw1;
+import 'history/day_camera.dart' as _i96lb0h9;
+import 'history/day_history.dart' as _ih0p9zye;
+import 'history/time_lapse_frame.dart' as _i8k4mqoe;
 import 'pictures/picture.dart' as _i2pmd1zt;
 import 'settings/app_settings.dart' as _i55k27ja;
 import 'settings/settings_overview.dart' as _ibq0t6a2;
@@ -61,6 +64,9 @@ export 'birdhouses/birdhouse_visibility.dart';
 export 'birdhouses/box_status.dart';
 export 'birdhouses/camera_status.dart';
 export 'birdhouses/stream_info.dart';
+export 'history/day_camera.dart';
+export 'history/day_history.dart';
+export 'history/time_lapse_frame.dart';
 export 'pictures/picture.dart';
 export 'settings/app_settings.dart';
 export 'settings/settings_overview.dart';
@@ -98,6 +104,9 @@ class Protocol extends _isc.SerializationManager
           _isc.getType<_i6t77kub.BoxStatus>,
           _isc.getType<_iuf4f60h.CameraStatus>,
           _isc.getType<_icq6bnw1.StreamInfo>,
+          _isc.getType<_i96lb0h9.DayCamera>,
+          _isc.getType<_ih0p9zye.DayHistory>,
+          _isc.getType<_i8k4mqoe.TimeLapseFrame>,
           _isc.getType<_i2pmd1zt.Picture>,
           _isc.getType<_i55k27ja.AppSettings>,
           _isc.getType<_ibq0t6a2.SettingsOverview>,
@@ -120,6 +129,9 @@ class Protocol extends _isc.SerializationManager
           _isc.getType<_i6t77kub.BoxStatus?>,
           _isc.getType<_iuf4f60h.CameraStatus?>,
           _isc.getType<_icq6bnw1.StreamInfo?>,
+          _isc.getType<_i96lb0h9.DayCamera?>,
+          _isc.getType<_ih0p9zye.DayHistory?>,
+          _isc.getType<_i8k4mqoe.TimeLapseFrame?>,
           _isc.getType<_i2pmd1zt.Picture?>,
           _isc.getType<_i55k27ja.AppSettings?>,
           _isc.getType<_ibq0t6a2.SettingsOverview?>,
@@ -127,6 +139,9 @@ class Protocol extends _isc.SerializationManager
           _isc.getType<List<_i7y7j1e9.AdminBirdhouse>>,
           _isc.getType<List<_ig6ojfbn.CameraStream>>,
           _isc.getType<List<_iuf4f60h.CameraStatus>>,
+          _isc.getType<List<_i96lb0h9.DayCamera>>,
+          _isc.getType<List<int?>>,
+          _isc.getType<List<_i8k4mqoe.TimeLapseFrame>>,
           _isc.getType<List<_iyvmq20k.BirdhouseSummary>>,
           _isc.getType<List<_ibo6nshf.Picture>>,
         ],
@@ -154,6 +169,9 @@ class Protocol extends _isc.SerializationManager
           'BoxStatus',
           'CameraStatus',
           'StreamInfo',
+          'DayCamera',
+          'DayHistory',
+          'TimeLapseFrame',
           'Picture',
           'AppSettings',
           'SettingsOverview',
@@ -241,6 +259,15 @@ class Protocol extends _isc.SerializationManager
     if (t == _icq6bnw1.StreamInfo) {
       return _icq6bnw1.StreamInfo.fromJson(data) as T;
     }
+    if (t == _i96lb0h9.DayCamera) {
+      return _i96lb0h9.DayCamera.fromJson(data) as T;
+    }
+    if (t == _ih0p9zye.DayHistory) {
+      return _ih0p9zye.DayHistory.fromJson(data) as T;
+    }
+    if (t == _i8k4mqoe.TimeLapseFrame) {
+      return _i8k4mqoe.TimeLapseFrame.fromJson(data) as T;
+    }
     if (t == _i2pmd1zt.Picture) {
       return _i2pmd1zt.Picture.fromJson(data) as T;
     }
@@ -322,6 +349,16 @@ class Protocol extends _isc.SerializationManager
     if (t == _isc.getType<_icq6bnw1.StreamInfo?>()) {
       return (data != null ? _icq6bnw1.StreamInfo.fromJson(data) : null) as T;
     }
+    if (t == _isc.getType<_i96lb0h9.DayCamera?>()) {
+      return (data != null ? _i96lb0h9.DayCamera.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_ih0p9zye.DayHistory?>()) {
+      return (data != null ? _ih0p9zye.DayHistory.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_i8k4mqoe.TimeLapseFrame?>()) {
+      return (data != null ? _i8k4mqoe.TimeLapseFrame.fromJson(data) : null)
+          as T;
+    }
     if (t == _isc.getType<_i2pmd1zt.Picture?>()) {
       return (data != null ? _i2pmd1zt.Picture.fromJson(data) : null) as T;
     }
@@ -353,6 +390,21 @@ class Protocol extends _isc.SerializationManager
     if (t == List<_iuf4f60h.CameraStatus>) {
       return (data as List)
               .map((e) => deserialize<_iuf4f60h.CameraStatus>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_i96lb0h9.DayCamera>) {
+      return (data as List)
+              .map((e) => deserialize<_i96lb0h9.DayCamera>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<int?>) {
+      return (data as List).map((e) => deserialize<int?>(e)).toList() as T;
+    }
+    if (t == List<_i8k4mqoe.TimeLapseFrame>) {
+      return (data as List)
+              .map((e) => deserialize<_i8k4mqoe.TimeLapseFrame>(e))
               .toList()
           as T;
     }
@@ -402,6 +454,9 @@ class Protocol extends _isc.SerializationManager
       _i6t77kub.BoxStatus => 'BoxStatus',
       _iuf4f60h.CameraStatus => 'CameraStatus',
       _icq6bnw1.StreamInfo => 'StreamInfo',
+      _i96lb0h9.DayCamera => 'DayCamera',
+      _ih0p9zye.DayHistory => 'DayHistory',
+      _i8k4mqoe.TimeLapseFrame => 'TimeLapseFrame',
       _i2pmd1zt.Picture => 'Picture',
       _i55k27ja.AppSettings => 'AppSettings',
       _ibq0t6a2.SettingsOverview => 'SettingsOverview',
@@ -457,6 +512,12 @@ class Protocol extends _isc.SerializationManager
         return 'CameraStatus';
       case _icq6bnw1.StreamInfo():
         return 'StreamInfo';
+      case _i96lb0h9.DayCamera():
+        return 'DayCamera';
+      case _ih0p9zye.DayHistory():
+        return 'DayHistory';
+      case _i8k4mqoe.TimeLapseFrame():
+        return 'TimeLapseFrame';
       case _i2pmd1zt.Picture():
         return 'Picture';
       case _i55k27ja.AppSettings():
@@ -541,6 +602,15 @@ class Protocol extends _isc.SerializationManager
     }
     if (dataClassName == 'StreamInfo') {
       return deserialize<_icq6bnw1.StreamInfo>(data['data']);
+    }
+    if (dataClassName == 'DayCamera') {
+      return deserialize<_i96lb0h9.DayCamera>(data['data']);
+    }
+    if (dataClassName == 'DayHistory') {
+      return deserialize<_ih0p9zye.DayHistory>(data['data']);
+    }
+    if (dataClassName == 'TimeLapseFrame') {
+      return deserialize<_i8k4mqoe.TimeLapseFrame>(data['data']);
     }
     if (dataClassName == 'Picture') {
       return deserialize<_i2pmd1zt.Picture>(data['data']);

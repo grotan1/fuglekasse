@@ -45,12 +45,18 @@ abstract class Texts {
   String _join(DateTime time, String separator) {
     final local = time.toLocal();
     final now = DateTime.now();
-    String two(int number) => '$number'.padLeft(2, '0');
 
     final sameYear = local.year == now.year;
     final today = sameYear && local.month == now.month && local.day == now.day;
     final day = today ? '' : date(local, withYear: !sameYear);
-    return '$day$separator${two(local.hour)}:${two(local.minute)}'.trimLeft();
+    return '$day$separator${clock(time)}'.trimLeft();
+  }
+
+  /// Only the time of day, such as "19:40".
+  String clock(DateTime time) {
+    final local = time.toLocal();
+    String two(int number) => '$number'.padLeft(2, '0');
+    return '${two(local.hour)}:${two(local.minute)}';
   }
 
   String number(num number) =>
@@ -137,6 +143,36 @@ abstract class Texts {
   String get nextPicture;
   String pictureTaken(String when);
   String showPictureTaken(String when);
+
+  // Earlier days in a box
+
+  String get dayByDay;
+  String get day;
+  String get previousDay;
+  String get nextDay;
+  String get dayFailed;
+  String get nothingSaved;
+  String get noPicturesThisDay;
+  String get playDay;
+  String get timeOfDay;
+
+  /// Above the chart.
+  String get movementPerHour;
+
+  /// Movement during a whole day. The hour with most of it is [from]–[to].
+  String movementThisDay({required int minutes, required String from, required String to});
+  String get noMovementThisDay;
+  String get movementNotWatched;
+  String get hour;
+  String get minutesWithMovement;
+
+  /// A number of minutes in little space.
+  String shortMinutes(int minutes);
+
+  /// For an hour when the camera was probably off.
+  String get unknownHour;
+  String get unknownHours;
+  String get showAsTable;
 
   // Signing in
 

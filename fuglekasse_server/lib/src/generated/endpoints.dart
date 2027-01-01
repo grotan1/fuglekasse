@@ -26,6 +26,7 @@ import '../accounts/jwt_refresh_endpoint.dart' as _i2qz6iii;
 import '../admin/admin_endpoint.dart' as _ido5l6pj;
 import '../birdhouses/birdhouse_endpoint.dart' as _ium34570;
 import '../birdhouses/stream_endpoint.dart' as _iakmr8vo;
+import '../history/history_endpoint.dart' as _iqb2o93i;
 import '../pictures/snapshot_endpoint.dart' as _ihxaiis9;
 
 class Endpoints extends _is.EndpointDispatch {
@@ -69,6 +70,12 @@ class Endpoints extends _is.EndpointDispatch {
         ..initialize(
           server,
           'stream',
+          null,
+        ),
+      'history': _iqb2o93i.HistoryEndpoint()
+        ..initialize(
+          server,
+          'history',
           null,
         ),
       'snapshot': _ihxaiis9.SnapshotEndpoint()
@@ -433,6 +440,49 @@ class Endpoints extends _is.EndpointDispatch {
                   (endpoints['stream'] as _iakmr8vo.StreamEndpoint).watchStatus(
                     session,
                     params['slug'],
+                  ),
+        ),
+      },
+    );
+    connectors['history'] = _is.EndpointConnector(
+      name: 'history',
+      endpoint: endpoints['history']!,
+      methodConnectors: {
+        'day': _is.MethodConnector(
+          name: 'day',
+          params: {
+            'slug': _is.ParameterDescription(
+              name: 'slug',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'from': _is.ParameterDescription(
+              name: 'from',
+              type: _is.getType<DateTime>(),
+              nullable: false,
+            ),
+            'to': _is.ParameterDescription(
+              name: 'to',
+              type: _is.getType<DateTime>(),
+              nullable: false,
+            ),
+            'cameraId': _is.ParameterDescription(
+              name: 'cameraId',
+              type: _is.getType<int?>(),
+              nullable: true,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['history'] as _iqb2o93i.HistoryEndpoint).day(
+                    session,
+                    params['slug'],
+                    from: params['from'],
+                    to: params['to'],
+                    cameraId: params['cameraId'],
                   ),
         ),
       },

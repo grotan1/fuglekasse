@@ -7,21 +7,21 @@ import 'picture_store.dart';
 const picturePath = '/pictures';
 
 /// What visitors get to know about a snapshot, which must include its camera.
-Picture pictureOf(Session session, Snapshot snapshot) {
+Picture pictureOf(Session session, Snapshot snapshot) => Picture(
+  takenAt: snapshot.takenAt,
+  url: pictureAddress(session, snapshot, PictureSize.full),
+  thumbnailUrl: pictureAddress(session, snapshot, PictureSize.small),
+  isMotion: snapshot.motionEventId != null,
+  cameraName: snapshot.camera!.name,
+);
+
+/// Where visitors find the file with a snapshot.
+String pictureAddress(Session session, Snapshot snapshot, PictureSize size) {
   final web = session.serverpod.config.webServer!;
-  Uri address({bool thumbnail = false}) => Uri(
+  return Uri(
     scheme: web.publicScheme,
     host: web.publicHost,
     port: web.publicPort,
-    path:
-        '$picturePath/'
-        '${pictureFileName(snapshot.fileKey, thumbnail: thumbnail)}',
-  );
-  return Picture(
-    takenAt: snapshot.takenAt,
-    url: '${address()}',
-    thumbnailUrl: '${address(thumbnail: true)}',
-    isMotion: snapshot.motionEventId != null,
-    cameraName: snapshot.camera!.name,
-  );
+    path: '$picturePath/${pictureFileName(snapshot.fileKey, size)}',
+  ).toString();
 }

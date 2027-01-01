@@ -33,6 +33,8 @@ import 'package:fuglekasse_server/src/generated/birdhouses/box_status.dart'
     as _id5ukzqb;
 import 'package:fuglekasse_server/src/generated/birdhouses/stream_info.dart'
     as _iwu8w2ub;
+import 'package:fuglekasse_server/src/generated/history/day_history.dart'
+    as _i155m65v;
 import 'package:fuglekasse_server/src/generated/pictures/picture.dart'
     as _i2yryuc8;
 import 'package:fuglekasse_server/src/generated/settings/app_settings.dart'
@@ -186,6 +188,8 @@ class TestEndpoints {
 
   late final _StreamEndpoint stream;
 
+  late final _HistoryEndpoint history;
+
   late final _SnapshotEndpoint snapshot;
 }
 
@@ -213,6 +217,10 @@ class _InternalTestEndpoints extends TestEndpoints
       serializationManager,
     );
     stream = _StreamEndpoint(
+      endpoints,
+      serializationManager,
+    );
+    history = _HistoryEndpoint(
       endpoints,
       serializationManager,
     );
@@ -820,6 +828,56 @@ class _StreamEndpoint {
       _localTestStreamManager.outputStreamController,
     );
     return _localTestStreamManager.outputStreamController.stream;
+  }
+}
+
+class _HistoryEndpoint {
+  _HistoryEndpoint(
+    this._endpointDispatch,
+    this._serializationManager,
+  );
+
+  final _is.EndpointDispatch _endpointDispatch;
+
+  final _is.SerializationManager _serializationManager;
+
+  _ida.Future<_i155m65v.DayHistory?> day(
+    _ist.TestSessionBuilder sessionBuilder,
+    String slug, {
+    required DateTime from,
+    required DateTime to,
+    int? cameraId,
+  }) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'history',
+            method: 'day',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'history',
+          methodName: 'day',
+          parameters: _ist.testObjectToJson({
+            'slug': slug,
+            'from': from,
+            'to': to,
+            'cameraId': cameraId,
+          }),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<_i155m65v.DayHistory?>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
   }
 }
 

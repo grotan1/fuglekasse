@@ -7,7 +7,7 @@ import 'picture_store.dart';
 class PictureRoute extends Route {
   PictureRoute(this._store) : super(path: '/:file');
 
-  static final _fileName = RegExp(r'^([0-9a-f-]{36})(-small)?\.jpg$');
+  static final _fileName = RegExp(r'^([0-9a-f-]{36})(-medium|-small)?\.jpg$');
 
   final PictureStore _store;
 
@@ -27,7 +27,13 @@ class PictureRoute extends Route {
     );
     if (snapshot == null) return _notAvailable();
 
-    final picture = await _store.read(snapshot, thumbnail: name[2] != null);
+    final size = PictureSize.values.firstWhere(
+      (size) => size.ending == (name[2] ?? ''),
+    );
+    final picture =
+        await _store.read(snapshot, size: size) ??
+        // Older pictures were not saved in this size.
+        (size == PictureSize.medium ? await _store.read(snapshot) : null);
     if (picture == null) return _notAvailable();
     return Response.ok(
       body: Body.fromData(

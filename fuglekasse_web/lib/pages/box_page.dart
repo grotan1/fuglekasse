@@ -2,6 +2,7 @@ import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
 
 import '../api.dart';
+import '../components/day_view.dart';
 import '../components/gallery.dart';
 import '../components/live_view.dart';
 import '../components/loader.dart';
@@ -34,6 +35,7 @@ class _BoxPageState extends State<BoxPage> {
           if (box.area case final area?) p(classes: 'muted', [.text(area)]),
           LiveView(slug: component.slug, onGone: () => setState(() => _gone = true)),
           if (box.description case final description?) p([.text(description)]),
+          DayView(slug: component.slug),
           Gallery(slug: component.slug),
         ]);
       },

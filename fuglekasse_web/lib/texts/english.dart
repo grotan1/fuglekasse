@@ -143,6 +143,46 @@ class EnglishTexts extends Texts {
   String showPictureTaken(String when) => 'Show picture taken $when';
 
   @override
+  String get dayByDay => 'Day by day';
+  @override
+  String get day => 'Day';
+  @override
+  String get previousDay => 'The day before';
+  @override
+  String get nextDay => 'The day after';
+  @override
+  String get dayFailed => 'Could not get this day.';
+  @override
+  String get nothingSaved => 'Nothing is saved from this day.';
+  @override
+  String get noPicturesThisDay => 'No pictures are saved from this day.';
+  @override
+  String get playDay => 'Play the day';
+  @override
+  String get timeOfDay => 'Time of day';
+  @override
+  String get movementPerHour => 'Minutes with movement in each hour';
+  @override
+  String movementThisDay({required int minutes, required String from, required String to}) =>
+      'Something moved in ${minutes == 1 ? '1 minute' : '$minutes different minutes'}, most between $from and $to.';
+  @override
+  String get noMovementThisDay => 'Nothing moved this day.';
+  @override
+  String get movementNotWatched => 'This camera does not look for movement.';
+  @override
+  String get hour => 'Hour';
+  @override
+  String get minutesWithMovement => 'Minutes with movement';
+  @override
+  String shortMinutes(int minutes) => '$minutes min';
+  @override
+  String get unknownHour => 'No pictures';
+  @override
+  String get unknownHours => 'Gray hours have no pictures. The camera was probably off.';
+  @override
+  String get showAsTable => 'Show as a table';
+
+  @override
   String get signIn => 'Sign in';
   @override
   String get signInIntro => 'Only for the owner of the boxes. You do not need to sign in to watch.';

@@ -7,6 +7,8 @@
   --accent: light-dark(#2f6b4f, #7cc4a0);
   --border: light-dark(#dcd9cf, #38403b);
   --error: light-dark(#a3261b, #ff9d92);
+  /* Bars in charts. Stronger than the accent, to stand out from the gray. */
+  --bar: light-dark(#1e8053, #35a672);
 }
 
 * { box-sizing: border-box; }
@@ -216,6 +218,47 @@ button.tab[aria-pressed=true] { border-color: var(--accent); color: var(--accent
 }
 
 .badge.live { background: #b3261e; }
+
+/* A day as a time-lapse, with a chart of the movement beside it. */
+.day { margin: 2rem 0; }
+.day .pick, .day .pick div { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.day .pick div { flex-wrap: nowrap; }
+.day .pick button { padding: .5rem .75rem; }
+.day .pick input, .day .pick select { padding: .45rem .5rem; border: 1px solid var(--border); border-radius: .5rem; background: var(--surface); color: var(--text); font: inherit; }
+.day .parts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(22rem, 100%), 1fr)); gap: 1rem; margin: 1rem 0; }
+.day .parts.changing { opacity: .5; }
+.day .panel { margin: 0; }
+.lapse .player { margin: 0; }
+.lapse .message { padding: 0; }
+.seek { display: flex; align-items: center; gap: .75rem; margin-top: .5rem; }
+.seek .icon { flex: none; background: var(--accent); color: var(--background); }
+.seek input { flex: 1; min-width: 0; accent-color: var(--accent); }
+
+.chart { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .25rem .5rem; margin: 2.5rem 0 .75rem; color: var(--muted); font-size: .8rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.chart .scale { display: flex; flex-direction: column; justify-content: space-between; margin: -.4rem 0; text-align: right; }
+/* The lines at the top and in the middle. The one at the bottom is darker. */
+.chart .plot { display: flex; height: 9rem; border-bottom: 1px solid var(--muted); background: linear-gradient(var(--border), var(--border)) 0 0 / 100% 1px no-repeat, linear-gradient(var(--border), var(--border)) 0 50% / 100% 1px no-repeat; }
+.chart .plot > * { position: relative; flex: 1 1 0; min-width: 0; height: 100%; padding: 0; border-radius: 0; background: none; color: var(--text); }
+.chart .plot > [aria-current] { background: color-mix(in srgb, var(--accent) 18%, transparent); }
+.chart .plot > .unknown { background: var(--border); opacity: .6; }
+.chart .plot button:hover .bar, .chart .plot button:focus-visible .bar { filter: brightness(1.2); }
+.chart .plot button:focus-visible { outline-offset: -1px; }
+.chart .bar { position: absolute; bottom: 0; left: 50%; width: min(100% - 2px, 1.5rem); min-height: 2px; border-radius: 4px 4px 0 0; background: var(--bar); transform: translateX(-50%); }
+.chart .tip { position: absolute; z-index: 1; bottom: calc(100% + .25rem); left: 50%; display: none; padding: .4rem .6rem; border: 1px solid var(--border); border-radius: .4rem; background: var(--background); white-space: nowrap; pointer-events: none; transform: translateX(-50%); }
+.chart .tip strong { margin-right: .4rem; font-size: .95rem; }
+.chart .plot > :hover .tip, .chart .plot > :focus-visible .tip { display: block; }
+/* Kept inside the window at both ends. */
+.chart .plot > :nth-child(-n+4) .tip { left: 0; transform: none; }
+.chart .plot > :nth-last-child(-n+4) .tip { right: 0; left: auto; transform: none; }
+.chart .clock { display: flex; grid-column: 2; }
+.chart .clock span { flex: 1 1 0; width: 0; overflow: visible; white-space: nowrap; }
+.day details { font-size: .9rem; }
+.day summary { cursor: pointer; color: var(--muted); }
+.day table { width: 100%; margin-top: .5rem; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.day th, .day td { padding: .25rem 0; border-bottom: 1px solid var(--border); text-align: left; font-weight: normal; }
+.day thead th { font-weight: 600; }
+.day td { text-align: right; }
+.day thead th:last-child { text-align: right; }
 
 /* Not followed by the browser when pictures are added above what is seen. */
 .gallery { margin: 2rem 0; overflow-anchor: none; }

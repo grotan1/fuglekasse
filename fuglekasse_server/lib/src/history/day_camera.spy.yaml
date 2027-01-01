@@ -1,0 +1,5 @@
+### A camera that has something from a day.
+class: DayCamera
+fields:
+  id: int
+  name: String

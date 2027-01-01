@@ -20,5 +20,7 @@ birdhouse:
 stream:
   - open:
   - watchStatus:
+history:
+  - day:
 snapshot:
   - list:

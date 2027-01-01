@@ -1,0 +1,5 @@
+### One picture in a time-lapse.
+class: TimeLapseFrame
+fields:
+  takenAt: DateTime
+  url: String

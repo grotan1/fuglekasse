@@ -315,6 +315,16 @@ new email, the password is the one in `deploy/.env` again. Do not change
 `DATABASE_PASSWORD` or `CAMERA_PASSWORD_KEY` there: the database keeps the old one, and
 saved passwords for cameras and the mail server cannot be read with another key.
 
+## Look back at a day
+
+The page of each box has a part called **Day by day**. It plays the pictures of a day
+like a film, and shows in which hours something moved. Choose an hour in the chart to go
+to it. It works for all days that have pictures, also from before this was added.
+
+The film has at most one picture from every 5 minutes, so it is smoothest when pictures
+are taken that often. Of older days, only one picture per hour is kept unless you change
+that under **Settings**, and then the film is short.
+
 ## Get alerts by email
 
 The server can send an email when a camera has sent no video for 10 minutes, when it

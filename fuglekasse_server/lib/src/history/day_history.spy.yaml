@@ -1,0 +1,15 @@
+### What one camera saw during a day.
+class: DayHistory
+fields:
+  ### The cameras that have something from the day.
+  cameras: List<DayCamera>
+  ### The one that the rest is about. Null if there is nothing from the day.
+  cameraId: int?
+  ### How many minutes of each hour something moved, from the start of the day.
+  ### Null for an hour without pictures, when the camera was probably off. Hours
+  ### that have not come yet are left out.
+  hours: List<int?>
+  ### False if the camera did not look for movement.
+  watchedMovement: bool
+  ### Pictures for a time-lapse, the earliest first.
+  frames: List<TimeLapseFrame>

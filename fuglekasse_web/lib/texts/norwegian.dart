@@ -156,6 +156,46 @@ class NorwegianTexts extends Texts {
   String showPictureTaken(String when) => 'Vis bilde tatt $when';
 
   @override
+  String get dayByDay => 'Dag for dag';
+  @override
+  String get day => 'Dag';
+  @override
+  String get previousDay => 'Dagen før';
+  @override
+  String get nextDay => 'Dagen etter';
+  @override
+  String get dayFailed => 'Fikk ikke hentet denne dagen.';
+  @override
+  String get nothingSaved => 'Det er ikke lagret noe fra denne dagen.';
+  @override
+  String get noPicturesThisDay => 'Det er ikke lagret bilder fra denne dagen.';
+  @override
+  String get playDay => 'Spill av dagen';
+  @override
+  String get timeOfDay => 'Tidspunkt';
+  @override
+  String get movementPerHour => 'Minutter med bevegelse i hver time';
+  @override
+  String movementThisDay({required int minutes, required String from, required String to}) =>
+      'Noe beveget seg i ${minutes == 1 ? '1 minutt' : '$minutes ulike minutter'}, mest mellom $from og $to.';
+  @override
+  String get noMovementThisDay => 'Ingenting beveget seg denne dagen.';
+  @override
+  String get movementNotWatched => 'Dette kameraet ser ikke etter bevegelse.';
+  @override
+  String get hour => 'Time';
+  @override
+  String get minutesWithMovement => 'Minutter med bevegelse';
+  @override
+  String shortMinutes(int minutes) => '$minutes min';
+  @override
+  String get unknownHour => 'Ingen bilder';
+  @override
+  String get unknownHours => 'Grå timer har ingen bilder. Da var kameraet trolig av.';
+  @override
+  String get showAsTable => 'Vis som tabell';
+
+  @override
   String get signIn => 'Logg inn';
   @override
   String get signInIntro => 'Bare for den som eier kassene. Du trenger ikke logge inn for å se på.';

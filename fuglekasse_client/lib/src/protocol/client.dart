@@ -31,6 +31,8 @@ import 'package:fuglekasse_client/src/protocol/birdhouses/box_status.dart'
     as _irrlohtg;
 import 'package:fuglekasse_client/src/protocol/birdhouses/stream_info.dart'
     as _i5vm8qiu;
+import 'package:fuglekasse_client/src/protocol/history/day_history.dart'
+    as _iapwfyxp;
 import 'package:fuglekasse_client/src/protocol/pictures/picture.dart'
     as _ibo6nshf;
 import 'package:fuglekasse_client/src/protocol/settings/app_settings.dart'
@@ -291,6 +293,34 @@ class EndpointStream extends _isc.EndpointRef {
       );
 }
 
+/// Earlier days in a box, for visitors.
+/// {@category Endpoint}
+class EndpointHistory extends _isc.EndpointRef {
+  EndpointHistory(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'history';
+
+  /// What happened between [from] and [to], which are a day where the visitor
+  /// is. Without [cameraId], or if that camera has nothing from the day, the
+  /// first one that has is used. Null if the caller may not see the box.
+  _ida.Future<_iapwfyxp.DayHistory?> day(
+    String slug, {
+    required DateTime from,
+    required DateTime to,
+    int? cameraId,
+  }) => caller.callServerEndpoint<_iapwfyxp.DayHistory?>(
+    'history',
+    'day',
+    {
+      'slug': slug,
+      'from': from,
+      'to': to,
+      'cameraId': cameraId,
+    },
+  );
+}
+
 /// Still pictures for visitors.
 /// {@category Endpoint}
 class EndpointSnapshot extends _isc.EndpointRef {
@@ -374,6 +404,8 @@ class Client extends _isc.ServerpodClientShared {
 
   late final EndpointStream stream = EndpointStream(this);
 
+  late final EndpointHistory history = EndpointHistory(this);
+
   late final EndpointSnapshot snapshot = EndpointSnapshot(this);
 
   late final Modules modules = Modules(this);
@@ -385,6 +417,7 @@ class Client extends _isc.ServerpodClientShared {
     'admin': admin,
     'birdhouse': birdhouse,
     'stream': stream,
+    'history': history,
     'snapshot': snapshot,
   };
 

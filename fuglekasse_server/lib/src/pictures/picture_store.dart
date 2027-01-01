@@ -7,6 +7,22 @@ import 'package:serverpod/serverpod.dart';
 
 import '../generated/protocol.dart';
 
+/// The sizes each picture is saved in.
+enum PictureSize {
+  full(''),
+
+  /// For time-lapses, which show many pictures in a short time.
+  medium('-medium'),
+
+  /// For lists.
+  small('-small');
+
+  const PictureSize(this.ending);
+
+  /// What the file name has after the key.
+  final String ending;
+}
+
 /// Keeps the picture files on disk, one folder for each camera.
 ///
 /// The admin can choose a folder that also has other things in it, so only
@@ -17,7 +33,7 @@ class PictureStore {
 
   static final _cameraFolderName = RegExp(r'^\d+$');
   static final _pictureName = RegExp(
-    r'^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}(-small)?\.jpg$',
+    r'^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}(-medium|-small)?\.jpg$',
   );
 
   /// Used when the admin has not chosen a folder.
@@ -45,26 +61,27 @@ class PictureStore {
   Future<void> save(
     Snapshot snapshot, {
     required Uint8List picture,
+    required Uint8List medium,
     required Uint8List thumbnail,
   }) async {
     final folder = _folder;
     // Fails if the folder itself is missing. It is probably a disk that is not
     // mounted, and then the pictures must not end up somewhere else.
     await _cameraFolder(folder, snapshot.cameraId).create();
-    await _file(folder, snapshot).writeAsBytes(picture);
-    await _file(folder, snapshot, thumbnail: true).writeAsBytes(thumbnail);
+    await _file(folder, snapshot, PictureSize.full).writeAsBytes(picture);
+    await _file(folder, snapshot, PictureSize.medium).writeAsBytes(medium);
+    await _file(folder, snapshot, PictureSize.small).writeAsBytes(thumbnail);
   }
 
   /// The picture, or null if the file does not exist.
-  Future<Uint8List?> read(Snapshot snapshot, {bool thumbnail = false}) async {
+  Future<Uint8List?> read(
+    Snapshot snapshot, {
+    PictureSize size = PictureSize.full,
+  }) async {
     // The last look finds a picture that was moved in the meantime.
     for (final folder in [_folder, ?_movingFrom, _folder]) {
       try {
-        return await _file(
-          folder,
-          snapshot,
-          thumbnail: thumbnail,
-        ).readAsBytes();
+        return await _file(folder, snapshot, size).readAsBytes();
       } on PathNotFoundException {
         continue;
       }
@@ -74,8 +91,8 @@ class PictureStore {
 
   Future<void> delete(Snapshot snapshot) async {
     for (final folder in [?_movingFrom, _folder]) {
-      for (final thumbnail in [false, true]) {
-        await _deleteFile(_file(folder, snapshot, thumbnail: thumbnail));
+      for (final size in PictureSize.values) {
+        await _deleteFile(_file(folder, snapshot, size));
       }
     }
   }
@@ -225,12 +242,12 @@ class PictureStore {
 
   static File _file(
     String folder,
-    Snapshot snapshot, {
-    bool thumbnail = false,
-  }) => File(
+    Snapshot snapshot,
+    PictureSize size,
+  ) => File(
     p.join(
       _cameraFolder(folder, snapshot.cameraId).path,
-      pictureFileName(snapshot.fileKey, thumbnail: thumbnail),
+      pictureFileName(snapshot.fileKey, size),
     ),
   );
 
@@ -238,5 +255,5 @@ class PictureStore {
       Directory(p.join(folder, '$cameraId'));
 }
 
-String pictureFileName(UuidValue fileKey, {bool thumbnail = false}) =>
-    '$fileKey${thumbnail ? '-small' : ''}.jpg';
+String pictureFileName(UuidValue fileKey, PictureSize size) =>
+    '$fileKey${size.ending}.jpg';

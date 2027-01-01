@@ -173,7 +173,7 @@ Two jobs in Serverpod send alerts by email, through a mail server that the admin
 Not covered: if the server or the internet line is down, nothing can be sent. That needs something outside the house that checks the web page.
 
 ### Still pictures
-A Serverpod job runs `ffmpeg` against each online camera every 5 minutes and stores a full-size JPEG, a small thumbnail and a database row. These are also used for the box list, the "last seen" picture for offline boxes, and time-lapses later.
+A Serverpod job runs `ffmpeg` against each online camera every 5 minutes and stores a full-size JPEG, a medium one, a small thumbnail and a database row. These are also used for the box list, the "last seen" picture for offline boxes, and time-lapses later.
 
 Visitors see them below the live player, newest first:
 
@@ -190,6 +190,12 @@ The pictures are at most 1920 pixels wide.
 - Pictures from private boxes go through the same access check as the video.
 
 **Storage:** keep every picture for 14 days, then one per hour. The admin page has settings for this, for how long the hourly ones are kept and for how often pictures are taken, or whether only movement gives pictures. It also shows how much space the pictures use. With the Reolink, a picture was about 350 KB. Timed pictures then take about 100 MB per camera per day, and motion pictures at most 500 MB more.
+
+### Day by day
+The page of a box shows one day at a time for one camera: a time-lapse, and a chart of the minutes with movement in each hour. The browser says when the day starts and ends, since only it knows the visitor's time zone.
+
+- **Time-lapse:** the browser shows the still pictures one after another, at most one from every 5 minutes and 12 per second. No video is made, so the server needs no video encoder, earlier days work too, and the access check is the one for pictures. Each picture is also saved 960 pixels wide for this, which adds about a sixth to the space. Older pictures are sent in full size instead.
+- **Chart:** a minute counts if something moved at any time in it, so that short visits show. An hour without pictures is shown as unknown and not as quiet, since the camera was probably off.
 
 ### Motion detection
 A small detector per camera uses `ffmpeg` to look at two frames per second in low resolution, and measures how much of the picture changed since the previous one.
@@ -236,7 +242,7 @@ Alternative considered: Frigate can recognise that something is a bird, but it i
 | `snapshot` | `list` (newest N, optionally only motion, within a time, or before a picture) | Same rule |
 | `GET /pictures/<key>.jpg` | Web server route with the picture files | Same rule |
 | `account` | `signIn` | Everyone. There is no sign-up |
-| `motion` _(phase 5)_ | `listEvents` | Same rule |
+| `history` | `day` (pictures for a time-lapse, and movement per hour) | Same rule |
 | `admin` | `overview`, save and remove boxes and cameras (pausing is part of saving), `testCamera`, `testAlert` | Signed-in users with `Scope.admin` |
 | `POST /internal/mediamtx/auth` | Web server route, not an endpoint | Inside the cluster only |
 
@@ -392,7 +398,7 @@ docker compose -f deploy/compose.yaml down      # stop
 **Done when:** tests confirm that a stranger cannot reach a private box through the API, the snapshots or the stream.
 
 ### Phase 5: history
-- [ ] Daily time-lapse, and an activity chart per day from the motion events
+- [x] Daily time-lapse, and an activity chart per day from the motion events
 - [ ] Recording in MediaMTX with automatic deletion (its default is 1 day), and saved clips
 - [ ] Sightings: first egg, hatching, fledging
 - [ ] Optional: save a short video clip for each motion event

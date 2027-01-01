@@ -81,8 +81,8 @@ CameraProblem _problemIn(String log) {
   return CameraProblem.unreachable;
 }
 
-/// Makes a small version of a JPEG picture.
-Future<Uint8List> shrinkJpeg(Uint8List jpeg, {int width = 320}) async {
+/// Makes a smaller version of a JPEG picture, unless it is that small already.
+Future<Uint8List> shrinkJpeg(Uint8List jpeg, {required int width}) async {
   final process = await Process.start('ffmpeg', [
     '-hide_banner',
     '-loglevel',
@@ -92,7 +92,7 @@ Future<Uint8List> shrinkJpeg(Uint8List jpeg, {int width = 320}) async {
     '-i',
     'pipe:0',
     '-vf',
-    'scale=$width:-2',
+    "scale='min($width,iw)':-2",
     '-q:v',
     '5',
     '-f',
