@@ -46,6 +46,8 @@ class EnglishTexts extends Texts {
   @override
   String get allRightsReserved => 'All rights reserved';
   @override
+  String get sourceCode => 'Source code on GitHub';
+  @override
   String madeBy(String name) => 'Developed with ❤️ by $name';
 
   @override

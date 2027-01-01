@@ -78,6 +78,7 @@ abstract class Texts {
   String get noSuchPage;
   String get toTheBoxes;
   String get allRightsReserved;
+  String get sourceCode;
   String madeBy(String name);
 
   // The list of boxes

@@ -59,6 +59,8 @@ class NorwegianTexts extends Texts {
   @override
   String get allRightsReserved => 'Alle rettigheter forbeholdt';
   @override
+  String get sourceCode => 'Kildekode på GitHub';
+  @override
   String madeBy(String name) => 'Utviklet med ❤️ av $name';
 
   @override

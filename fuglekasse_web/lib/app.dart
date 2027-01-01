@@ -49,7 +49,10 @@ class _Pages extends StatelessComponent {
                 p([.text('© ${DateTime.now().year} Fuglekasse - ${texts.allRightsReserved}')]),
                 p([.text(texts.madeBy('Geir Rune Grøtan'))]),
               ]),
-              Link(to: '/admin', child: .text(texts.manage)),
+              div(classes: 'links', [
+                a(href: 'https://github.com/grotan1/fuglekasse', [.text(texts.sourceCode)]),
+                Link(to: '/admin', child: .text(texts.manage)),
+              ]),
             ]),
           ]),
           routes: [
