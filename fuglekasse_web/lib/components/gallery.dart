@@ -67,6 +67,11 @@ class _GalleryState extends State<Gallery> {
   int? _open;
   late final Timer _refresh;
 
+  final _sectionKey = GlobalNodeKey<web.HTMLElement>();
+
+  /// The lowest height in pixels after another choice, see [_heightToStay].
+  double? _minHeight;
+
   /// Goes up with each load, so that a slow answer to an earlier choice does
   /// not replace a newer one.
   var _loads = 0;
@@ -115,9 +120,20 @@ class _GalleryState extends State<Gallery> {
     _changing = false;
   }
 
+  /// How tall this must be for the page to stay where it is when there are fewer
+  /// pictures. The browser scrolls up if the page ends above the window's edge.
+  double? _heightToStay() {
+    final section = _sectionKey.currentNode;
+    if (section == null || web.window.scrollY <= 0) return null;
+    final others = web.document.documentElement!.scrollHeight - section.offsetHeight;
+    return web.window.scrollY + web.window.innerHeight - others;
+  }
+
   void _choose(_Choice choice) {
     BrowserStorage.save(_choiceName, choice.name);
+    final minHeight = _heightToStay();
     setState(() {
+      _minHeight = minHeight;
       _choice = choice;
       if (_pictures?.isEmpty ?? false) _pictures = null;
       _changing = true;
@@ -136,7 +152,7 @@ class _GalleryState extends State<Gallery> {
   Component build(BuildContext context) {
     final texts = context.texts;
     final pictures = _pictures;
-    return section(classes: 'gallery', [
+    return section(key: _sectionKey, classes: 'gallery', styles: Styles(minHeight: _minHeight?.px), [
       div(classes: 'row', [
         h2([.text(texts.pictures)]),
         div(classes: 'choices', [

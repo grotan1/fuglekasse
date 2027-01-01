@@ -217,9 +217,8 @@ button.tab[aria-pressed=true] { border-color: var(--accent); color: var(--accent
 
 .badge.live { background: #b3261e; }
 
-/* At least as tall as the window, and not followed by the browser when pictures
-   change place. Otherwise the page jumps when a shorter list is chosen. */
-.gallery { min-height: 100vh; margin: 2rem 0; overflow-anchor: none; }
+/* Not followed by the browser when pictures are added above what is seen. */
+.gallery { margin: 2rem 0; overflow-anchor: none; }
 
 .thumbnails {
   display: grid;
