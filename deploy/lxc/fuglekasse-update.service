@@ -1,0 +1,12 @@
+# Gets a new version of Fuglekasse, if there is one. Installed by lxc.sh.
+[Unit]
+Description=Fuglekasse: automatic update
+Wants=network-online.target
+After=network-online.target postgresql.service
+
+[Service]
+Type=oneshot
+Environment=HOME=/root LANG=C.UTF-8
+# Signing in to the database is not worth a line each time.
+LogFilterPatterns=~pam_unix
+ExecStart=/opt/fuglekasse/manage.sh auto-update

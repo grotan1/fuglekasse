@@ -93,12 +93,25 @@ write_services() {
     BIND="$(setting LISTEN "$settings")" \
     WEB=127.0.0.1:8092 API=127.0.0.1:8090 VIDEO=127.0.0.1:8888 \
     ALLOWED="$(setting PROXIES "$settings" | tr , ' ')"
-  install -m 644 current/app/lxc/deploy/lxc/*.service /etc/systemd/system/
+  install -m 644 current/app/lxc/deploy/lxc/*.{service,timer} /etc/systemd/system/
   systemctl daemon-reload
+}
+
+# Installs from before these were settings have updates from Debian, and no others.
+choose_updates() {
+  local debian=1
+  [[ $(setting UPDATE_DEBIAN "$settings") != no ]] || debian=0
+  printf "APT::Periodic::%s \"$debian\";\n" Update-Package-Lists Unattended-Upgrade >/etc/apt/apt.conf.d/20auto-upgrades
+  if [[ $(setting UPDATE_FUGLEKASSE "$settings") == yes ]]; then
+    systemctl enable --quiet --now fuglekasse-update.timer
+  else
+    systemctl disable --quiet --now fuglekasse-update.timer
+  fi
 }
 
 start_all() {
   write_services
+  choose_updates
   systemctl enable --quiet "${services[@]}"
   systemctl restart "${services[@]}" || return
   local tries=0
@@ -109,9 +122,10 @@ start_all() {
   systemctl is-active --quiet "${services[@]}"
 }
 
-# They do not start with the container either, until they are started again.
+# They do not start with the container either, until they are started again. An
+# automatic update would start them.
 stop_all() {
-  systemctl disable --quiet --now "${services[@]}"
+  systemctl disable --quiet --now fuglekasse-update.timer "${services[@]}"
 }
 
 stop_server() {
@@ -123,14 +137,16 @@ last_lines() {
 }
 
 status() {
-  systemctl list-units --all --no-pager --no-legend --plain 'fuglekasse-*' 'postgresql@*'
+  # The automatic update only runs at night, and is shown if it runs now or has failed.
+  systemctl list-units --all --no-pager --no-legend --plain 'fuglekasse-*' 'postgresql@*' |
+    grep -v '^fuglekasse-update\.service .* inactive '
 }
 
 logs() {
   local units=() name
   for name in "${@:-fuglekasse}"; do
     case $name in
-      gateway | server | mediamtx) units+=(-u "fuglekasse-$name") ;;
+      gateway | server | mediamtx | update) units+=(-u "fuglekasse-$name") ;;
       postgres) units+=(-u 'postgresql@*') ;;
       *) units+=(-u 'fuglekasse-*') ;;
     esac
@@ -159,14 +175,20 @@ unpack() {
   rm -r "$work"
 }
 
+# It can come from a session on the host, and skopeo warns if the folder is not here.
+unset XDG_RUNTIME_DIR
+
+# The checksum of a version, which says whether it is the one that is used.
+find_version() {
+  skopeo inspect --format '{{.Digest}}' "docker://$image:$1"
+}
+
 # Gets the same image as Docker does, and takes out what is needed here.
 get_version() {
   local digest name mediamtx old folder
   echo "Getting version $1"
-  # It can come from a session on the host, and skopeo warns if the folder is not here.
-  unset XDG_RUNTIME_DIR
   mkdir -p versions
-  digest=$(skopeo inspect --format '{{.Digest}}' "docker://$image:$1") ||
+  digest=$(find_version "$1") ||
     fail "Could not find version $1. Nothing was changed."
   name=versions/${digest:7:12}
   if [[ ! -d $name ]]; then
@@ -190,6 +212,41 @@ get_version() {
   for folder in versions/*; do
     [[ $folder == "$name" || $folder == "$old" ]] || rm -r "$folder"
   done
+}
+
+# Runs every night, if that is chosen. Nothing is stopped when there is no new version.
+auto_update() {
+  local version digest name old backups folder
+  version=$(setting VERSION "$settings")
+  version=${version:-latest}
+  digest=$(find_version "$version") || fail "Could not look for a new version."
+  name=versions/${digest:7:12}
+  old=$(readlink current)
+  if [[ $name == "$old" ]]; then
+    echo "There is nothing newer than what is used ($version)."
+    return
+  fi
+  if [[ -f deploy/refused && $(<deploy/refused) == "$name" ]]; then
+    echo "The newest version did not start last time, so it is not tried again. Waiting for the next."
+    return
+  fi
+
+  ./manage.sh backup backups/automatic
+  backups=(backups/automatic/*)
+  # The newest seven are kept.
+  for folder in "${backups[@]}"; do
+    ((${#backups[@]} > 7)) || break
+    rm -r "$folder"
+    backups=("${backups[@]:1}")
+  done
+  ! ./manage.sh update "$version" || return 0
+
+  [[ $(readlink current) != "$old" ]] || fail "The new version could not be fetched. Nothing was changed."
+  echo "The new version does not work. Going back to the one before, and to the backup."
+  echo "$name" >deploy/refused
+  ln -sfn "$old" current
+  ./manage.sh restore "${backups[-1]}" <<<yes || fail "The version before did not start either."
+  fail "The new version did not start, so the one before is used. The reason is further up."
 }
 
 # The rest is for installing.
@@ -234,6 +291,15 @@ END
   [[ -n ${ADMIN_EMAIL:-} ]] || echo
   ask ADMIN_EMAIL "Your email, to sign in to the admin page with" "" \
     "^[^[:space:]@'\"\$\\]+@[^[:space:]@'\"\$\\]+$" "That is not an email address"
+  [[ -n ${UPDATE_DEBIAN:-} && -n ${UPDATE_FUGLEKASSE:-} ]] || cat <<'END'
+
+The container can look for updates every day, and install them by itself:
+  Debian:      security updates and other fixes for the system and the database
+  Fuglekasse:  new versions, at night. The video is gone for a few seconds. It makes a
+               backup first, and goes back if the new version does not start
+END
+  ask UPDATE_DEBIAN "Update Debian automatically, yes or no" yes '^(yes|no)$' "Write yes or no"
+  ask UPDATE_FUGLEKASSE "Update Fuglekasse automatically, yes or no" yes '^(yes|no)$' "Write yes or no"
 }
 
 # ---- On a Proxmox host ----
@@ -332,14 +398,14 @@ END
   # nesting lets the services inside be shut off from each other. The memory is a limit,
   # and is not taken from the host before it is used.
   pct create "$id" "$templates:vztmpl/$template" \
-    --hostname fuglekasse --unprivileged 1 --features nesting=1 --onboot 1 \
+    --hostname fuglekasse --unprivileged 1 --features nesting=1 --onboot 1 --timezone host \
     --cores $((cores < 4 ? cores : 4)) --memory 4096 --swap 512 --rootfs "$storage:$disk" \
     --net0 "name=eth0,bridge=$bridge,ip=$address${router:+,gw=$router}" "${options[@]}"
   pct start "$id"
   pct push "$id" "$0" /root/lxc.sh --perms 755
   # The answers are saved in there at once, so that it can go on if something stops it.
   pct exec "$id" -- env WEB_HOST="$WEB_HOST" PROXIES="$PROXIES" ADMIN_EMAIL="$ADMIN_EMAIL" \
-    VERSION="${VERSION:-}" bash /root/lxc.sh ||
+    UPDATE_DEBIAN="$UPDATE_DEBIAN" UPDATE_FUGLEKASSE="$UPDATE_FUGLEKASSE" VERSION="${VERSION:-}" bash /root/lxc.sh ||
     fail "
 It stopped. Fix what is wrong, and go on with
   pct exec $id -- bash /root/lxc.sh
@@ -350,6 +416,9 @@ or start over by removing the container first:
 From this host, use it with
   pct exec $id -- $home/manage.sh status
 or go into the container with: pct enter $id
+
+The container has no root password, so the Console in the Proxmox web page does not let
+you in. If you want to use that, run passwd in the container first.
 END
 }
 
@@ -372,6 +441,8 @@ make_settings() {
         MEDIAMTX_PASSWORD EMAIL_PEPPER JWT_KEY JWT_PEPPER; do
         echo "$name=$(random 32)"
       done
+      echo "UPDATE_DEBIAN=$UPDATE_DEBIAN"
+      echo "UPDATE_FUGLEKASSE=$UPDATE_FUGLEKASSE"
       echo "VERSION=${VERSION:-latest}"
     } >deploy/.env.new
   )
@@ -408,8 +479,6 @@ install_here() {
   apt-get install -y -qq --no-install-recommends postgresql-common >/dev/null
   apt-get install -y -qq --no-install-recommends ca-certificates curl haproxy postgresql skopeo \
     unattended-upgrades >/dev/null
-  # Security updates install themselves.
-  printf 'APT::Periodic::%s "1";\n' Update-Package-Lists Unattended-Upgrade >/etc/apt/apt.conf.d/20auto-upgrades
   # Ours is another service.
   systemctl disable --quiet --now haproxy
   mkdir -p /etc/systemd/journald.conf.d

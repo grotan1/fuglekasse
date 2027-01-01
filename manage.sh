@@ -190,6 +190,8 @@ case $command in
     exit
     ;;
   start | stop | restart | status | logs | update | backup | restore) ;;
+  # Only for the timer in an LXC container.
+  auto-update) [[ -L current ]] || fail "This is not for Docker." ;;
   *)
     usage >&2
     exit 1
@@ -207,5 +209,6 @@ case $command in
     stop_all
     start
     ;;
+  auto-update) auto_update ;;
   *) "$command" "$@" ;;
 esac

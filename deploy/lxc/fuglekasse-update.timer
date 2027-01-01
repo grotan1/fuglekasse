@@ -1,0 +1,13 @@
+# Only on with UPDATE_FUGLEKASSE=yes in deploy/.env. Installed by lxc.sh.
+[Unit]
+Description=Fuglekasse: automatic update every night
+
+[Timer]
+OnCalendar=*-*-* 03:00
+# So that not everyone asks at the same time.
+RandomizedDelaySec=1h
+# Also if the machine was off at that time.
+Persistent=true
+
+[Install]
+WantedBy=timers.target

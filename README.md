@@ -183,6 +183,8 @@ tested on version 9.
    | Address that visitors open | The address from 1, without `https://` | `fuglekasse.example.com` |
    | IP address of your reverse proxy | The IP address of the machine it runs on. With two or more, as in an HA setup, write the address of each, but not one that they share | `192.168.1.11,192.168.1.12` |
    | Your email | What you sign in to the admin page with. Nothing is sent to it | `you@example.com` |
+   | Update Debian automatically | See [Automatic updates](#automatic-updates) | `yes` |
+   | Update Fuglekasse automatically | See [Automatic updates](#automatic-updates) | `yes` |
 
 4. After a minute or two it shows where your reverse proxy should send visitors, and the
    password for the admin page. Go on with [step 5](#5-set-up-https) above. The proxy
@@ -196,18 +198,50 @@ container needs the option *Nesting*.
 
 ### Use it
 
-Go into the container with `pct enter 105`. The rest of this page works there too,
-with these differences:
+Go into the container with `pct enter 105` in the shell of the Proxmox host. The rest of
+this page works there too, with these differences:
 
 | In Docker | In the LXC container |
 |---|---|
 | The folder with `manage.sh` | `/opt/fuglekasse` |
 | `git pull` before an update | Not needed. `./manage.sh update` gets everything |
 | Pictures are in `/bilder` | Pictures are in `/srv/fuglekasse` |
-| Weekly versions bring security updates | They also do here, but only for Fuglekasse. Debian's own install themselves every day |
+| Weekly versions bring security updates | They also do here, but only for Fuglekasse. The database and the gateway get theirs from Debian |
 
 `./manage.sh stop` keeps it stopped after a restart of the container too, until you run
 `./manage.sh start`.
+
+The container has no root password, so the **Console** in the Proxmox web page does not
+let you in. To use that, run `passwd` in the container once and choose a password. SSH
+still needs a key. The password for the admin page is another one, in `deploy/.env`.
+
+### Automatic updates
+
+The script asks about two kinds. Both look for updates every day:
+
+| Setting in `deploy/.env` | Updates |
+|---|---|
+| `UPDATE_DEBIAN` | Debian with the database and the gateway: security updates and other fixes, but never a new main version of Debian |
+| `UPDATE_FUGLEKASSE` | Fuglekasse, between 3 and 4 at night |
+
+To change your mind, write `yes` or `no` there and run `./manage.sh start`. A container
+from before version 0.12.0 does not have these lines. It updates Debian but not
+Fuglekasse, until you add them.
+
+When there is a new version of Fuglekasse, it makes a backup in `backups/automatic`,
+where the newest seven are kept, and then updates. The video is gone for a few seconds.
+If the new version does not start, it goes back to the one before and to that backup,
+and waits for the next version. Nothing is stopped on nights without a new version.
+
+It follows the version that was chosen last, which is `latest` unless you chose another.
+With a certain release, such as `0.12.0`, there is never anything new.
+`./manage.sh stop` also turns it off, until you run `./manage.sh start`.
+
+`./manage.sh logs update` shows what it has done. To run it now:
+
+```bash
+systemctl start fuglekasse-update
+```
 
 ### Pictures in a folder on the host
 
