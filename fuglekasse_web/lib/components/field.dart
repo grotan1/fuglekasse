@@ -12,6 +12,7 @@ class Field extends StatelessComponent {
     this.placeholder,
     this.autocomplete = 'off',
     this.required = false,
+    this.secret = false,
     super.key,
   });
 
@@ -24,18 +25,29 @@ class Field extends StatelessComponent {
   final String autocomplete;
   final bool required;
 
+  /// Hides what is written, for a password that isn't the visitor's own.
+  ///
+  /// Browsers take a password field for a sign-in: Safari on iPhone and iPad
+  /// offers a strong password instead of the keyboard, whatever [autocomplete]
+  /// says, and others fill in the admin's own password. So this is a text field
+  /// that the style sheet hides once something is written in it.
+  final bool secret;
+
   @override
   Component build(BuildContext context) {
     return label(classes: 'field', [
       span([.text(name)]),
       input<String>(
         type: type,
+        classes: secret ? 'secret' : null,
         value: value,
         onInput: onInput,
         attributes: {
           'autocomplete': autocomplete,
-          'placeholder': ?placeholder,
+          // The style sheet sees that a secret field is empty by its placeholder.
+          'placeholder': ?(placeholder ?? (secret ? ' ' : null)),
           if (required) 'required': '',
+          if (secret) ...{'autocorrect': 'off', 'autocapitalize': 'none', 'spellcheck': 'false'},
         },
       ),
       if (hint case final hint?) small(classes: 'muted', [.text(hint)]),

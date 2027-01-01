@@ -174,9 +174,7 @@ class _CameraFormState extends State<CameraForm> {
             Field(name: 'Brukernavn', value: _username, onInput: (value) => _username = value),
             Field(
               name: 'Passord',
-              type: InputType.password,
-              // Stops the browser from filling in the admin's own password.
-              autocomplete: 'new-password',
+              secret: true,
               hint: camera?.hasPassword ?? false ? 'Passordet er lagret. La feltet stå tomt for å beholde det.' : null,
               value: _password,
               onInput: (value) => _password = value,

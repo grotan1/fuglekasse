@@ -98,6 +98,8 @@ form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
   color: var(--text);
   font: inherit;
 }
+/* A password that isn't the visitor's own. Hidden only when something is written, see Field.secret. */
+.field .secret:not(:placeholder-shown) { -webkit-text-security: disc; }
 
 .check { display: flex; gap: .5rem; align-items: baseline; }
 .check small { display: block; }
