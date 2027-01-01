@@ -5,6 +5,7 @@
 # - hls.js, which is a copy in fuglekasse_web/web/js
 # - jaspr_cli in the Dockerfile, which should have the version of jaspr
 # - the Dart version in workflows/image.yaml, which should be that of the Dockerfile
+# - the limit for Dart in pubspec.yaml, which must allow the one in the Dockerfile
 version: 2
 updates:
   - package-ecosystem: pub

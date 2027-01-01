@@ -2,7 +2,10 @@ name: _
 publish_to: none
 
 environment:
-  sdk: '^3.12.2'
+  # Jaspr 0.23 does not work with Dart 3.14. Without this limit, Dependabot
+  # suggests a beta of Jaspr together with every other update. Raise it when
+  # there is a finished Jaspr that works with a newer Dart.
+  sdk: '>=3.12.2 <3.14.0'
 
 workspace:
   - fuglekasse_client

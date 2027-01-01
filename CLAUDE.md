@@ -59,6 +59,7 @@ making something new.
 - The tests start with an empty database. Try a migration on a copy with data too.
 - `postgres` stays below 3.9 until Serverpod works with it, and PostgreSQL stays at 17
   until there is a way to move the databases that are in use.
+- Dart stays below 3.14 until there is a finished Jaspr that works with it.
 
 ## Before a commit
 
