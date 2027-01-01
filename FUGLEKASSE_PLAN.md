@@ -256,7 +256,7 @@ Local development needs no camera: `ffmpeg` loops a test video into a local Medi
 
 ## 8. Hosting
 
-Production runs in the k3s cluster, or in Docker as described in `README.md`. Both use one address: `/` is the web app, `/api/` and `/v1/websocket` the API, and `/video/` is MediaMTX. In Docker, a small HAProxy container (`deploy/gateway.cfg`) does this. It also limits requests per visitor and adds security headers, so k3s needs the same, either from Traefik or by running the gateway there too.
+Production runs in the k3s cluster, in Docker, or in an LXC container on Proxmox without Docker. `README.md` describes the last two. All use one address: `/` is the web app, `/api/` and `/v1/websocket` the API, and `/video/` is MediaMTX. In Docker and LXC, HAProxy (`deploy/gateway.cfg`) does this. It also limits requests per visitor and adds security headers, so k3s needs the same, either from Traefik or by running the gateway there too.
 
 | Workload | Kind | Notes |
 |---|---|---|
@@ -266,6 +266,7 @@ Production runs in the k3s cluster, or in Docker as described in `README.md`. Bo
 | Snapshots, and recordings later | Persistent volume, mounted at `/bilder` or another path chosen on the admin page | Recordings need about 21.6 GB per camera per day |
 
 - **Images:** GitHub Actions runs the tests, builds the Serverpod image and pushes it to GitHub's registry. `dev` is for daily work and `main` for releases, see "Versions" in `README.md`. `latest` is built again every week, with a release page that says what Debian has fixed. `ffmpeg` is built from Debian's source with only what is needed (`tool/build_ffmpeg.sh`), so a new use of `ffmpeg` may need a new part there. The image is public, so the cluster needs no pull secret. Images must match the CPU type of the nodes (amd64 or arm64).
+- **LXC:** `lxc.sh` makes the container and installs everything as systemd services (`deploy/lxc/`). Docker in LXC was left out, since Proxmox advises against it and updates can break it. The program and `ffmpeg` are taken out of the same image as Docker uses, and MediaMTX out of its own, so there is only one thing to build and test. PostgreSQL and HAProxy come from Debian. `manage.sh` does the same in both, and reads `lxc.sh` for what differs. The image has the scripts and the settings too, so an update brings all of it.
 - **Secrets:** never in git as plain Kubernetes Secrets, since those are only base64-encoded. Create them by hand in the cluster, or use SOPS or Sealed Secrets.
 - **Node restarts:** with one replica, video stops for a short time while a pod moves. The player reconnects by itself. k3s's default `local-path` storage ties a pod to one node, so moving it needs shared storage such as Longhorn or NFS.
 - **Bandwidth:** all video leaves through the node that Traefik runs on, so that node needs a wired network connection.
@@ -277,7 +278,7 @@ Production runs in the k3s cluster, or in Docker as described in `README.md`. Bo
 | 443 TCP | Web, API and video | Yes |
 | 80 TCP | Certificates and redirect | Yes |
 | 8189 UDP | Incoming video from boxes elsewhere | Only if there are such boxes. Does **not** go through Traefik |
-| 8080 | The gateway in Docker, only for the reverse proxies | **No** |
+| 8080 | The gateway in Docker and LXC, only for the reverse proxies | **No** |
 | 8554, 8888 | RTSP and direct HLS in MediaMTX | **No** |
 | 5432, 9997, Serverpod Insights | Database, MediaMTX API, admin | **No** |
 

@@ -1,0 +1,23 @@
+# Gets video from the cameras and sends it to viewers. Installed by lxc.sh.
+[Unit]
+Description=Fuglekasse: video
+Wants=network-online.target
+After=network-online.target
+StartLimitIntervalSec=0
+
+[Service]
+DynamicUser=yes
+EnvironmentFile=/opt/fuglekasse/deploy/mediamtx.env
+ExecStart=/opt/fuglekasse/current/mediamtx /opt/fuglekasse/current/app/lxc/deploy/mediamtx.yml
+Restart=always
+RestartSec=2
+LimitNOFILE=65536
+CapabilityBoundingSet=
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+
+[Install]
+WantedBy=multi-user.target

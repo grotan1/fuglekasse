@@ -27,7 +27,7 @@ import 'src/web_config_route.dart';
 /// The starting point of the Serverpod server.
 void run(List<String> args) async {
   final pod = generated.Serverpod(args);
-  if (pod.runMode == ServerpodRunMode.development) {
+  if (pod.runMode == ServerpodRunMode.development || onlyThisMachine) {
     IOOverrides.global = OnlyThisMachine();
   }
 

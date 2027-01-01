@@ -1,0 +1,29 @@
+# The web app, the admin page and the API. Installed by lxc.sh.
+[Unit]
+Description=Fuglekasse: web app and API
+Wants=network-online.target
+After=network-online.target postgresql.service fuglekasse-mediamtx.service
+StartLimitIntervalSec=0
+
+[Service]
+User=fuglekasse
+WorkingDirectory=/opt/fuglekasse/current/app
+# Our own ffmpeg comes first.
+Environment=PATH=/opt/fuglekasse/current/usr/bin:/usr/bin:/bin
+EnvironmentFile=/opt/fuglekasse/deploy/server.env
+ExecStart=/opt/fuglekasse/current/app/bin/main
+Restart=always
+RestartSec=2
+LimitNOFILE=65536
+# If the memory runs out, the database should be the last to go.
+OOMScoreAdjust=500
+CapabilityBoundingSet=
+NoNewPrivileges=yes
+# The admin can choose any folder for the pictures, so only the system is closed.
+ProtectSystem=full
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+
+[Install]
+WantedBy=multi-user.target

@@ -19,9 +19,10 @@ The birds in these pictures are drawn, and play as video from test cameras.
 
 ## How it works
 
-It runs as four containers:
+It runs as four containers in Docker, or as four services in one
+[LXC container on Proxmox](#install-on-proxmox-without-docker):
 
-| Container | Does |
+| Part | Does |
 |---|---|
 | `haproxy` | The gateway, a reverse proxy that is included. Puts everything behind one address, and limits how much each visitor can ask for |
 | `ghcr.io/grotan1/fuglekasse` | The web app, the admin page and the API |
@@ -38,12 +39,15 @@ Visitor ── HTTPS ──> your reverse proxy ── HTTP ──> gateway ─�
 
 - **Your reverse proxy** is not included. It has the domain name and the certificate,
   and can run on the same machine or on others. Step 5 shows how to set it up.
-- **The gateway** is included and needs no setup. It is the only container that can be
+- **The gateway** is included and needs no setup. It is the only part that can be
   reached from outside, and it only answers your reverse proxy.
 
 See [FUGLEKASSE_PLAN.md](FUGLEKASSE_PLAN.md) for the design and what comes next.
 
-## Install
+## Install with Docker
+
+To run it on Proxmox without Docker, go to
+[Install on Proxmox](#install-on-proxmox-without-docker).
 
 ### 1. Check that you have what you need
 
@@ -151,6 +155,82 @@ grep ADMIN_ deploy/.env
 
 The video is on the web page after a few seconds.
 
+## Install on Proxmox, without Docker
+
+[lxc.sh](lxc.sh) makes an unprivileged LXC container with Debian 13, and installs
+everything in it as ordinary services. It needs Proxmox VE on an amd64 processor, and is
+tested on version 9.
+
+1. Choose an address for visitors, as in [step 2](#2-choose-an-address) above.
+2. Open the shell of the Proxmox host as root, and run:
+
+   ```bash
+   wget https://raw.githubusercontent.com/grotan1/fuglekasse/main/lxc.sh
+   bash lxc.sh
+   ```
+
+3. Answer the questions. Nothing is made before all of them are answered.
+
+   | Question | What to answer | For example |
+   |---|---|---|
+   | Number of the container | Press Enter for the next free one | `105` |
+   | Storage for its disk | One of the storages in Proxmox | `local-lvm` |
+   | Size of its disk in GB | 20 is enough for most, if the pictures are kept there too | `20` |
+   | Folder on this host for the pictures | Press Enter to keep them on the container's own disk, or see below | `/tank/fuglekasse` |
+   | Network bridge | The one that can reach the cameras | `vmbr0` |
+   | IP address of the container | A free address with the size of the network, or `dhcp` | `192.168.1.50/24` |
+   | IP address of your router | Only asked with a fixed address | `192.168.1.1` |
+   | Address that visitors open | The address from 1, without `https://` | `fuglekasse.example.com` |
+   | IP address of your reverse proxy | The address it connects from. Several with commas between them | `192.168.1.11` |
+   | Your email | What you sign in to the admin page with. Nothing is sent to it | `you@example.com` |
+
+4. After a minute or two it shows where your reverse proxy should send visitors, and the
+   password for the admin page. Go on with [step 5](#5-set-up-https) above. The proxy
+   runs on another machine now, so use the address of the container there and not
+   `127.0.0.1`.
+
+If it stops on the way, it shows the command that goes on from there.
+
+In a Debian 13 container that you already have, run the same script inside it. The
+container needs the option *Nesting*.
+
+### Use it
+
+Go into the container with `pct enter 105`. The rest of this page works there too,
+with these differences:
+
+| In Docker | In the LXC container |
+|---|---|
+| The folder with `manage.sh` | `/opt/fuglekasse` |
+| `git pull` before an update | Not needed. `./manage.sh update` gets everything |
+| Pictures are in `/bilder` | Pictures are in `/srv/fuglekasse` |
+| Weekly versions bring security updates | They also do here, but only for Fuglekasse. Debian's own install themselves every day |
+
+`./manage.sh stop` keeps it stopped after a restart of the container too, until you run
+`./manage.sh start`.
+
+### Pictures in a folder on the host
+
+The script makes the folder if it does not exist. One that exists must belong to user
+101000, which is user 1000 in the container:
+
+```bash
+chown 101000:101000 /tank/fuglekasse
+```
+
+Proxmox does not include this folder when it backs up the container, so back it up
+yourself. Pictures on the container's own disk are included.
+
+### Move from Docker to LXC
+
+1. Run `./manage.sh backup` in the Docker install, and then `./manage.sh stop`.
+2. Install in LXC as above.
+3. Copy the backup to `/opt/fuglekasse/backups/` in the container, and the pictures to
+   its picture folder. They must belong to user 1000 there.
+4. Copy the line `CAMERA_PASSWORD_KEY` from the file `env` in the backup to
+   `/opt/fuglekasse/deploy/.env`, in place of the one there.
+5. Run `./manage.sh restore backups/NAME` in `/opt/fuglekasse`.
+
 ## Everyday use
 
 | Command | Does |
@@ -164,13 +244,16 @@ The video is on the web page after a few seconds.
 | `./manage.sh backup` | Saves the database and the settings |
 | `./manage.sh restore FOLDER` | Goes back to a backup |
 
-The containers start by themselves when the machine does, unless you stopped
-them. To change an address or the admin login, change it in `deploy/.env` and run
+It starts by itself when the machine does, unless you stopped
+it. To change an address or the admin login, change it in `deploy/.env` and run
 `./manage.sh start`. Do not change `DATABASE_PASSWORD` or `CAMERA_PASSWORD_KEY`
 there: the database keeps the old one, and saved camera passwords cannot be read
 with another key.
 
 ## Where pictures are stored
+
+This is for Docker. For LXC, see
+[Pictures in a folder on the host](#pictures-in-a-folder-on-the-host).
 
 The server stores pictures in `/bilder` inside the container, and
 [compose.container.yaml](deploy/compose.container.yaml) mounts `PICTURE_FOLDER`
@@ -280,7 +363,7 @@ cp backups/2026-12-31-120000/env deploy/.env
   first proxy was on this machine, also change `LISTEN` from `127.0.0.1:8080` to
   `0.0.0.0:8080`.
 - Nothing is encrypted between the proxies and the gateway, so keep them on a network
-  you trust. The other containers cannot be reached from outside.
+  you trust. The other parts cannot be reached from outside.
 - The gateway logs requests that failed, with the visitor's address:
   `./manage.sh logs gateway`.
 - Run only one copy of the server.

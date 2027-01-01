@@ -1,5 +1,5 @@
 #!/bin/sh
-# Starts the gateway. PROXIES has the addresses of the reverse proxies, with commas
+# Starts the gateway in Docker. PROXIES has the addresses of the reverse proxies, with commas
 # between them. Only those may connect, and they are trusted to say who the visitor
 # is.
 set -eu
@@ -13,4 +13,5 @@ for proxy in $(echo "$PROXIES" | tr ',' ' '); do
   ALLOWED="$ALLOWED $proxy"
 done
 export ALLOWED="${ALLOWED# }"
+export BIND=:8080 WEB=server:8082 API=server:8080 VIDEO=mediamtx:8888
 exec haproxy -W -db -f /gateway.cfg

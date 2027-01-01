@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs Fuglekasse in Docker. See README.md.
+# Runs Fuglekasse, in Docker or in an LXC container. See README.md.
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -31,6 +31,51 @@ compose() {
   docker compose -f deploy/compose.container.yaml "$@"
 }
 
+# What is different without Docker is replaced further down, by lxc.sh.
+
+# sql DATABASE ... runs psql as the user that can do everything.
+sql() {
+  compose exec -T postgres psql -q -U fuglekasse -v ON_ERROR_STOP=1 -d "$@"
+}
+
+dump_database() {
+  compose exec -T postgres pg_dump -U fuglekasse --no-owner fuglekasse
+}
+
+start_database() {
+  compose up -d --wait postgres
+}
+
+# Starts the rest, and waits until it is ready.
+start_all() {
+  compose up -d --wait --wait-timeout 180
+}
+
+stop_all() {
+  compose stop
+}
+
+stop_server() {
+  compose stop server
+}
+
+last_lines() {
+  compose logs --tail 20 server
+}
+
+# Gets a version, without using it yet.
+get_version() {
+  VERSION=$1 compose pull
+}
+
+status() {
+  compose ps --all
+}
+
+logs() {
+  compose logs --follow --tail 100 "$@"
+}
+
 # The value of a setting in the given file.
 setting() {
   sed -n "s/^$1=//p" "$2" | tail -n 1 | tr -d "'\""
@@ -44,7 +89,7 @@ random() {
 # tables of Fuglekasse. The user "fuglekasse" can do everything, and is only used
 # in this script.
 prepare_database() {
-  compose up -d --wait postgres
+  start_database
   {
     echo "\\set password '$(setting SERVER_DATABASE_PASSWORD "$settings")'"
     cat <<'EOF'
@@ -63,32 +108,30 @@ SELECT format('ALTER ROUTINE %s OWNER TO server', p.oid::regprocedure)
   WHERE p.pronamespace = 'public'::regnamespace AND p.proowner <> 'server'::regrole
     AND NOT EXISTS (SELECT FROM pg_depend d WHERE d.objid = p.oid AND d.deptype = 'e') \gexec
 EOF
-  } | compose exec -T postgres psql -q -U fuglekasse -v ON_ERROR_STOP=1 --single-transaction ||
+  } | sql fuglekasse --single-transaction ||
     fail "The database could not be made ready."
 }
 
 start() {
   prepare_database
-  if ! compose up -d --wait --wait-timeout 180; then
+  if ! start_all; then
     echo
-    compose logs --tail 20 server
+    last_lines
     fail "Fuglekasse did not start. The last lines from the server are above."
   fi
   echo "Fuglekasse is running: https://$(setting WEB_HOST "$settings")"
 }
 
 update() {
-  local version=${1:-}
-  if [[ -n $version ]]; then
-    [[ $version =~ ^[A-Za-z0-9_][A-Za-z0-9_.-]*$ ]] || fail "Not a version: $version"
-    # Not saved until it is known to exist.
-    VERSION=$version compose pull
-    sed -i '/^VERSION=/d' "$settings"
-    echo "VERSION=$version" >>"$settings"
-  else
-    compose pull
-  fi
-  start
+  local version=${1:-$(setting VERSION "$settings")}
+  version=${version:-latest}
+  [[ $version =~ ^[A-Za-z0-9_][A-Za-z0-9_.-]*$ ]] || fail "Not a version: $version"
+  # Not saved until it is known to exist.
+  get_version "$version"
+  sed -i '/^VERSION=/d' "$settings"
+  echo "VERSION=$version" >>"$settings"
+  # Without Docker, this script can be a new one now.
+  exec ./manage.sh start
 }
 
 backup() {
@@ -97,7 +140,7 @@ backup() {
   # The settings have passwords in them.
   umask 077
   mkdir -p "$folder"
-  if ! compose exec -T postgres pg_dump -U fuglekasse --no-owner fuglekasse >"$folder/database.sql"; then
+  if ! dump_database >"$folder/database.sql"; then
     rm -r "$folder"
     fail "No backup was made. Is Fuglekasse running?"
   fi
@@ -118,21 +161,26 @@ in it could not be read. Copy that line from $folder/env first."
   read -r -p "Type yes to go on: " answer || true
   [[ $answer == yes ]] || fail "Nothing was changed."
 
-  local sql=(compose exec -T postgres psql -q -U fuglekasse -v ON_ERROR_STOP=1)
-  compose up -d --wait postgres
+  start_database
   # Read into a new database first, so that a damaged backup changes nothing.
-  "${sql[@]}" -d postgres -c 'DROP DATABASE IF EXISTS restored' -c 'CREATE DATABASE restored'
-  if ! "${sql[@]}" -d restored --single-transaction <"$folder/database.sql" >/dev/null; then
-    "${sql[@]}" -d postgres -c 'DROP DATABASE restored'
+  sql postgres -c 'DROP DATABASE IF EXISTS restored' -c 'CREATE DATABASE restored'
+  if ! sql restored --single-transaction <"$folder/database.sql" >/dev/null; then
+    sql postgres -c 'DROP DATABASE restored'
     fail "The backup could not be read. Nothing was changed."
   fi
-  compose stop server
-  "${sql[@]}" -d postgres --single-transaction \
+  stop_server
+  sql postgres --single-transaction \
     -c 'ALTER DATABASE fuglekasse RENAME TO replaced' \
     -c 'ALTER DATABASE restored RENAME TO fuglekasse'
-  "${sql[@]}" -d postgres -c 'DROP DATABASE replaced'
+  sql postgres -c 'DROP DATABASE replaced'
   start
 }
+
+# An LXC container has the version that is used here.
+if [[ -L current ]]; then
+  # shellcheck source=lxc.sh
+  source ./lxc.sh
+fi
 
 command=${1:-help}
 shift || true
@@ -154,12 +202,10 @@ esac
   echo "SERVER_DATABASE_PASSWORD=$(random 32)" >>"$settings"
 
 case $command in
-  stop) compose stop ;;
+  stop) stop_all ;;
   restart)
-    compose stop
+    stop_all
     start
     ;;
-  status) compose ps --all ;;
-  logs) compose logs --follow --tail 100 "$@" ;;
   *) "$command" "$@" ;;
 esac

@@ -1,4 +1,5 @@
-# The media server. In containers, compose.container.yaml replaces the addresses.
+# The media server. In Docker, compose.container.yaml replaces the addresses, and
+# in LXC, lxc.sh replaces some of them.
 
 logLevel: info
 

@@ -4,6 +4,10 @@ import 'cameras/stream_password.dart';
 
 final _environment = Platform.environment;
 
+/// Whether only programs on this machine may connect. Used where there is no
+/// container network between the server and others, see lxc.sh.
+final onlyThisMachine = _environment['ONLY_THIS_MACHINE'] == 'true';
+
 /// Where browsers reach the API. Set `API_BASE_URL` outside development.
 final apiBaseUrl = _environment['API_BASE_URL'] ?? 'http://localhost:8080/';
 

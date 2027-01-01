@@ -3,6 +3,12 @@
 *
 !pubspec.yaml
 !pubspec.lock
+!manage.sh
+!lxc.sh
+!deploy/compose.container.yaml
+!deploy/gateway.cfg
+!deploy/mediamtx.yml
+!deploy/lxc
 !tool/build_ffmpeg.sh
 !tool/build_web.sh
 !fuglekasse_client/pubspec.yaml

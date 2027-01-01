@@ -30,6 +30,9 @@ COPY --from=build /out/bundle/ ./
 COPY --from=build /src/fuglekasse_server/config/ config/
 COPY --from=build /src/fuglekasse_server/migrations/ migrations/
 COPY --from=build /src/fuglekasse_server/web/ web/
+# Not used in Docker. An LXC container gets everything from this image, see lxc.sh.
+COPY manage.sh lxc.sh lxc/
+COPY deploy/ lxc/deploy/
 
 # Mount a folder at /bilder, or the pictures are lost with the container. The
 # server runs as user 1000, which must be able to write there.
