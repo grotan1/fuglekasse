@@ -304,6 +304,48 @@ END
 
 # ---- On a Proxmox host ----
 
+# ask_about_login puts a name in the variable user, or -, and a password in password.
+ask_about_login() {
+  local again
+  cat <<'END'
+
+You can make a user that logs in to the container, in the Console of the Proxmox web
+page or with SSH. It can do everything there with sudo. Without one, you can still go
+into the container from the shell of this host.
+END
+  while true; do
+    user=
+    ask user "User name, or - for none" - '^(-|[a-z][a-z0-9_-]{0,30})$' "Use small letters and numbers, and start with a letter"
+    # These are in the container already, or will be.
+    case $user in
+      fuglekasse | postgres | haproxy | postfix | sshd | sudo) ;;
+      *) (($(id -u "$user" 2>/dev/null || echo 1000) < 1000)) || break ;;
+    esac
+    echo "  The system uses that name itself. Choose another"
+  done
+  [[ $user != - ]] || return 0
+  while true; do
+    # It is not shown, and not trimmed.
+    IFS= read -r -s -p "Password, at least 8 characters (is not shown): " password || fail "Stopped."
+    echo
+    if ((${#password} < 8)); then
+      echo "  That is too short"
+      continue
+    fi
+    IFS= read -r -s -p "The same password again: " again || fail "Stopped."
+    echo
+    [[ $password != "$again" ]] || break
+    echo "  They are not the same. Try again"
+  done
+}
+
+make_login() {
+  # User 1000 is the one that owns the pictures. sudo itself is installed later.
+  pct exec "$id" -- useradd --uid 1001 --user-group --create-home --shell /bin/bash --groups sudo "$user" &&
+    # Not as an argument, since others on the machine can see those.
+    printf '%s:%s\n' "$user" "$password" | pct exec "$id" -- chpasswd
+}
+
 # ask_which NAME QUESTION DEFAULT LIST shows a list, where each line is a name and what
 # there is to say about it, and asks for one of the names.
 ask_which() {
@@ -340,7 +382,7 @@ list_bridges() {
 }
 
 make_container() {
-  local id storage storages disk bridge bridges address router='' pictures templates template cores options=()
+  local id storage storages disk bridge bridges address router='' pictures templates template cores options=() user password
   [[ -f $0 ]] || fail "Save this script to a file first, and run that. See README.md."
   echo "This makes an LXC container with Fuglekasse. Press Enter to use the answer in brackets."
   echo
@@ -374,6 +416,7 @@ END
   fi
   echo
   ask_about_fuglekasse
+  ask_about_login
   echo
 
   templates=$(pvesm status --content vztmpl --enabled 1 | awk 'NR > 1 && $3 == "active" { print $1; exit }')
@@ -403,6 +446,8 @@ END
     --net0 "name=eth0,bridge=$bridge,ip=$address${router:+,gw=$router}" "${options[@]}"
   pct start "$id"
   pct push "$id" "$0" /root/lxc.sh --perms 755
+  [[ $user == - ]] || make_login || fail "Could not make the user $user. Start over by removing the container first:
+  pct destroy $id --force"
   # The answers are saved in there at once, so that it can go on if something stops it.
   pct exec "$id" -- env WEB_HOST="$WEB_HOST" PROXIES="$PROXIES" ADMIN_EMAIL="$ADMIN_EMAIL" \
     UPDATE_DEBIAN="$UPDATE_DEBIAN" UPDATE_FUGLEKASSE="$UPDATE_FUGLEKASSE" VERSION="${VERSION:-}" bash /root/lxc.sh ||
@@ -417,9 +462,19 @@ From this host, use it with
   pct exec $id -- $home/manage.sh status
 or go into the container with: pct enter $id
 
+END
+  if [[ $user == - ]]; then
+    cat <<'END'
 The container has no root password, so the Console in the Proxmox web page does not let
 you in. If you want to use that, run passwd in the container first.
 END
+  else
+    cat <<END
+In the Console of the Proxmox web page, or with SSH, log in as $user with the password
+you chose, and use
+  sudo $home/manage.sh status
+END
+  fi
 }
 
 # ---- In the container ----
@@ -454,7 +509,7 @@ setting() {
 }
 
 install_here() {
-  local tries=0 folder
+  local tries=0 folder packages
   # shellcheck disable=SC1091
   [[ $(. /etc/os-release && echo "$ID $VERSION_ID") == "debian 13" ]] || fail "This needs Debian 13."
   [[ -d /run/systemd/system ]] || fail "This needs a container with systemd."
@@ -477,8 +532,10 @@ install_here() {
   apt-get upgrade -y -qq >/dev/null
   # PostgreSQL asks this package about itself before it is installed, so it comes first.
   apt-get install -y -qq --no-install-recommends postgresql-common >/dev/null
-  apt-get install -y -qq --no-install-recommends ca-certificates curl haproxy postgresql skopeo \
-    unattended-upgrades >/dev/null
+  packages=(ca-certificates curl haproxy postgresql skopeo unattended-upgrades)
+  # Only if there is somebody who may use it.
+  [[ -z $(getent group sudo | cut -d : -f 4) ]] || packages+=(sudo)
+  apt-get install -y -qq --no-install-recommends "${packages[@]}" >/dev/null
   # Ours is another service.
   systemctl disable --quiet --now haproxy
   mkdir -p /etc/systemd/journald.conf.d

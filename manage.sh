@@ -198,6 +198,7 @@ case $command in
     ;;
 esac
 
+[[ ! -L current || $(id -u) == 0 ]] || fail "Only root can do that here. Use: sudo $PWD/manage.sh $command"
 [[ -f $settings ]] || fail "Fuglekasse is not installed here. Run ./install.sh first."
 # Settings from an older version do not have this one.
 [[ -n $(setting SERVER_DATABASE_PASSWORD "$settings") ]] ||

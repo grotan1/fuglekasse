@@ -185,6 +185,7 @@ tested on version 9.
    | Your email | What you sign in to the admin page with. Nothing is sent to it | `you@example.com` |
    | Update Debian automatically | See [Automatic updates](#automatic-updates) | `yes` |
    | Update Fuglekasse automatically | See [Automatic updates](#automatic-updates) | `yes` |
+   | User name and password | A user to log in to the container with, see [Log in to the container](#log-in-to-the-container). Press Enter for none | `kari` |
 
 4. After a minute or two it shows where your reverse proxy should send visitors, and the
    password for the admin page. Go on with [step 5](#5-set-up-https) above. The proxy
@@ -211,9 +212,27 @@ this page works there too, with these differences:
 `./manage.sh stop` keeps it stopped after a restart of the container too, until you run
 `./manage.sh start`.
 
-The container has no root password, so the **Console** in the Proxmox web page does not
-let you in. To use that, run `passwd` in the container once and choose a password. SSH
-still needs a key. The password for the admin page is another one, in `deploy/.env`.
+### Log in to the container
+
+If you chose a user name when you installed, log in with it in the **Console** of the
+Proxmox web page, or with SSH. Put `sudo` first to do something as root:
+
+```bash
+sudo /opt/fuglekasse/manage.sh status
+```
+
+Anyone on your network can try to log in with SSH, so choose a good password.
+
+Root has no password, and cannot log in there. `pct enter` on the Proxmox host always
+works. To make a user later, go in that way and run this, with a name of your own:
+
+```bash
+apt install sudo
+adduser kari
+adduser kari sudo
+```
+
+The password for the admin page is another one, in `/opt/fuglekasse/deploy/.env`.
 
 ### Automatic updates
 
