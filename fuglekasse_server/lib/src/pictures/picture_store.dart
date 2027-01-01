@@ -150,10 +150,8 @@ class PictureStore {
   static Future<bool> checkFolder(String folder, {String? other}) async {
     if (!await Directory(folder).exists()) {
       throw InvalidInputException(
-        message:
-            'Mappen «$folder» finnes ikke der serveren kjører. '
-            'I Docker må mappen være montert i containeren, og du må skrive '
-            'stien inne i containeren, ikke stien på maskinen.',
+        problem: InputProblem.folderNotFound,
+        value: folder,
       );
     }
     final name = '.fuglekasse-${const Uuid().v4()}';
@@ -163,9 +161,8 @@ class PictureStore {
       return other != null && await File(p.join(other, name)).exists();
     } on FileSystemException {
       throw InvalidInputException(
-        message:
-            'Serveren får ikke lagre i mappen «$folder». '
-            'Sjekk at den har skrivetilgang, og at disken ikke er full.',
+        problem: InputProblem.folderNotWritable,
+        value: folder,
       );
     } finally {
       await _deleteFile(probe);

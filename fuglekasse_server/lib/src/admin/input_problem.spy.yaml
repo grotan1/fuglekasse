@@ -1,0 +1,34 @@
+### Why something the admin filled in cannot be saved or used. The web app has a
+### text for each, in every language.
+enum: InputProblem
+serialized: byName
+values:
+  ### The box has been removed.
+  - boxGone
+  ### The camera has been removed.
+  - cameraGone
+  - boxNameMissing
+  ### The web address of the box has other things than letters, digits and hyphens.
+  - slugInvalid
+  ### Another box has the web address.
+  - slugTaken
+  - cameraNameMissing
+  - motionLimitOutOfRange
+  ### Not an address with rtsp.
+  - sourceUrlInvalid
+  ### The username or password is in the address, and not in its own field.
+  - loginInSourceUrl
+  ### Neither an IP address, a name nor an address with rtsp.
+  - cameraHostInvalid
+  ### The address is changed, so the saved password is not sent there.
+  - cameraPasswordNeeded
+  - pictureIntervalOutOfRange
+  - motionIntervalOutOfRange
+  - keepAllDaysOutOfRange
+  - keepHourlyDaysOutOfRange
+  ### Not the full path of a folder.
+  - folderPathNotFull
+  - folderNotFound
+  - folderNotWritable
+  ### Pictures are still being moved after the last change of folder.
+  - picturesStillMoving

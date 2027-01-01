@@ -8,7 +8,7 @@ import 'package:universal_web/web.dart' as web;
 
 import '../api.dart';
 import '../browser_storage.dart';
-import '../format.dart';
+import '../language.dart';
 import 'field.dart';
 import 'icon_button.dart';
 import 'live_player.dart';
@@ -166,6 +166,7 @@ class _LiveViewState extends State<LiveView> {
 
   @override
   Component build(BuildContext context) {
+    final texts = context.texts;
     final status = _status;
     if (status == null) {
       // Video may work even if the status does not.
@@ -174,7 +175,7 @@ class _LiveViewState extends State<LiveView> {
     final BoxStatus(:cameras, :viewers) = status;
     final camera = cameras.where((camera) => camera.id == _cameraId).firstOrNull;
     if (camera == null) {
-      return p(classes: 'message', [.text('Kassen har ikke noe kamera akkurat nå.')]);
+      return p(classes: 'message', [.text(texts.boxHasNoCamera)]);
     }
     final others = cameras.where((other) => other.id != camera.id).toList();
     return .fragment([
@@ -202,7 +203,7 @@ class _LiveViewState extends State<LiveView> {
                     _Offline(slug: component.slug, cameraId: shown.id),
                   if (shown.id != camera.id)
                     button(
-                      attributes: {'aria-label': 'Vis ${shown.name} stort', 'title': shown.name},
+                      attributes: {'aria-label': texts.showLarge(shown.name), 'title': shown.name},
                       onClick: () => _choose(shown.id),
                       [],
                     ),
@@ -212,7 +213,7 @@ class _LiveViewState extends State<LiveView> {
             IconButton(
               key: const ValueKey('fullscreen'),
               classes: 'fullscreen',
-              name: _fullscreen ? 'Avslutt fullskjerm' : 'Fullskjerm',
+              name: _fullscreen ? texts.exitFullscreen : texts.fullscreen,
               shape: _fullscreen ? 'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5' : 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5',
               onClick: (_) => _toggleFullscreen(),
             ),
@@ -221,7 +222,7 @@ class _LiveViewState extends State<LiveView> {
       if (cameras.length > 1)
         div(
           classes: 'choices',
-          attributes: {'role': 'group', 'aria-label': 'Velg kamera'},
+          attributes: {'role': 'group', 'aria-label': texts.chooseCamera},
           [
             for (final choice in cameras)
               button(
@@ -231,11 +232,10 @@ class _LiveViewState extends State<LiveView> {
                 onClick: () => _choose(choice.id),
                 [
                   .text(
-                    '${choice.name}${!choice.online
-                        ? ' · frakoblet'
-                        : choice.moving
-                        ? ' · bevegelse'
-                        : ''}',
+                    [
+                      choice.name,
+                      if (!choice.online) texts.isOffline else if (choice.moving) texts.isMoving,
+                    ].join(' · '),
                   ),
                 ],
               ),
@@ -243,30 +243,29 @@ class _LiveViewState extends State<LiveView> {
         ),
       if (others case [final other])
         CheckField(
-          name: 'Bilde i bilde',
-          hint: 'Viser det andre kameraet i et lite vindu. Trykk på det for å bytte.',
+          name: texts.smallWindow,
+          hint: texts.smallWindowForOther,
           value: _smallId != null,
           onChange: (value) => _chooseSmall(value ? other.id : null),
         )
       else if (others.isNotEmpty)
         ChoiceField(
-          name: 'Bilde i bilde',
-          hint: 'Viser et kamera til i et lite vindu. Trykk på det for å bytte.',
+          name: texts.smallWindow,
+          hint: texts.smallWindowForMany,
           value: _smallId,
           choices: {
-            null: 'Av',
-            for (final other in others) other.id: '${other.name}${other.online ? '' : ' · frakoblet'}',
+            null: texts.smallWindowOff,
+            for (final other in others) other.id: [other.name, if (!other.online) texts.isOffline].join(' · '),
           },
           onChange: _chooseSmall,
         ),
       p(classes: 'muted', [
         .text(
           camera.online
-              ? '$viewers ser på nå${camera.moving ? ' · Noe beveger seg' : ''}'
+              ? [texts.watchingNow(viewers), if (camera.moving) texts.somethingMoves].join(' · ')
               : switch (camera.lastSeenAt) {
-                  final time? =>
-                    'Kameraet er frakoblet, sist sett ${formatWhen(time)}. Videoen starter av seg selv når det er tilbake.',
-                  null => 'Kameraet har ikke sendt video ennå.',
+                  final time? => texts.offlineSince(texts.when(time)),
+                  null => texts.noVideoSoFar,
                 },
         ),
       ]),
@@ -283,15 +282,15 @@ class _Offline extends StatelessComponent {
 
   @override
   Component build(BuildContext context) {
+    final texts = context.texts;
     return div(classes: 'player offline', [
       Loader(
         load: () => api.snapshot.list(slug, limit: 1, onlyMotion: false, cameraId: cameraId),
         builder: (pictures) => .fragment([
-          for (final picture in pictures)
-            img(src: picture.url, alt: 'Det siste bildet, tatt ${formatWhen(picture.takenAt)}'),
+          for (final picture in pictures) img(src: picture.url, alt: texts.lastPicture(texts.when(picture.takenAt))),
         ]),
       ),
-      span(classes: 'badge', attributes: {'role': 'status'}, [.text('Frakoblet')]),
+      span(classes: 'badge', attributes: {'role': 'status'}, [.text(texts.offline)]),
     ]);
   }
 }

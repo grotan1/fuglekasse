@@ -7,7 +7,7 @@ fields:
   oldestPicture: DateTime?
   ### The folder that is used when the admin has not chosen one.
   defaultPictureFolder: String
-  ### Why pictures cannot be saved now. Can be shown as it is.
-  pictureFolderProblem: String?
+  ### Why pictures cannot be saved now.
+  pictureFolderProblem: InputProblem?
   ### True while pictures are being moved to a new folder.
   movingPictures: bool

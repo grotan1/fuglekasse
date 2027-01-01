@@ -7,36 +7,40 @@ import 'package:universal_web/web.dart' as web;
 
 import '../api.dart';
 import '../browser_storage.dart';
-import '../format.dart';
+import '../language.dart';
 import 'icon_button.dart';
 
 enum _Choice {
-  last20('Siste 20', empty: 'Det er ingen bilder ennå.', limit: 20),
-  last5Hours(
-    'Siste 5 timer',
-    empty: 'Det er ikke tatt bilder de siste 5 timene.',
-    limit: 100,
-    within: Duration(hours: 5),
-  ),
-  movement('Bevegelse', empty: 'Ingen bevegelse er oppdaget ennå.', limit: 20, onlyMotion: true);
+  last20(limit: 20),
+  last5Hours(limit: 100, within: Duration(hours: 5)),
+  movement(limit: 20, onlyMotion: true);
 
-  const _Choice(this.label, {required this.empty, required this.limit, this.within, this.onlyMotion = false});
+  const _Choice({required this.limit, this.within, this.onlyMotion = false});
 
-  final String label;
-
-  /// Shown when there are no pictures.
-  final String empty;
   final int limit;
   final Duration? within;
   final bool onlyMotion;
+
+  String label(Texts texts) => switch (this) {
+    last20 => texts.last20,
+    last5Hours => texts.last5Hours,
+    movement => texts.movement,
+  };
+
+  /// Shown when there are no pictures.
+  String empty(Texts texts) => switch (this) {
+    last20 => texts.noPictures,
+    last5Hours => texts.noPicturesLast5Hours,
+    movement => texts.noMovement,
+  };
 }
 
 /// When a picture was taken and why, and by which camera if [all] are not from
 /// the same one.
-String _caption(Picture picture, List<Picture> all) => [
-  formatTime(picture.takenAt),
+String _caption(Picture picture, List<Picture> all, Texts texts) => [
+  texts.time(picture.takenAt),
   if (all.any((other) => other.cameraName != picture.cameraName)) picture.cameraName,
-  if (picture.isMotion) 'bevegelse',
+  if (picture.isMotion) texts.isMoving,
 ].join(' · ');
 
 /// Still pictures from a box, newest first.
@@ -130,28 +134,27 @@ class _GalleryState extends State<Gallery> {
 
   @override
   Component build(BuildContext context) {
+    final texts = context.texts;
     final pictures = _pictures;
     return section(classes: 'gallery', [
       div(classes: 'row', [
-        h2([.text('Bilder')]),
+        h2([.text(texts.pictures)]),
         div(classes: 'choices', [
           for (final choice in _Choice.values)
             button(
               classes: 'plain',
               attributes: {'aria-pressed': '${choice == _choice}'},
               onClick: () => _choose(choice),
-              [.text(choice.label)],
+              [.text(choice.label(texts))],
             ),
         ]),
       ]),
       if (_failed && pictures == null)
-        p(classes: 'message', [.text('Klarte ikke å hente bildene.')])
+        p(classes: 'message', [.text(texts.picturesFailed)])
       else if (pictures == null)
-        p(classes: 'message', [.text('Laster…')])
+        p(classes: 'message', [.text(texts.loading)])
       else if (pictures.isEmpty)
-        p(classes: 'message', [
-          .text(_choice.empty),
-        ])
+        p(classes: 'message', [.text(_choice.empty(texts))])
       else ...[
         ul(classes: _changing ? 'thumbnails changing' : 'thumbnails', [
           for (final (index, picture) in pictures.indexed)
@@ -160,13 +163,13 @@ class _GalleryState extends State<Gallery> {
                 onClick: () => setState(() => _open = index),
                 [
                   img(src: picture.thumbnailUrl, alt: '', loading: MediaLoading.lazy),
-                  span([.text(_caption(picture, pictures))]),
+                  span([.text(_caption(picture, pictures, texts))]),
                 ],
               ),
             ]),
         ]),
         if (_mayHaveMore)
-          button(classes: 'plain', disabled: _changing, onClick: () => _load(more: true), [.text('Vis flere')]),
+          button(classes: 'plain', disabled: _changing, onClick: () => _load(more: true), [.text(texts.showMore)]),
         if (_open case final open?)
           _Viewer(
             pictures: pictures,
@@ -253,13 +256,14 @@ class _ViewerState extends State<_Viewer> {
 
   @override
   Component build(BuildContext context) {
+    final texts = context.texts;
     final _Viewer(:pictures, :index) = component;
     final Picture(:url, :takenAt) = pictures[index];
     return dialog(
       key: _dialogKey,
       open: _shown,
       classes: 'viewer',
-      attributes: {'aria-label': 'Bilde fra ${formatWhen(takenAt)}'},
+      attributes: {'aria-label': texts.pictureTaken(texts.when(takenAt))},
       events: {
         'close': (_) => component.onClose(),
         'click': (_) => _dialogKey.currentNode?.close(),
@@ -267,13 +271,13 @@ class _ViewerState extends State<_Viewer> {
       },
       [
         div(classes: 'stage', [
-          img(src: url, alt: 'Bilde tatt ${formatWhen(takenAt)}'),
+          img(src: url, alt: texts.pictureTaken(texts.when(takenAt))),
           // A click on this one also reaches the dialog, which closes.
-          const IconButton(classes: 'close', name: 'Lukk', shape: 'M6 6l12 12M18 6L6 18'),
-          _arrow('previous', 'Forrige bilde', 'M15 5l-7 7 7 7', index - 1),
-          _arrow('next', 'Neste bilde', 'M9 5l7 7-7 7', index + 1),
+          IconButton(classes: 'close', name: texts.close, shape: 'M6 6l12 12M18 6L6 18'),
+          _arrow('previous', texts.previousPicture, 'M15 5l-7 7 7 7', index - 1),
+          _arrow('next', texts.nextPicture, 'M9 5l7 7-7 7', index + 1),
         ]),
-        p([.text(_caption(pictures[index], pictures))]),
+        p([.text(_caption(pictures[index], pictures, texts))]),
         div(
           key: _stripKey,
           classes: 'strip',
@@ -284,7 +288,7 @@ class _ViewerState extends State<_Viewer> {
               button(
                 key: ValueKey(picture.url),
                 attributes: {
-                  'aria-label': 'Vis bilde fra ${formatWhen(picture.takenAt)}',
+                  'aria-label': texts.showPictureTaken(texts.when(picture.takenAt)),
                   if (place == index) 'aria-current': 'true',
                 },
                 onClick: () => _go(place),

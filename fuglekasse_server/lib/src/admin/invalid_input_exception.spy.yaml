@@ -1,5 +1,9 @@
 ### The admin filled in something that cannot be saved.
 exception: InvalidInputException
 fields:
-  ### Can be shown as it is.
-  message: String
+  problem: InputProblem
+  ### The web address or folder that it is about.
+  value: String?
+  ### What a number must be between, when it is out of range.
+  lowest: double?
+  highest: double?

@@ -6,6 +6,7 @@ import 'package:universal_web/js_interop.dart';
 import 'package:universal_web/web.dart' as web;
 
 import '../api.dart';
+import '../language.dart';
 import 'hls.dart';
 import 'icon_button.dart';
 
@@ -192,6 +193,7 @@ class _LivePlayerState extends State<LivePlayer> {
 
   @override
   Component build(BuildContext context) {
+    final texts = context.texts;
     return div(classes: 'player', [
       video(
         key: _videoKey,
@@ -216,9 +218,9 @@ class _LivePlayerState extends State<LivePlayer> {
         attributes: {'role': 'status'},
         [
           .text(switch (_status) {
-            _Status.connecting => 'Kobler til…',
-            _Status.live => _paused ? 'På pause' : 'Direkte',
-            _Status.lost => 'Mistet signalet, prøver igjen…',
+            _Status.connecting => texts.connecting,
+            _Status.live => _paused ? texts.paused : texts.live,
+            _Status.lost => texts.signalLost,
           }),
         ],
       ),
@@ -227,7 +229,7 @@ class _LivePlayerState extends State<LivePlayer> {
           if (_hasSound)
             IconButton(
               key: const ValueKey('sound'),
-              name: _muted ? 'Slå på lyden' : 'Slå av lyden',
+              name: _muted ? texts.turnSoundOn : texts.turnSoundOff,
               shape: _muted
                   ? 'M4 9v6h4l5 4V5L8 9zM17 9.5l5 5M22 9.5l-5 5'
                   : 'M4 9v6h4l5 4V5L8 9zM17 9a4.5 4.5 0 0 1 0 6M19.5 6.5a8 8 0 0 1 0 11',
@@ -235,7 +237,7 @@ class _LivePlayerState extends State<LivePlayer> {
             ),
           IconButton(
             key: const ValueKey('pause'),
-            name: _paused ? 'Fortsett' : 'Pause',
+            name: _paused ? texts.resume : texts.pause,
             shape: _paused ? 'M8 5l11 7-11 7z' : 'M8 5v14M16 5v14',
             onClick: (_) => _togglePause(),
           ),

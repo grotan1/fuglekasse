@@ -39,18 +39,10 @@ String validSourceUrl(String input) {
       !{'rtsp', 'rtsps'}.contains(uri.scheme) ||
       uri.host.isEmpty ||
       url.contains(RegExp(r'\s'))) {
-    throw InvalidInputException(
-      message:
-          'Adressen må se slik ut: rtsp://192.168.1.20:554/stream1. '
-          'Trykk «Finn video» hvis du bare har IP-adressen.',
-    );
+    throw InvalidInputException(problem: InputProblem.sourceUrlInvalid);
   }
   if (uri.userInfo.isNotEmpty) {
-    throw InvalidInputException(
-      message:
-          'Skriv brukernavnet og passordet i egne felt, '
-          'ikke i adressen.',
-    );
+    throw InvalidInputException(problem: InputProblem.loginInSourceUrl);
   }
   return url;
 }
@@ -64,9 +56,7 @@ String validSourceUrl(String input) {
       !{'rtsp', 'rtsps', 'http'}.contains(uri.scheme) ||
       !RegExp(r'^[A-Za-z0-9.:_-]+$').hasMatch(uri.host) ||
       uri.userInfo.isNotEmpty) {
-    throw InvalidInputException(
-      message: 'Skriv IP-adressen til kameraet, for eksempel 192.168.1.20.',
-    );
+    throw InvalidInputException(problem: InputProblem.cameraHostInvalid);
   }
   return (
     host: uri.host,

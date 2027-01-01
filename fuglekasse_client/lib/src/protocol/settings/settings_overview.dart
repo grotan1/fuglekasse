@@ -12,6 +12,7 @@
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:fuglekasse_client/src/protocol/protocol.dart' as _i34jn2s1;
 import 'package:serverpod_client/serverpod_client.dart' as _isc;
+import '../admin/input_problem.dart' as _ivl2ep6o;
 import '../settings/app_settings.dart' as _im13yqn7;
 
 /// The settings, and how much space the pictures use with them.
@@ -33,7 +34,7 @@ abstract class SettingsOverview
     required int pictureBytes,
     DateTime? oldestPicture,
     required String defaultPictureFolder,
-    String? pictureFolderProblem,
+    _ivl2ep6o.InputProblem? pictureFolderProblem,
     required bool movingPictures,
   }) = _SettingsOverviewImpl;
 
@@ -50,8 +51,11 @@ abstract class SettingsOverview
               jsonSerialization['oldestPicture'],
             ),
       defaultPictureFolder: jsonSerialization['defaultPictureFolder'] as String,
-      pictureFolderProblem:
-          jsonSerialization['pictureFolderProblem'] as String?,
+      pictureFolderProblem: jsonSerialization['pictureFolderProblem'] == null
+          ? null
+          : _ivl2ep6o.InputProblem.fromJson(
+              (jsonSerialization['pictureFolderProblem'] as String),
+            ),
       movingPictures: _isc.BoolJsonExtension.fromJson(
         jsonSerialization['movingPictures'],
       ),
@@ -69,8 +73,8 @@ abstract class SettingsOverview
   /// The folder that is used when the admin has not chosen one.
   String defaultPictureFolder;
 
-  /// Why pictures cannot be saved now. Can be shown as it is.
-  String? pictureFolderProblem;
+  /// Why pictures cannot be saved now.
+  _ivl2ep6o.InputProblem? pictureFolderProblem;
 
   /// True while pictures are being moved to a new folder.
   bool movingPictures;
@@ -84,7 +88,7 @@ abstract class SettingsOverview
     int? pictureBytes,
     DateTime? oldestPicture = const _isc.$UndefinedDateTime(),
     String? defaultPictureFolder,
-    String? pictureFolderProblem,
+    _ivl2ep6o.InputProblem? pictureFolderProblem,
     bool? movingPictures,
   });
   @override
@@ -97,7 +101,7 @@ abstract class SettingsOverview
       if (oldestPicture != null) 'oldestPicture': oldestPicture?.toJson(),
       'defaultPictureFolder': defaultPictureFolder,
       if (pictureFolderProblem != null)
-        'pictureFolderProblem': pictureFolderProblem,
+        'pictureFolderProblem': pictureFolderProblem?.toJson(),
       'movingPictures': movingPictures,
     };
   }
@@ -112,7 +116,7 @@ abstract class SettingsOverview
       if (oldestPicture != null) 'oldestPicture': oldestPicture?.toJson(),
       'defaultPictureFolder': defaultPictureFolder,
       if (pictureFolderProblem != null)
-        'pictureFolderProblem': pictureFolderProblem,
+        'pictureFolderProblem': pictureFolderProblem?.toJson(),
       'movingPictures': movingPictures,
     };
   }
@@ -132,7 +136,7 @@ class _SettingsOverviewImpl extends SettingsOverview {
     required int pictureBytes,
     DateTime? oldestPicture,
     required String defaultPictureFolder,
-    String? pictureFolderProblem,
+    _ivl2ep6o.InputProblem? pictureFolderProblem,
     required bool movingPictures,
   }) : super._(
          settings: settings,
@@ -165,7 +169,7 @@ class _SettingsOverviewImpl extends SettingsOverview {
           ? this.oldestPicture
           : oldestPicture,
       defaultPictureFolder: defaultPictureFolder ?? this.defaultPictureFolder,
-      pictureFolderProblem: pictureFolderProblem is String?
+      pictureFolderProblem: pictureFolderProblem is _ivl2ep6o.InputProblem?
           ? pictureFolderProblem
           : this.pictureFolderProblem,
       movingPictures: movingPictures ?? this.movingPictures,

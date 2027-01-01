@@ -260,10 +260,20 @@ void main() {
     test('folders that cannot be used are refused', () async {
       final locked = await Directory('${root.path}/locked').create();
       await Process.run('chmod', ['555', locked.path]);
-      for (final folder in ['bilder', '${root.path}/missing', locked.path]) {
+      for (final (folder, problem) in [
+        ('bilder', InputProblem.folderPathNotFull),
+        ('${root.path}/missing', InputProblem.folderNotFound),
+        (locked.path, InputProblem.folderNotWritable),
+      ]) {
         await expectLater(
           change(folder),
-          throwsA(isA<InvalidInputException>()),
+          throwsA(
+            isA<InvalidInputException>().having(
+              (e) => e.problem,
+              'problem',
+              problem,
+            ),
+          ),
           reason: folder,
         );
       }

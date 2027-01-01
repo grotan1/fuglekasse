@@ -9,7 +9,7 @@ import '../api.dart';
 import '../components/birdhouse_form.dart';
 import '../components/camera_form.dart';
 import '../components/settings_form.dart';
-import '../format.dart';
+import '../language.dart';
 
 /// What the admin is filling in. Only one form is open at a time.
 sealed class _Form {}
@@ -40,7 +40,7 @@ class AdminPage extends StatefulComponent {
 
 class _AdminPageState extends State<AdminPage> {
   AdminOverview? _overview;
-  String? _error;
+  Message? _error;
   _Form? _form;
   var _showSettings = false;
   late final Timer _refresh;
@@ -71,9 +71,9 @@ class _AdminPageState extends State<AdminPage> {
     } on ServerpodClientUnauthorized {
       await _signOut();
     } on ServerpodClientForbidden {
-      if (mounted) setState(() => _error = 'Denne kontoen kan ikke administrere fuglekassene.');
+      if (mounted) setState(() => _error = (texts) => texts.notAnAdmin);
     } catch (_) {
-      if (mounted) setState(() => _error = 'Får ikke kontakt med serveren. Prøver igjen…');
+      if (mounted) setState(() => _error = (texts) => texts.noContactTrying);
     }
   }
 
@@ -106,39 +106,32 @@ class _AdminPageState extends State<AdminPage> {
 
   @override
   Component build(BuildContext context) {
+    final texts = context.texts;
     final overview = _overview;
     return .fragment([
       div(classes: 'row', [
-        h1([.text('Administrer')]),
-        button(classes: 'plain', onClick: _signOut, [.text('Logg ut')]),
+        h1([.text(texts.manage)]),
+        button(classes: 'plain', onClick: _signOut, [.text(texts.signOut)]),
       ]),
       nav(classes: 'tabs', [
-        _tab('Kasser', settings: false),
-        _tab('Innstillinger', settings: true),
+        _tab(texts.tabBoxes, settings: false),
+        _tab(texts.tabSettings, settings: true),
       ]),
-      if (_error case final error?) p(classes: 'error', attributes: {'role': 'alert'}, [.text(error)]),
+      if (_error case final error?) p(classes: 'error', attributes: {'role': 'alert'}, [.text(error(texts))]),
       if (_showSettings)
         const SettingsForm()
       else if (overview != null) ...[
         if (!overview.videoServerOnline)
-          p(
-            classes: 'error',
-            attributes: {'role': 'alert'},
-            [
-              .text('Videoserveren svarer ikke, så ingen kameraer virker akkurat nå.'),
-            ],
-          ),
-        p(classes: 'muted', [
-          .text('Hver kasse har sin egen side for besøkende. Kameraet som filmer, hører til inne i kassen.'),
-        ]),
-        if (overview.boxes.isEmpty && _form == null) p(classes: 'message', [.text('Du har ingen kasser ennå.')]),
+          p(classes: 'error', attributes: {'role': 'alert'}, [.text(texts.videoServerAway)]),
+        p(classes: 'muted', [.text(texts.manageIntro)]),
+        if (overview.boxes.isEmpty && _form == null) p(classes: 'message', [.text(texts.noBoxesYet)]),
         for (final box in overview.boxes) _box(box),
         if (_form case _BoxForm(box: null))
           section(key: const ValueKey('new box'), classes: 'panel', [_boxForm(null)])
         else if (_form == null)
-          button(onClick: () => _open(_BoxForm(null)), [.text('Legg til kasse')]),
+          button(onClick: () => _open(_BoxForm(null)), [.text(texts.addBox)]),
       ] else if (_error == null)
-        p(classes: 'message', [.text('Laster…')]),
+        p(classes: 'message', [.text(texts.loading)]),
     ]);
   }
 
@@ -169,6 +162,7 @@ class _AdminPageState extends State<AdminPage> {
   Component _box(AdminBirdhouse item) {
     final AdminBirdhouse(birdhouse: box, :cameras) = item;
     final form = _form;
+    final texts = context.texts;
 
     return section(key: ValueKey(box.id), classes: 'panel', [
       if (form is _BoxForm && form.box?.id == box.id)
@@ -180,16 +174,15 @@ class _AdminPageState extends State<AdminPage> {
             p(
               classes: 'muted',
               box.visibility == BirdhouseVisibility.public
-                  ? [.text('Synlig for alle · '), Link(to: '/box/${box.slug}', child: .text('Se siden'))]
-                  : [.text('Skjult for besøkende')],
+                  ? [.text('${texts.visibleToAll} · '), Link(to: '/box/${box.slug}', child: .text(texts.seeThePage))]
+                  : [.text(texts.hiddenFromVisitors)],
             ),
           ]),
-          if (form == null) _editButton('Rediger kassen', box.name, _BoxForm(box)),
+          if (form == null) _editButton(texts.editBox, box.name, _BoxForm(box)),
         ]),
       div(classes: 'inside', [
-        h3([.text(cameras.length > 1 ? 'Kameraer i denne kassen' : 'Kamera i denne kassen')]),
-        if (cameras.where((camera) => camera.enabled).length > 1)
-          p(classes: 'muted', [.text('Besøkende kan bytte mellom kameraene, og ser navnene på dem.')]),
+        h3([.text(texts.camerasInBox(cameras.length))]),
+        if (cameras.where((camera) => camera.enabled).length > 1) p(classes: 'muted', [.text(texts.visitorsCanSwitch)]),
         for (final camera in cameras)
           if (form is _CameraForm && form.camera?.id == camera.id)
             _cameraForm(box.id!, camera)
@@ -198,14 +191,13 @@ class _AdminPageState extends State<AdminPage> {
         if (form is _CameraForm && form.camera == null && form.birdhouseId == box.id)
           _cameraForm(box.id!, null)
         else ...[
-          if (cameras.isEmpty)
-            p(classes: 'muted', [.text('Det er ikke noe kamera her ennå, så kassen har ingen video å vise.')]),
+          if (cameras.isEmpty) p(classes: 'muted', [.text(texts.noCameraYet)]),
           if (form == null)
             button(
               classes: cameras.isEmpty ? '' : 'plain',
-              attributes: {'aria-label': 'Legg til kamera i ${box.name}'},
+              attributes: {'aria-label': texts.addCameraTo(box.name)},
               onClick: () => _open(_CameraForm(box.id!, null)),
-              [.text(cameras.isEmpty ? 'Legg til kamera' : 'Legg til et kamera til')],
+              [.text(cameras.isEmpty ? texts.addCamera : texts.addAnotherCamera)],
             ),
         ],
       ]),
@@ -213,24 +205,25 @@ class _AdminPageState extends State<AdminPage> {
   }
 
   Component _camera(Birdhouse box, AdminCamera camera) {
-    final sends = camera.soundEnabled ? 'Sender video med lyd' : 'Sender video';
+    final texts = context.texts;
     final (state, text) = switch (camera) {
-      AdminCamera(enabled: false) => ('paused', 'Satt på pause'),
-      AdminCamera(online: true, motionEnabled: false) => ('on', '$sends, ser ikke etter bevegelse'),
-      AdminCamera(online: true, :final motionNow?, :final motionLimit) when motionNow >= motionLimit => (
+      AdminCamera(enabled: false) => ('paused', texts.cameraPaused),
+      AdminCamera(online: true, :final soundEnabled, :final motionEnabled, :final motionNow, :final motionLimit) => (
         'on',
-        '$sends, noe beveger seg',
+        texts.cameraSends(
+          sound: soundEnabled,
+          moving: motionEnabled ? motionNow != null && motionNow >= motionLimit : null,
+        ),
       ),
-      AdminCamera(online: true) => ('on', sends),
-      AdminCamera(:final lastSeenAt?) => ('off', 'Frakoblet, sist sett ${formatWhen(lastSeenAt)}'),
-      _ => ('off', 'Ingen video ennå'),
+      AdminCamera(:final lastSeenAt?) => ('off', texts.cameraOffline(texts.when(lastSeenAt))),
+      _ => ('off', texts.cameraNoVideoYet),
     };
     return div(key: ValueKey('row ${camera.id}'), classes: 'row camera', [
       div([
         strong([.text(camera.name)]),
         p(classes: 'muted status $state', [.text(text)]),
       ]),
-      if (_form == null) _editButton('Rediger kameraet', camera.name, _CameraForm(box.id!, camera)),
+      if (_form == null) _editButton(texts.editCamera, camera.name, _CameraForm(box.id!, camera)),
     ]);
   }
 

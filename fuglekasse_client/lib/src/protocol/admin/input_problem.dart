@@ -1,0 +1,109 @@
+/* AUTOMATICALLY GENERATED CODE DO NOT MODIFY */
+/*   To generate run: "serverpod generate"    */
+
+// ignore_for_file: implementation_imports
+// ignore_for_file: library_private_types_in_public_api
+// ignore_for_file: non_constant_identifier_names
+// ignore_for_file: public_member_api_docs
+// ignore_for_file: type_literal_in_constant_pattern
+// ignore_for_file: use_super_parameters
+// ignore_for_file: invalid_use_of_internal_member
+
+// ignore_for_file: no_leading_underscores_for_library_prefixes
+import 'package:serverpod_client/serverpod_client.dart' as _isc;
+
+/// Why something the admin filled in cannot be saved or used. The web app has a
+/// text for each, in every language.
+enum InputProblem implements _isc.SerializableModel {
+  /// The box has been removed.
+  boxGone,
+
+  /// The camera has been removed.
+  cameraGone,
+  boxNameMissing,
+
+  /// The web address of the box has other things than letters, digits and hyphens.
+  slugInvalid,
+
+  /// Another box has the web address.
+  slugTaken,
+  cameraNameMissing,
+  motionLimitOutOfRange,
+
+  /// Not an address with rtsp.
+  sourceUrlInvalid,
+
+  /// The username or password is in the address, and not in its own field.
+  loginInSourceUrl,
+
+  /// Neither an IP address, a name nor an address with rtsp.
+  cameraHostInvalid,
+
+  /// The address is changed, so the saved password is not sent there.
+  cameraPasswordNeeded,
+  pictureIntervalOutOfRange,
+  motionIntervalOutOfRange,
+  keepAllDaysOutOfRange,
+  keepHourlyDaysOutOfRange,
+
+  /// Not the full path of a folder.
+  folderPathNotFull,
+  folderNotFound,
+  folderNotWritable,
+
+  /// Pictures are still being moved after the last change of folder.
+  picturesStillMoving;
+
+  static InputProblem fromJson(String name) {
+    switch (name) {
+      case 'boxGone':
+        return InputProblem.boxGone;
+      case 'cameraGone':
+        return InputProblem.cameraGone;
+      case 'boxNameMissing':
+        return InputProblem.boxNameMissing;
+      case 'slugInvalid':
+        return InputProblem.slugInvalid;
+      case 'slugTaken':
+        return InputProblem.slugTaken;
+      case 'cameraNameMissing':
+        return InputProblem.cameraNameMissing;
+      case 'motionLimitOutOfRange':
+        return InputProblem.motionLimitOutOfRange;
+      case 'sourceUrlInvalid':
+        return InputProblem.sourceUrlInvalid;
+      case 'loginInSourceUrl':
+        return InputProblem.loginInSourceUrl;
+      case 'cameraHostInvalid':
+        return InputProblem.cameraHostInvalid;
+      case 'cameraPasswordNeeded':
+        return InputProblem.cameraPasswordNeeded;
+      case 'pictureIntervalOutOfRange':
+        return InputProblem.pictureIntervalOutOfRange;
+      case 'motionIntervalOutOfRange':
+        return InputProblem.motionIntervalOutOfRange;
+      case 'keepAllDaysOutOfRange':
+        return InputProblem.keepAllDaysOutOfRange;
+      case 'keepHourlyDaysOutOfRange':
+        return InputProblem.keepHourlyDaysOutOfRange;
+      case 'folderPathNotFull':
+        return InputProblem.folderPathNotFull;
+      case 'folderNotFound':
+        return InputProblem.folderNotFound;
+      case 'folderNotWritable':
+        return InputProblem.folderNotWritable;
+      case 'picturesStillMoving':
+        return InputProblem.picturesStillMoving;
+      default:
+        throw ArgumentError(
+          'Value "$name" cannot be converted to "InputProblem"',
+        );
+    }
+  }
+
+  @override
+  String toJson() => name;
+
+  @override
+  String toString() => name;
+}

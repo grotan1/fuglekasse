@@ -41,17 +41,13 @@ class AdminEndpoint extends Endpoint {
   /// Adds a box, or changes it if it has an id.
   Future<Birdhouse> saveBirdhouse(Session session, Birdhouse birdhouse) async {
     final box = birdhouse.copyWith(
-      name: _required(birdhouse.name, 'Kassen må ha et navn.'),
+      name: _required(birdhouse.name, InputProblem.boxNameMissing),
       slug: birdhouse.slug.trim(),
       description: _optional(birdhouse.description),
       area: _optional(birdhouse.area),
     );
     if (!_slug.hasMatch(box.slug) || box.slug.length > 60) {
-      throw InvalidInputException(
-        message:
-            'Nettadressen kan bare ha små bokstaver fra a til z, tall '
-            'og enkle bindestreker mellom dem.',
-      );
+      throw InvalidInputException(problem: InputProblem.slugInvalid);
     }
     final sameSlug = await Birdhouse.db.findFirstRow(
       session,
@@ -59,7 +55,8 @@ class AdminEndpoint extends Endpoint {
     );
     if (sameSlug != null && sameSlug.id != box.id) {
       throw InvalidInputException(
-        message: 'En annen kasse bruker allerede nettadressen «${box.slug}».',
+        problem: InputProblem.slugTaken,
+        value: box.slug,
       );
     }
     if (box.id == null) return Birdhouse.db.insertRow(session, box);
@@ -87,10 +84,13 @@ class AdminEndpoint extends Endpoint {
   /// Adds a camera, or changes it if it has an id.
   Future<AdminCamera> saveCamera(Session session, CameraInput input) async {
     await _existingBox(session, input.birdhouseId);
-    final name = _required(input.name, 'Kameraet må ha et navn.');
-    if (!(input.motionLimit >= 0.05 && input.motionLimit <= 50)) {
+    final name = _required(input.name, InputProblem.cameraNameMissing);
+    const lowest = 0.05, highest = 50.0;
+    if (!(input.motionLimit >= lowest && input.motionLimit <= highest)) {
       throw InvalidInputException(
-        message: 'Grensen for bevegelse må være fra 0,05 til 50 prosent.',
+        problem: InputProblem.motionLimitOutOfRange,
+        lowest: lowest,
+        highest: highest,
       );
     }
     final (:url, :username, :password, :existing) = await _source(
@@ -214,11 +214,11 @@ class AdminEndpoint extends Endpoint {
       orderBy: (t) => t.takenAt,
     );
     final settings = await loadSettings(session);
-    String? problem;
+    InputProblem? problem;
     try {
       await PictureStore.checkFolder(pictureStore.folderOf(settings));
     } on InvalidInputException catch (error) {
-      problem = error.message;
+      problem = error.problem;
     }
     return SettingsOverview(
       settings: settings,
@@ -284,10 +284,7 @@ class AdminEndpoint extends Endpoint {
       // Otherwise the saved password could be sent to any machine by changing
       // the address.
       if (host != Uri.parse(existing!.sourceUrl).host) {
-        throw InvalidInputException(
-          message:
-              'Skriv inn passordet til kameraet på nytt, siden adressen er endret.',
-        );
+        throw InvalidInputException(problem: InputProblem.cameraPasswordNeeded);
       }
       password = cameraPasswords(session).decrypt(existing.sourcePassword!);
     }
@@ -315,15 +312,11 @@ class AdminEndpoint extends Endpoint {
 
   Future<Birdhouse> _existingBox(Session session, int id) async =>
       await Birdhouse.db.findById(session, id) ??
-      (throw InvalidInputException(
-        message: 'Denne kassen finnes ikke lenger.',
-      ));
+      (throw InvalidInputException(problem: InputProblem.boxGone));
 
   Future<Camera> _existingCamera(Session session, int id) async =>
       await Camera.db.findById(session, id) ??
-      (throw InvalidInputException(
-        message: 'Dette kameraet finnes ikke lenger.',
-      ));
+      (throw InvalidInputException(problem: InputProblem.cameraGone));
 
   static AdminCamera _forAdmin(Camera camera) {
     final level = motionMonitor?.levelOf(camera.id!);
@@ -344,8 +337,8 @@ class AdminEndpoint extends Endpoint {
     );
   }
 
-  static String _required(String text, String message) =>
-      _optional(text) ?? (throw InvalidInputException(message: message));
+  static String _required(String text, InputProblem ifMissing) =>
+      _optional(text) ?? (throw InvalidInputException(problem: ifMissing));
 
   static String? _optional(String? text) {
     final trimmed = text?.trim() ?? '';

@@ -4,18 +4,20 @@ import 'package:jaspr/jaspr.dart';
 import 'package:universal_web/web.dart' as web;
 
 import '../api.dart';
-import '../format.dart';
+import '../language.dart';
 import 'field.dart';
 
 /// What happens to pictures after the first days, when all are kept.
 enum _Older {
-  hourlyForever('Behold ett bilde i timen for alltid'),
-  hourlyForDays('Behold ett bilde i timen en stund til, og slett så resten'),
-  delete('Slett dem');
+  hourlyForever,
+  hourlyForDays,
+  delete;
 
-  const _Older(this.label);
-
-  final String label;
+  String label(Texts texts) => switch (this) {
+    hourlyForever => texts.keepHourlyForever,
+    hourlyForDays => texts.keepHourlyForDays,
+    delete => texts.deleteOlder,
+  };
 }
 
 /// Settings that apply to all cameras.
@@ -37,7 +39,7 @@ class _SettingsFormState extends State<SettingsForm> {
   var _folder = '';
   var _busy = false;
   var _saved = false;
-  String? _error;
+  Message? _error;
 
   @override
   void initState() {
@@ -52,13 +54,13 @@ class _SettingsFormState extends State<SettingsForm> {
       _error = null;
     });
     SettingsOverview? overview;
-    String? error;
+    Message? error;
     try {
       overview = await work();
     } on InvalidInputException catch (exception) {
-      error = exception.message;
+      error = (texts) => texts.refusal(exception);
     } catch (_) {
-      error = 'Får ikke kontakt med serveren. Prøv igjen.';
+      error = (texts) => texts.noContactTryAgain;
     }
     if (!mounted) return false;
     setState(() {
@@ -105,7 +107,7 @@ class _SettingsFormState extends State<SettingsForm> {
     if (invalid) {
       setState(() {
         _saved = false;
-        _error = 'Skriv et helt tall, minst 1, i alle feltene.';
+        _error = (texts) => texts.numbersNeeded;
       });
       return;
     }
@@ -116,10 +118,7 @@ class _SettingsFormState extends State<SettingsForm> {
       keepHourlyDays: keepHourly,
       pictureFolder: _folder.trim().isEmpty ? null : _folder.trim(),
     );
-    if (_keepsLess(_overview!.settings, changed) &&
-        !web.window.confirm(
-          'Bilder som er eldre enn du nå har valgt, blir slettet med en gang. Det kan ikke angres. Vil du fortsette?',
-        )) {
+    if (_keepsLess(_overview!.settings, changed) && !web.window.confirm(context.texts.confirmKeepLess)) {
       return;
     }
     if (await _run(() => api.admin.changeSettings(changed)) && mounted) setState(() => _saved = true);
@@ -134,11 +133,12 @@ class _SettingsFormState extends State<SettingsForm> {
 
   @override
   Component build(BuildContext context) {
+    final texts = context.texts;
     final overview = _overview;
     if (overview == null) {
       return switch (_error) {
-        final error? => p(classes: 'error', attributes: {'role': 'alert'}, [.text(error)]),
-        null => p(classes: 'message', [.text('Laster…')]),
+        final error? => p(classes: 'error', attributes: {'role': 'alert'}, [.text(error(texts))]),
+        null => p(classes: 'message', [.text(texts.loading)]),
       };
     }
     return form(
@@ -150,119 +150,113 @@ class _SettingsFormState extends State<SettingsForm> {
         },
       },
       [
-        p(classes: 'muted', [.text('Innstillingene gjelder for alle kameraer.')]),
+        p(classes: 'muted', [.text(texts.settingsIntro)]),
         fieldset([
-          legend([.text('Når skal det tas bilder?')]),
+          legend([.text(texts.whenToTakePictures)]),
           CheckField(
-            name: 'Ta bilder jevnlig',
-            hint: 'Uten dette tas det bare bilder når noe beveger seg.',
+            name: texts.takeRegularly,
+            hint: texts.takeRegularlyHint,
             value: _regular,
             onChange: (value) => setState(() => _regular = value),
           ),
           if (_regular)
             NumberField(
-              name: 'Tid mellom bildene',
-              unit: 'minutter',
+              name: texts.timeBetween,
+              unit: texts.minutes,
               value: _interval,
               onInput: (value) => _interval = value,
             ),
           NumberField(
-            name: 'Tid mellom bildene når noe beveger seg',
-            unit: 'sekunder',
-            hint: 'Det første bildet tas med en gang. Varer bevegelsen lenger enn dette, tas det flere.',
+            name: texts.timeBetweenMovement,
+            unit: texts.seconds,
+            hint: texts.timeBetweenMovementHint,
             value: _motionInterval,
             onInput: (value) => _motionInterval = value,
           ),
         ]),
         fieldset([
-          legend([.text('Hvor lenge skal bildene lagres?')]),
-          p(classes: 'muted', [.text(_storage(overview))]),
+          legend([.text(texts.howLongToKeep)]),
+          p(classes: 'muted', [.text(_storage(overview, texts))]),
           NumberField(
-            name: 'Behold alle bilder i',
-            unit: 'dager',
+            name: texts.keepAllFor,
+            unit: texts.days,
             value: _keepAll,
             onInput: (value) => _keepAll = value,
           ),
           ChoiceField(
-            name: 'Når bildene blir eldre enn det',
+            name: texts.whenOlder,
             value: _older,
-            choices: {for (final choice in _Older.values) choice: choice.label},
+            choices: {for (final choice in _Older.values) choice: choice.label(texts)},
             onChange: (value) => setState(() => _older = value),
           ),
           if (_older == _Older.hourlyForDays)
             NumberField(
-              name: 'Behold ett bilde i timen i',
-              unit: 'dager til',
+              name: texts.keepHourlyFor,
+              unit: texts.moreDays,
               value: _keepHourly,
               onInput: (value) => _keepHourly = value,
             ),
         ]),
         fieldset([
-          legend([.text('Hvor skal bildene lagres?')]),
+          legend([.text(texts.whereToKeep)]),
           if (overview.pictureFolderProblem case final problem?)
             p(
               classes: 'error',
               attributes: {'role': 'alert'},
               [
-                .text('Bilder kan ikke lagres nå. $problem'),
+                .text(
+                  texts.cannotSavePictures(
+                    texts.inputProblem(
+                      problem,
+                      value: overview.settings.pictureFolder ?? overview.defaultPictureFolder,
+                    ),
+                  ),
+                ),
               ],
             ),
           if (overview.movingPictures)
-            p(
-              classes: 'online',
-              attributes: {'role': 'status'},
-              [
-                .text('Bildene flyttes til den nye mappen. De kan ses som vanlig imens.'),
-              ],
-            ),
+            p(classes: 'online', attributes: {'role': 'status'}, [.text(texts.movingPictures)]),
           Field(
-            name: 'Mappe på serveren',
+            name: texts.folder,
             placeholder: overview.defaultPictureFolder,
-            hint:
-                'La feltet stå tomt for å bruke standardmappen. '
-                'Velger du en ny mappe, flyttes bildene du har dit.',
+            hint: texts.folderHint,
             value: _folder,
             onInput: (value) => _folder = value,
           ),
-          _dockerHelp,
+          _dockerHelp(texts),
         ]),
-        if (_error case final error?) p(classes: 'error', attributes: {'role': 'alert'}, [.text(error)]),
-        if (_saved) p(classes: 'online', attributes: {'role': 'status'}, [.text('Innstillingene er lagret.')]),
+        if (_error case final error?) p(classes: 'error', attributes: {'role': 'alert'}, [.text(error(texts))]),
+        if (_saved) p(classes: 'online', attributes: {'role': 'status'}, [.text(texts.settingsSaved)]),
         div(classes: 'choices', [
-          button(type: ButtonType.submit, disabled: _busy, [.text(_busy ? 'Lagrer…' : 'Lagre innstillingene')]),
+          button(type: ButtonType.submit, disabled: _busy, [.text(_busy ? texts.saving : texts.saveSettings)]),
         ]),
       ],
     );
   }
 
-  static const _dockerHelp = div(classes: 'help', [
-    strong([.text('Kjører serveren i Docker eller Kubernetes?')]),
-    p([
-      .text(
-        'Da ser serveren bare mapper som er montert i containeren. '
-        'Uten montering forsvinner bildene når containeren byttes ut.',
-      ),
-    ]),
+  static Component _dockerHelp(Texts texts) => div(classes: 'help', [
+    strong([.text(texts.dockerQuestion)]),
+    p([.text(texts.dockerIntro)]),
     ol([
-      li([.text('Lag en mappe på maskinen, for eksempel /mnt/disk/fuglekasse. Serveren må ha skrivetilgang til den.')]),
+      li([.text(texts.dockerMakeFolder)]),
       li([
-        .text('Monter mappen i containeren, og start containeren på nytt. I Docker Compose:'),
+        .text(texts.dockerMount),
         pre([
-          code([.text('volumes:\n  - /mnt/disk/fuglekasse:/bilder')]),
+          code([.text('volumes:\n  - /mnt/disk/fuglekasse:$exampleFolder')]),
         ]),
-        .text('I Kubernetes bruker du et volum med mountPath: /bilder.'),
+        .text(texts.dockerKubernetes),
       ]),
-      li([
-        .text('Skriv stien etter kolonet i feltet over, her /bilder. Det er den serveren ser, ikke stien på maskinen.'),
-      ]),
+      li([.text(texts.dockerEnterPath)]),
     ]),
   ]);
 
-  static String _storage(SettingsOverview overview) {
+  static String _storage(SettingsOverview overview, Texts texts) {
     final SettingsOverview(:pictureCount, :pictureBytes, :oldestPicture) = overview;
-    if (oldestPicture == null) return 'Det er ingen bilder ennå.';
-    final pictures = pictureCount == 1 ? '1 bilde' : '$pictureCount bilder';
-    return 'Nå er det lagret $pictures, som bruker ${formatBytes(pictureBytes)}. '
-        'Det eldste er fra ${formatWhen(oldestPicture)}.';
+    if (oldestPicture == null) return texts.noPictures;
+    return texts.storage(
+      pictures: pictureCount,
+      size: texts.bytes(pictureBytes),
+      oldest: texts.when(oldestPicture),
+    );
   }
 }

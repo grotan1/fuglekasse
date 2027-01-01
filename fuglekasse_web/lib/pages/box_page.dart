@@ -5,6 +5,7 @@ import '../api.dart';
 import '../components/gallery.dart';
 import '../components/live_view.dart';
 import '../components/loader.dart';
+import '../language.dart';
 
 /// One bird box with live video and still pictures.
 class BoxPage extends StatefulComponent {
@@ -21,9 +22,7 @@ class _BoxPageState extends State<BoxPage> {
 
   @override
   Component build(BuildContext context) {
-    final nothingHere = p(classes: 'message', [
-      .text('Denne kassen finnes ikke, eller den er ikke åpen for besøkende.'),
-    ]);
+    final nothingHere = p(classes: 'message', [.text(context.texts.noSuchBox)]);
     if (_gone) return nothingHere;
 
     return Loader(

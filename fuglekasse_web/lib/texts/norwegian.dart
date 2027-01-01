@@ -1,0 +1,485 @@
+import 'package:fuglekasse_client/fuglekasse_client.dart';
+
+import 'texts.dart';
+
+class NorwegianTexts extends Texts {
+  const NorwegianTexts();
+
+  @override
+  List<String> get codes => const ['nb', 'no', 'nn'];
+  @override
+  String get name => 'Norsk';
+  @override
+  String get language => 'Språk';
+
+  static const _months = [
+    'jan.',
+    'feb.',
+    'mars',
+    'april',
+    'mai',
+    'juni',
+    'juli',
+    'aug.',
+    'sep.',
+    'okt.',
+    'nov.',
+    'des.',
+  ];
+
+  @override
+  String date(DateTime date, {required bool withYear}) =>
+      '${date.day}. ${_months[date.month - 1]}${withYear ? ' ${date.year}' : ''}';
+  @override
+  String get at => 'kl.';
+  @override
+  String get decimalSign => ',';
+
+  @override
+  String get loading => 'Laster…';
+  @override
+  String get tryAgain => 'Prøv igjen';
+  @override
+  String get cancel => 'Avbryt';
+  @override
+  String get saving => 'Lagrer…';
+  @override
+  String get somethingWentWrong => 'Noe gikk galt. Prøv igjen.';
+  @override
+  String get noContact => 'Får ikke kontakt med serveren.';
+  @override
+  String get noContactTryAgain => 'Får ikke kontakt med serveren. Prøv igjen.';
+  @override
+  String get noContactTrying => 'Får ikke kontakt med serveren. Prøver igjen…';
+
+  @override
+  String get noSuchPage => 'Denne siden finnes ikke.';
+  @override
+  String get toTheBoxes => 'Gå til fuglekassene';
+  @override
+  String get allRightsReserved => 'Alle rettigheter forbeholdt';
+  @override
+  String madeBy(String name) => 'Utviklet med ❤️ av $name';
+
+  @override
+  String get boxes => 'Fuglekasser';
+  @override
+  String get boxesIntro => 'Se hva som skjer i kassene akkurat nå. Velg en kasse for større video og bilder.';
+  @override
+  String get noBoxesToShow => 'Det er ingen kasser å vise ennå.';
+  @override
+  String get noCamera => 'Uten kamera';
+
+  @override
+  String get noSuchBox => 'Denne kassen finnes ikke, eller den er ikke åpen for besøkende.';
+  @override
+  String get boxHasNoCamera => 'Kassen har ikke noe kamera akkurat nå.';
+  @override
+  String get live => 'Direkte';
+  @override
+  String get connecting => 'Kobler til…';
+  @override
+  String get paused => 'På pause';
+  @override
+  String get signalLost => 'Mistet signalet, prøver igjen…';
+  @override
+  String get offline => 'Frakoblet';
+  @override
+  String get turnSoundOn => 'Slå på lyden';
+  @override
+  String get turnSoundOff => 'Slå av lyden';
+  @override
+  String get pause => 'Pause';
+  @override
+  String get resume => 'Fortsett';
+  @override
+  String get fullscreen => 'Fullskjerm';
+  @override
+  String get exitFullscreen => 'Avslutt fullskjerm';
+  @override
+  String get chooseCamera => 'Velg kamera';
+  @override
+  String showLarge(String camera) => 'Vis $camera stort';
+  @override
+  String get isOffline => 'frakoblet';
+  @override
+  String get isMoving => 'bevegelse';
+  @override
+  String get smallWindow => 'Bilde i bilde';
+  @override
+  String get smallWindowForOther => 'Viser det andre kameraet i et lite vindu. Trykk på det for å bytte.';
+  @override
+  String get smallWindowForMany => 'Viser et kamera til i et lite vindu. Trykk på det for å bytte.';
+  @override
+  String get smallWindowOff => 'Av';
+  @override
+  String watchingNow(int viewers) => '$viewers ser på nå';
+  @override
+  String get somethingMoves => 'Noe beveger seg';
+  @override
+  String offlineSince(String when) =>
+      'Kameraet er frakoblet, sist sett $when. Videoen starter av seg selv når det er tilbake.';
+  @override
+  String get noVideoSoFar => 'Kameraet har ikke sendt video ennå.';
+  @override
+  String lastPicture(String when) => 'Det siste bildet, tatt $when';
+
+  @override
+  String get pictures => 'Bilder';
+  @override
+  String get last20 => 'Siste 20';
+  @override
+  String get last5Hours => 'Siste 5 timer';
+  @override
+  String get movement => 'Bevegelse';
+  @override
+  String get noPictures => 'Det er ingen bilder ennå.';
+  @override
+  String get noPicturesLast5Hours => 'Det er ikke tatt bilder de siste 5 timene.';
+  @override
+  String get noMovement => 'Ingen bevegelse er oppdaget ennå.';
+  @override
+  String get picturesFailed => 'Klarte ikke å hente bildene.';
+  @override
+  String get showMore => 'Vis flere';
+  @override
+  String get close => 'Lukk';
+  @override
+  String get previousPicture => 'Forrige bilde';
+  @override
+  String get nextPicture => 'Neste bilde';
+  @override
+  String pictureTaken(String when) => 'Bilde tatt $when';
+  @override
+  String showPictureTaken(String when) => 'Vis bilde tatt $when';
+
+  @override
+  String get signIn => 'Logg inn';
+  @override
+  String get signInIntro => 'Bare for den som eier kassene. Du trenger ikke logge inn for å se på.';
+  @override
+  String get signingIn => 'Logger inn…';
+  @override
+  String get email => 'E-post';
+  @override
+  String get password => 'Passord';
+  @override
+  String get wrongLogin => 'Feil e-post eller passord.';
+  @override
+  String get tooManyAttempts => 'For mange forsøk. Vent noen minutter og prøv igjen.';
+
+  @override
+  String get manage => 'Administrer';
+  @override
+  String get signOut => 'Logg ut';
+  @override
+  String get tabBoxes => 'Kasser';
+  @override
+  String get tabSettings => 'Innstillinger';
+  @override
+  String get notAnAdmin => 'Denne kontoen kan ikke administrere fuglekassene.';
+  @override
+  String get videoServerAway => 'Videoserveren svarer ikke, så ingen kameraer virker akkurat nå.';
+  @override
+  String get manageIntro => 'Hver kasse har sin egen side for besøkende. Kameraet som filmer, hører til inne i kassen.';
+  @override
+  String get noBoxesYet => 'Du har ingen kasser ennå.';
+  @override
+  String get addBox => 'Legg til kasse';
+  @override
+  String get editBox => 'Rediger kassen';
+  @override
+  String get visibleToAll => 'Synlig for alle';
+  @override
+  String get seeThePage => 'Se siden';
+  @override
+  String get hiddenFromVisitors => 'Skjult for besøkende';
+  @override
+  String camerasInBox(int count) => count > 1 ? 'Kameraer i denne kassen' : 'Kamera i denne kassen';
+  @override
+  String get visitorsCanSwitch => 'Besøkende kan bytte mellom kameraene, og ser navnene på dem.';
+  @override
+  String get noCameraYet => 'Det er ikke noe kamera her ennå, så kassen har ingen video å vise.';
+  @override
+  String get addCamera => 'Legg til kamera';
+  @override
+  String get addAnotherCamera => 'Legg til et kamera til';
+  @override
+  String addCameraTo(String box) => 'Legg til kamera i $box';
+  @override
+  String get editCamera => 'Rediger kameraet';
+  @override
+  String get cameraPaused => 'Satt på pause';
+  @override
+  String cameraSends({required bool sound, required bool? moving}) => [
+    sound ? 'Sender video med lyd' : 'Sender video',
+    if (moving == null) 'ser ikke etter bevegelse' else if (moving) 'noe beveger seg',
+  ].join(', ');
+  @override
+  String cameraOffline(String when) => 'Frakoblet, sist sett $when';
+  @override
+  String get cameraNoVideoYet => 'Ingen video ennå';
+
+  @override
+  String get newBox => 'Ny kasse';
+  @override
+  String get boxName => 'Navn';
+  @override
+  String get boxNameExample => 'For eksempel Blåmeis i hagen';
+  @override
+  String get place => 'Sted';
+  @override
+  String get placeExample => 'For eksempel Østlandet';
+  @override
+  String get placeHint => 'Vises for besøkende. Skriv bare et omtrentlig område, ikke adressen.';
+  @override
+  String get description => 'Beskrivelse';
+  @override
+  String get descriptionExample => 'For eksempel hvilken fugl som bor her';
+  @override
+  String get webAddress => 'Nettadresse';
+  @override
+  String webAddressHint(String address) => 'Siden til kassen blir $address';
+  @override
+  String get showToAll => 'Vis kassen for alle';
+  @override
+  String get showToAllHint => 'Alle som åpner nettsiden, kan se video og bilder. Uten dette er kassen skjult.';
+  @override
+  String get saveAndAddCamera => 'Lagre og legg til kamera';
+  @override
+  String get saveBox => 'Lagre kassen';
+  @override
+  String get deleteBox => 'Slett kassen';
+  @override
+  String confirmDeleteBox(String name) => 'Vil du slette «$name» med kameraer og alle bilder? Det kan ikke angres.';
+  @override
+  String get boxNotSaved => 'Kassen ble ikke lagret. Prøv igjen.';
+  @override
+  String get boxNotDeleted => 'Kassen ble ikke slettet. Prøv igjen.';
+
+  @override
+  String get newCamera => 'Nytt kamera';
+  @override
+  String get cameraName => 'Navn på kameraet';
+  @override
+  String get cameraNameExample => 'For eksempel Taket';
+  @override
+  String get cameraInUse => 'Kameraet er i bruk';
+  @override
+  String get cameraInUseHint => 'Uten dette er kameraet satt på pause: ingen video og ingen nye bilder.';
+  @override
+  String get connection => 'Tilkobling';
+  @override
+  String get cameraAddress => 'Kameraets adresse';
+  @override
+  String get cameraAddressHint =>
+      'Skriv IP-adressen, og brukernavnet og passordet under, og trykk «$findVideo». '
+      'Du kan også skrive hele RTSP-adressen fra bruksanvisningen, uten brukernavn og passord.';
+  @override
+  String get username => 'Brukernavn';
+  @override
+  String get passwordIsSaved => 'Passordet er lagret. La feltet stå tomt for å beholde det.';
+  @override
+  String get findVideo => 'Finn video';
+  @override
+  String get finding => 'Leter…';
+  @override
+  String get testConnection => 'Test tilkoblingen';
+  @override
+  String get testing => 'Tester…';
+  @override
+  String get sound => 'Lyd';
+  @override
+  String get sendSound => 'Send lyd til besøkende';
+  @override
+  String get sendSoundHint =>
+      'Uten dette henter serveren bare bildet, og ingen kan høre kameraet. '
+      'Husk at det kan fange opp folk som snakker i nærheten.';
+  @override
+  String get takePicturesOfMovement => 'Ta bilder når noe beveger seg';
+  @override
+  String get takePicturesOfMovementHint => 'Bildene får merket «$isMoving» på siden til kassen.';
+  @override
+  String get sensitivity => 'Følsomhet';
+  @override
+  String get sensitivityVeryHigh => 'Svært høy: også små bevegelser, men kan slå ut uten grunn';
+  @override
+  String get sensitivityHigh => 'Høy: passer for de fleste (anbefalt)';
+  @override
+  String get sensitivityMedium => 'Middels: bare tydelige bevegelser';
+  @override
+  String get sensitivityLow => 'Lav: bare store bevegelser';
+  @override
+  String sensitivityOwn(String percent) => 'Egen: $percent % av bildet';
+  @override
+  String get enoughMovement =>
+      'Det siste minuttet var det nok bevegelse til å ta bilde. '
+      'Skjedde det ingenting foran kameraet, bør du velge lavere følsomhet.';
+  @override
+  String get tooLittleMovement =>
+      'Det siste minuttet var det for lite bevegelse til å ta bilde. '
+      'Var det en fugl der, bør du velge høyere følsomhet.';
+  @override
+  String get saveCamera => 'Lagre kameraet';
+  @override
+  String get deleteCamera => 'Slett kameraet';
+  @override
+  String get deleting => 'Sletter…';
+  @override
+  String confirmDeleteCamera(String name) =>
+      'Vil du slette kameraet «$name» og alle bildene fra det? Det kan ikke angres.';
+  @override
+  String findProblem(CameraProblem problem) => switch (problem) {
+    CameraProblem.unreachable =>
+      'Fant ikke kameraet med ONVIF. Sjekk adressen, og at ONVIF er slått på i kameraets egne '
+          'innstillinger. Du kan også skrive hele RTSP-adressen selv.',
+    CameraProblem.unauthorized => 'Kameraet godtok ikke brukernavnet og passordet.',
+    _ => 'Kameraet svarer, men sier ikke hvilken video det har. Skriv hele RTSP-adressen selv.',
+  };
+  @override
+  String get foundOneVideo => 'Kameraet har én video, og adressen er fylt ut.';
+  @override
+  String get foundManyVideos =>
+      'Velg videoen som skal brukes. En stor video er skarpest. '
+      'En liten bruker mindre nettlinje og gir serveren mindre å gjøre.';
+  @override
+  String get preferH264 => 'Velg helst H.264. Mange nettlesere kan ikke spille av andre formater.';
+  @override
+  String pictureRate(int perSecond) => '$perSecond bilder/s';
+  @override
+  String testProblem(CameraProblem problem) => switch (problem) {
+    CameraProblem.unreachable => 'Ingen svarer på denne adressen. Sjekk adressen, og at kameraet er slått på.',
+    CameraProblem.unauthorized => 'Kameraet godtok ikke brukernavnet og passordet.',
+    CameraProblem.notFound => 'Kameraet svarer, men har ingen video her. Sjekk den siste delen av adressen.',
+    CameraProblem.noVideo => 'Kameraet svarer, men det kom ikke noe bilde. Prøv igjen.',
+  };
+  @override
+  String get testPicture => 'Testbilde fra kameraet';
+  @override
+  String cameraWorks({required String size, required String format}) =>
+      'Kameraet virker. Bildet er $size, videoformatet er $format.';
+  @override
+  String formatNotPlayed(String format) =>
+      'Mange nettlesere kan ikke spille av $format. Velg H.264 i kameraets egne innstillinger.';
+  @override
+  String get soundIsSent =>
+      'Kameraet sender lyd, og besøkende kan høre den. Den kan fange opp folk som snakker i nærheten.';
+  @override
+  String get soundIsNotSent => 'Kameraet har lyd, men den blir ikke sendt til besøkende.';
+  @override
+  String get cameraHasNoSound => 'Kameraet sender ikke lyd. Den kan være slått av i kameraets egne innstillinger.';
+
+  @override
+  String get settingsIntro => 'Innstillingene gjelder for alle kameraer.';
+  @override
+  String get whenToTakePictures => 'Når skal det tas bilder?';
+  @override
+  String get takeRegularly => 'Ta bilder jevnlig';
+  @override
+  String get takeRegularlyHint => 'Uten dette tas det bare bilder når noe beveger seg.';
+  @override
+  String get timeBetween => 'Tid mellom bildene';
+  @override
+  String get minutes => 'minutter';
+  @override
+  String get timeBetweenMovement => 'Tid mellom bildene når noe beveger seg';
+  @override
+  String get seconds => 'sekunder';
+  @override
+  String get timeBetweenMovementHint =>
+      'Det første bildet tas med en gang. Varer bevegelsen lenger enn dette, tas det flere.';
+  @override
+  String get howLongToKeep => 'Hvor lenge skal bildene lagres?';
+  @override
+  String get keepAllFor => 'Behold alle bilder i';
+  @override
+  String get days => 'dager';
+  @override
+  String get whenOlder => 'Når bildene blir eldre enn det';
+  @override
+  String get keepHourlyForever => 'Behold ett bilde i timen for alltid';
+  @override
+  String get keepHourlyForDays => 'Behold ett bilde i timen en stund til, og slett så resten';
+  @override
+  String get deleteOlder => 'Slett dem';
+  @override
+  String get keepHourlyFor => 'Behold ett bilde i timen i';
+  @override
+  String get moreDays => 'dager til';
+  @override
+  String storage({required int pictures, required String size, required String oldest}) =>
+      'Nå er det lagret ${pictures == 1 ? '1 bilde' : '$pictures bilder'}, som bruker $size. '
+      'Det eldste er fra $oldest.';
+  @override
+  String get whereToKeep => 'Hvor skal bildene lagres?';
+  @override
+  String cannotSavePictures(String problem) => 'Bilder kan ikke lagres nå. $problem';
+  @override
+  String get movingPictures => 'Bildene flyttes til den nye mappen. De kan ses som vanlig imens.';
+  @override
+  String get folder => 'Mappe på serveren';
+  @override
+  String get folderHint =>
+      'La feltet stå tomt for å bruke standardmappen. Velger du en ny mappe, flyttes bildene du har dit.';
+  @override
+  String get dockerQuestion => 'Kjører serveren i Docker eller Kubernetes?';
+  @override
+  String get dockerIntro =>
+      'Da ser serveren bare mapper som er montert i containeren. '
+      'Uten montering forsvinner bildene når containeren byttes ut.';
+  @override
+  String get dockerMakeFolder =>
+      'Lag en mappe på maskinen, for eksempel /mnt/disk/fuglekasse. Serveren må ha skrivetilgang til den.';
+  @override
+  String get dockerMount => 'Monter mappen i containeren, og start containeren på nytt. I Docker Compose:';
+  @override
+  String get dockerKubernetes => 'I Kubernetes bruker du et volum med mountPath: $exampleFolder.';
+  @override
+  String get dockerEnterPath =>
+      'Skriv stien etter kolonet i feltet over, her $exampleFolder. '
+      'Det er den serveren ser, ikke stien på maskinen.';
+  @override
+  String get saveSettings => 'Lagre innstillingene';
+  @override
+  String get settingsSaved => 'Innstillingene er lagret.';
+  @override
+  String get numbersNeeded => 'Skriv et helt tall, minst 1, i alle feltene.';
+  @override
+  String get confirmKeepLess =>
+      'Bilder som er eldre enn du nå har valgt, blir slettet med en gang. Det kan ikke angres. Vil du fortsette?';
+
+  @override
+  String inputProblem(InputProblem problem, {String value = '', String lowest = '', String highest = ''}) {
+    String outOfRange(String name, String unit) => '«$name» må være fra $lowest til $highest $unit.';
+    return switch (problem) {
+      InputProblem.boxGone => 'Denne kassen finnes ikke lenger.',
+      InputProblem.cameraGone => 'Dette kameraet finnes ikke lenger.',
+      InputProblem.boxNameMissing => 'Kassen må ha et navn.',
+      InputProblem.slugInvalid =>
+        'Nettadressen kan bare ha små bokstaver fra a til z, tall og enkle bindestreker mellom dem.',
+      InputProblem.slugTaken => 'En annen kasse bruker allerede nettadressen «$value».',
+      InputProblem.cameraNameMissing => 'Kameraet må ha et navn.',
+      InputProblem.motionLimitOutOfRange => 'Grensen for bevegelse må være fra $lowest til $highest prosent.',
+      InputProblem.sourceUrlInvalid =>
+        'Adressen må se slik ut: rtsp://192.168.1.20:554/stream1. '
+            'Trykk «$findVideo» hvis du bare har IP-adressen.',
+      InputProblem.loginInSourceUrl => 'Skriv brukernavnet og passordet i egne felt, ikke i adressen.',
+      InputProblem.cameraHostInvalid => 'Skriv IP-adressen til kameraet, for eksempel 192.168.1.20.',
+      InputProblem.cameraPasswordNeeded => 'Skriv inn passordet til kameraet på nytt, siden adressen er endret.',
+      InputProblem.pictureIntervalOutOfRange => outOfRange(timeBetween, minutes),
+      InputProblem.motionIntervalOutOfRange => outOfRange(timeBetweenMovement, seconds),
+      InputProblem.keepAllDaysOutOfRange => outOfRange(keepAllFor, days),
+      InputProblem.keepHourlyDaysOutOfRange => outOfRange(keepHourlyFor, days),
+      InputProblem.folderPathNotFull => 'Skriv hele stien til mappen, for eksempel $exampleFolder.',
+      InputProblem.folderNotFound =>
+        'Mappen «$value» finnes ikke der serveren kjører. '
+            'I Docker må mappen være montert i containeren, og du må skrive '
+            'stien inne i containeren, ikke stien på maskinen.',
+      InputProblem.folderNotWritable =>
+        'Serveren får ikke lagre i mappen «$value». '
+            'Sjekk at den har skrivetilgang, og at disken ikke er full.',
+      InputProblem.picturesStillMoving =>
+        'Bildene flyttes fortsatt etter forrige endring. Vent til det er ferdig før du velger en ny mappe.',
+    };
+  }
+}

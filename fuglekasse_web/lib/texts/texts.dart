@@ -1,0 +1,299 @@
+import 'package:fuglekasse_client/fuglekasse_client.dart';
+
+/// A message that is put into words when it is shown, in the language that is
+/// used then.
+typedef Message = String Function(Texts texts);
+
+/// A folder inside the container, for examples. The same as in
+/// deploy/compose.container.yaml.
+const exampleFolder = '/bilder';
+
+/// Every text on the web page, in one language.
+///
+/// To add a language, copy `english.dart`, translate it, and add the new class to
+/// `languages` in `language.dart`. The build fails if a text is missing.
+abstract class Texts {
+  const Texts();
+
+  // The language itself
+
+  /// The codes browsers use for the language. The page is marked with the first.
+  List<String> get codes;
+
+  /// What the language calls itself.
+  String get name;
+
+  /// The word "language".
+  String get language;
+
+  // Times and numbers
+
+  /// A date such as "28 Dec", with the year if [withYear].
+  String date(DateTime date, {required bool withYear});
+
+  /// What stands between a date and a time in a sentence, and before a time alone.
+  String get at;
+  String get decimalSign;
+
+  /// A short time for lists, such as "19:40" or "28 Dec 19:40".
+  String time(DateTime time) => _join(time, ' ');
+
+  /// A time inside a sentence, such as "at 19:40" or "28 Dec at 19:40".
+  String when(DateTime time) => _join(time, ' $at ');
+
+  /// The time in the visitor's own time zone, with the date if it is not today.
+  String _join(DateTime time, String separator) {
+    final local = time.toLocal();
+    final now = DateTime.now();
+    String two(int number) => '$number'.padLeft(2, '0');
+
+    final sameYear = local.year == now.year;
+    final today = sameYear && local.month == now.month && local.day == now.day;
+    final day = today ? '' : date(local, withYear: !sameYear);
+    return '$day$separator${two(local.hour)}:${two(local.minute)}'.trimLeft();
+  }
+
+  String number(num number) =>
+      (number == number.round() ? '${number.round()}' : '$number').replaceAll('.', decimalSign);
+
+  String bytes(int bytes) {
+    final megabytes = bytes / (1000 * 1000);
+    final (size, unit) = megabytes < 1000 ? (megabytes, 'MB') : (megabytes / 1000, 'GB');
+    return '${size.toStringAsFixed(1).replaceAll('.', decimalSign)} $unit';
+  }
+
+  // Used in many places
+
+  String get loading;
+  String get tryAgain;
+  String get cancel;
+  String get saving;
+  String get somethingWentWrong;
+  String get noContact;
+  String get noContactTryAgain;
+  String get noContactTrying;
+
+  // Around every page
+
+  String get noSuchPage;
+  String get toTheBoxes;
+  String get allRightsReserved;
+  String madeBy(String name);
+
+  // The list of boxes
+
+  String get boxes;
+  String get boxesIntro;
+  String get noBoxesToShow;
+  String get noCamera;
+
+  // A box with its video
+
+  String get noSuchBox;
+  String get boxHasNoCamera;
+
+  /// On top of video that is live.
+  String get live;
+  String get connecting;
+  String get paused;
+  String get signalLost;
+  String get offline;
+  String get turnSoundOn;
+  String get turnSoundOff;
+  String get pause;
+  String get resume;
+  String get fullscreen;
+  String get exitFullscreen;
+  String get chooseCamera;
+  String showLarge(String camera);
+
+  /// After the name of a camera.
+  String get isOffline;
+  String get isMoving;
+  String get smallWindow;
+  String get smallWindowForOther;
+  String get smallWindowForMany;
+  String get smallWindowOff;
+  String watchingNow(int viewers);
+  String get somethingMoves;
+  String offlineSince(String when);
+  String get noVideoSoFar;
+  String lastPicture(String when);
+
+  // The pictures of a box
+
+  String get pictures;
+  String get last20;
+  String get last5Hours;
+  String get movement;
+  String get noPictures;
+  String get noPicturesLast5Hours;
+  String get noMovement;
+  String get picturesFailed;
+  String get showMore;
+  String get close;
+  String get previousPicture;
+  String get nextPicture;
+  String pictureTaken(String when);
+  String showPictureTaken(String when);
+
+  // Signing in
+
+  String get signIn;
+  String get signInIntro;
+  String get signingIn;
+  String get email;
+  String get password;
+  String get wrongLogin;
+  String get tooManyAttempts;
+
+  // The admin page
+
+  String get manage;
+  String get signOut;
+  String get tabBoxes;
+  String get tabSettings;
+  String get notAnAdmin;
+  String get videoServerAway;
+  String get manageIntro;
+  String get noBoxesYet;
+  String get addBox;
+  String get editBox;
+  String get visibleToAll;
+  String get seeThePage;
+  String get hiddenFromVisitors;
+  String camerasInBox(int count);
+  String get visitorsCanSwitch;
+  String get noCameraYet;
+  String get addCamera;
+  String get addAnotherCamera;
+  String addCameraTo(String box);
+  String get editCamera;
+  String get cameraPaused;
+
+  /// What a camera does now. [moving] is null when it does not look for movement.
+  String cameraSends({required bool sound, required bool? moving});
+  String cameraOffline(String when);
+  String get cameraNoVideoYet;
+
+  // The form for a box
+
+  String get newBox;
+  String get boxName;
+  String get boxNameExample;
+  String get place;
+  String get placeExample;
+  String get placeHint;
+  String get description;
+  String get descriptionExample;
+  String get webAddress;
+  String webAddressHint(String address);
+  String get showToAll;
+  String get showToAllHint;
+  String get saveAndAddCamera;
+  String get saveBox;
+  String get deleteBox;
+  String confirmDeleteBox(String name);
+  String get boxNotSaved;
+  String get boxNotDeleted;
+
+  // The form for a camera
+
+  String get newCamera;
+  String get cameraName;
+  String get cameraNameExample;
+  String get cameraInUse;
+  String get cameraInUseHint;
+  String get connection;
+  String get cameraAddress;
+  String get cameraAddressHint;
+  String get username;
+  String get passwordIsSaved;
+  String get findVideo;
+  String get finding;
+  String get testConnection;
+  String get testing;
+  String get sound;
+  String get sendSound;
+  String get sendSoundHint;
+  String get takePicturesOfMovement;
+  String get takePicturesOfMovementHint;
+  String get sensitivity;
+  String get sensitivityVeryHigh;
+  String get sensitivityHigh;
+  String get sensitivityMedium;
+  String get sensitivityLow;
+  String sensitivityOwn(String percent);
+  String get enoughMovement;
+  String get tooLittleMovement;
+  String get saveCamera;
+  String get deleteCamera;
+  String get deleting;
+  String confirmDeleteCamera(String name);
+
+  /// Why the camera did not say which videos it has.
+  String findProblem(CameraProblem problem);
+  String get foundOneVideo;
+  String get foundManyVideos;
+  String get preferH264;
+  String pictureRate(int perSecond);
+
+  /// Why no picture came from the camera.
+  String testProblem(CameraProblem problem);
+  String get testPicture;
+  String cameraWorks({required String size, required String format});
+  String formatNotPlayed(String format);
+  String get soundIsSent;
+  String get soundIsNotSent;
+  String get cameraHasNoSound;
+
+  // The settings
+
+  String get settingsIntro;
+  String get whenToTakePictures;
+  String get takeRegularly;
+  String get takeRegularlyHint;
+  String get timeBetween;
+  String get minutes;
+  String get timeBetweenMovement;
+  String get seconds;
+  String get timeBetweenMovementHint;
+  String get howLongToKeep;
+  String get keepAllFor;
+  String get days;
+  String get whenOlder;
+  String get keepHourlyForever;
+  String get keepHourlyForDays;
+  String get deleteOlder;
+  String get keepHourlyFor;
+  String get moreDays;
+  String storage({required int pictures, required String size, required String oldest});
+  String get whereToKeep;
+  String cannotSavePictures(String problem);
+  String get movingPictures;
+  String get folder;
+  String get folderHint;
+  String get dockerQuestion;
+  String get dockerIntro;
+  String get dockerMakeFolder;
+  String get dockerMount;
+  String get dockerKubernetes;
+  String get dockerEnterPath;
+  String get saveSettings;
+  String get settingsSaved;
+  String get numbersNeeded;
+  String get confirmKeepLess;
+
+  // What the server refuses
+
+  /// Why [problem] stops something from being saved. It can be about [value], or
+  /// about a number that must be from [lowest] to [highest].
+  String inputProblem(InputProblem problem, {String value = '', String lowest = '', String highest = ''});
+
+  String refusal(InvalidInputException refused) => inputProblem(
+    refused.problem,
+    value: refused.value ?? '',
+    lowest: number(refused.lowest ?? 0),
+    highest: number(refused.highest ?? 0),
+  );
+}

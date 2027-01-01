@@ -17,22 +17,20 @@ Future<void> saveSettings(
   PictureStore store,
 ) async {
   _check(
-    'Tid mellom bildene',
+    InputProblem.pictureIntervalOutOfRange,
     settings.pictureIntervalMinutes,
     0,
     1440,
-    'minutter',
   );
   _check(
-    'Tid mellom bildene når noe beveger seg',
+    InputProblem.motionIntervalOutOfRange,
     settings.motionPictureSeconds,
     5,
     3600,
-    'sekunder',
   );
-  _check('Behold alle bilder', settings.keepAllDays, 1, 3650, 'dager');
+  _check(InputProblem.keepAllDaysOutOfRange, settings.keepAllDays, 1, 3650);
   if (settings.keepHourlyDays case final days?) {
-    _check('Behold ett bilde i timen', days, 0, 3650, 'dager');
+    _check(InputProblem.keepHourlyDaysOutOfRange, days, 0, 3650);
   }
   final saved = await loadSettings(session);
   final folder = _folderFrom(settings.pictureFolder);
@@ -68,9 +66,7 @@ String? _folderFrom(String? input) {
   final folder = input?.trim() ?? '';
   if (folder.isEmpty) return null;
   if (!p.isAbsolute(folder)) {
-    throw InvalidInputException(
-      message: 'Skriv hele stien til mappen, for eksempel /bilder.',
-    );
+    throw InvalidInputException(problem: InputProblem.folderPathNotFull);
   }
   return p.normalize(folder);
 }
@@ -83,11 +79,7 @@ Future<String?> _changeFolder(
   PictureStore store,
 ) async {
   if (saved.movingPicturesFrom != null) {
-    throw InvalidInputException(
-      message:
-          'Bildene flyttes fortsatt etter forrige endring. '
-          'Vent til det er ferdig før du velger en ny mappe.',
-    );
+    throw InvalidInputException(problem: InputProblem.picturesStillMoving);
   }
   final before = store.folderOf(saved);
   final same = await PictureStore.checkFolder(
@@ -97,10 +89,13 @@ Future<String?> _changeFolder(
   return same ? null : before;
 }
 
-void _check(String name, int value, int lowest, int highest, String unit) {
+/// Throws [ifNot] when [value] is not from [lowest] to [highest].
+void _check(InputProblem ifNot, int value, int lowest, int highest) {
   if (value < lowest || value > highest) {
     throw InvalidInputException(
-      message: '«$name» må være fra $lowest til $highest $unit.',
+      problem: ifNot,
+      lowest: lowest.toDouble(),
+      highest: highest.toDouble(),
     );
   }
 }

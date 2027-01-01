@@ -29,6 +29,7 @@ import 'admin/camera_problem.dart' as _i7kcksqi;
 import 'admin/camera_stream.dart' as _ig6ojfbn;
 import 'admin/camera_streams_result.dart' as _iwjy9hjv;
 import 'admin/camera_test_result.dart' as _ideyg80i;
+import 'admin/input_problem.dart' as _iqf5ny9x;
 import 'admin/invalid_input_exception.dart' as _igltg4pm;
 import 'birdhouses/birdhouse.dart' as _icncvgiz;
 import 'birdhouses/birdhouse_summary.dart' as _igf6ed61;
@@ -50,6 +51,7 @@ export 'admin/camera_problem.dart';
 export 'admin/camera_stream.dart';
 export 'admin/camera_streams_result.dart';
 export 'admin/camera_test_result.dart';
+export 'admin/input_problem.dart';
 export 'admin/invalid_input_exception.dart';
 export 'birdhouses/birdhouse.dart';
 export 'birdhouses/birdhouse_summary.dart';
@@ -85,6 +87,7 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<_ig6ojfbn.CameraStream>,
           _is.getType<_iwjy9hjv.CameraStreamsResult>,
           _is.getType<_ideyg80i.CameraTestResult>,
+          _is.getType<_iqf5ny9x.InputProblem>,
           _is.getType<_igltg4pm.InvalidInputException>,
           _is.getType<_icncvgiz.Birdhouse>,
           _is.getType<_igf6ed61.BirdhouseSummary>,
@@ -106,6 +109,7 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<_ig6ojfbn.CameraStream?>,
           _is.getType<_iwjy9hjv.CameraStreamsResult?>,
           _is.getType<_ideyg80i.CameraTestResult?>,
+          _is.getType<_iqf5ny9x.InputProblem?>,
           _is.getType<_igltg4pm.InvalidInputException?>,
           _is.getType<_icncvgiz.Birdhouse?>,
           _is.getType<_igf6ed61.BirdhouseSummary?>,
@@ -140,6 +144,7 @@ class Protocol extends _is.DatabaseSerializationManager
           'CameraStream',
           'CameraStreamsResult',
           'CameraTestResult',
+          'InputProblem',
           'InvalidInputException',
           'Birdhouse',
           'BirdhouseSummary',
@@ -632,6 +637,9 @@ class Protocol extends _is.DatabaseSerializationManager
     if (t == _ideyg80i.CameraTestResult) {
       return _ideyg80i.CameraTestResult.fromJson(data) as T;
     }
+    if (t == _iqf5ny9x.InputProblem) {
+      return _iqf5ny9x.InputProblem.fromJson(data) as T;
+    }
     if (t == _igltg4pm.InvalidInputException) {
       return _igltg4pm.InvalidInputException.fromJson(data) as T;
     }
@@ -701,6 +709,9 @@ class Protocol extends _is.DatabaseSerializationManager
     if (t == _is.getType<_ideyg80i.CameraTestResult?>()) {
       return (data != null ? _ideyg80i.CameraTestResult.fromJson(data) : null)
           as T;
+    }
+    if (t == _is.getType<_iqf5ny9x.InputProblem?>()) {
+      return (data != null ? _iqf5ny9x.InputProblem.fromJson(data) : null) as T;
     }
     if (t == _is.getType<_igltg4pm.InvalidInputException?>()) {
       return (data != null
@@ -808,6 +819,7 @@ class Protocol extends _is.DatabaseSerializationManager
       _ig6ojfbn.CameraStream => 'CameraStream',
       _iwjy9hjv.CameraStreamsResult => 'CameraStreamsResult',
       _ideyg80i.CameraTestResult => 'CameraTestResult',
+      _iqf5ny9x.InputProblem => 'InputProblem',
       _igltg4pm.InvalidInputException => 'InvalidInputException',
       _icncvgiz.Birdhouse => 'Birdhouse',
       _igf6ed61.BirdhouseSummary => 'BirdhouseSummary',
@@ -851,6 +863,8 @@ class Protocol extends _is.DatabaseSerializationManager
         return 'CameraStreamsResult';
       case _ideyg80i.CameraTestResult():
         return 'CameraTestResult';
+      case _iqf5ny9x.InputProblem():
+        return 'InputProblem';
       case _igltg4pm.InvalidInputException():
         return 'InvalidInputException';
       case _icncvgiz.Birdhouse():
@@ -926,6 +940,9 @@ class Protocol extends _is.DatabaseSerializationManager
     }
     if (dataClassName == 'CameraTestResult') {
       return deserialize<_ideyg80i.CameraTestResult>(data['data']);
+    }
+    if (dataClassName == 'InputProblem') {
+      return deserialize<_iqf5ny9x.InputProblem>(data['data']);
     }
     if (dataClassName == 'InvalidInputException') {
       return deserialize<_igltg4pm.InvalidInputException>(data['data']);

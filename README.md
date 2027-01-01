@@ -3,7 +3,7 @@
 # Fuglekasse
 
 Live video and pictures from bird boxes, on your own server. The web page is in
-Norwegian.
+English and Norwegian.
 
 ![A bird box with live video from two cameras, one of them in a small window](docs/bird-box.png)
 
@@ -130,7 +130,7 @@ Load it with `sudo systemctl reload caddy`.
 
 ### 6. Sign in
 
-Open the web page and choose **Administrer** at the bottom. The email and
+Open the web page and choose **Manage** at the bottom. The email and
 password are here:
 
 ```bash
@@ -139,15 +139,15 @@ grep ADMIN_ deploy/.env
 
 ### 7. Add a bird box and its camera
 
-1. Choose **Legg til kasse**, and give the box a name.
-2. Turn on **Vis kassen for alle** if visitors should see it. It is hidden until
+1. Choose **Add box**, and give the box a name.
+2. Turn on **Show the box to everyone** if visitors should see it. It is hidden until
    you do.
-3. Choose **Lagre og legg til kamera**, and enter the IP address, username and
+3. Choose **Save and add camera**, and enter the IP address, username and
    password of the camera.
-4. Choose **Finn video**, and pick one of the videos that the camera has. This
+4. Choose **Find video**, and pick one of the videos that the camera has. This
    uses ONVIF, which may have to be turned on in the camera's own settings.
    Without it, enter the whole RTSP address from the manual instead.
-5. Choose **Test tilkoblingen**. When you see a picture, save the camera.
+5. Choose **Test the connection**. When you see a picture, save the camera.
 
 The video is on the web page after a few seconds.
 
@@ -177,7 +177,7 @@ The server stores pictures in `/bilder` inside the container, and
 there. Without a mounted folder, the pictures are lost when the container is
 replaced. User 1000 must be able to write in the folder.
 
-To use another path, mount it and enter it under **Innstillinger** on the admin
+To use another path, mount it and enter it under **Settings** on the admin
 page, as it is inside the container. Pictures that are already stored are moved
 there. How often pictures are taken and how long they are kept is set there too.
 
@@ -235,6 +235,21 @@ git switch dev
 GitHub runs the tests first, and makes no image if they fail. Then it writes the
 release page, with the first line of each commit since the last version, and what is
 new in the packages from Debian. The text can be changed there afterwards.
+
+## Languages
+
+The web page starts in the language of the visitor's browser, or in English if it
+has no texts for that one. Visitors can choose another at the top, and it is
+remembered. Names and descriptions of boxes and cameras are shown as you wrote them.
+
+To add a language:
+
+1. Copy [english.dart](fuglekasse_web/lib/texts/english.dart) to a new file in the
+   same folder, give the class a new name, and translate the texts.
+2. Add the class to `languages` in
+   [language.dart](fuglekasse_web/lib/language.dart).
+
+The build fails if a text is missing, so nothing can be forgotten.
 
 ## Back up
 

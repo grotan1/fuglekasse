@@ -5,6 +5,7 @@ import 'package:serverpod_auth_idp_client/serverpod_auth_idp_client.dart';
 
 import '../api.dart';
 import '../components/field.dart';
+import '../language.dart';
 
 class LoginPage extends StatefulComponent {
   const LoginPage({super.key});
@@ -17,10 +18,10 @@ class _LoginPageState extends State<LoginPage> {
   var _email = '';
   var _password = '';
   var _busy = false;
-  String? _error;
+  Message? _error;
 
-  static const _tooMany = 'For mange forsøk. Vent noen minutter og prøv igjen.';
-  static const _noContact = 'Får ikke kontakt med serveren. Prøv igjen.';
+  static String _tooMany(Texts texts) => texts.tooManyAttempts;
+  static String _noContact(Texts texts) => texts.noContactTryAgain;
 
   Future<void> _signIn() async {
     if (_busy) return;
@@ -28,14 +29,14 @@ class _LoginPageState extends State<LoginPage> {
       _busy = true;
       _error = null;
     });
-    String? error;
+    Message? error;
     try {
       final account = await api.account.signIn(email: _email, password: _password);
       await api.auth.updateSignedInUser(account);
     } on EmailAccountLoginException catch (exception) {
       error = exception.reason == EmailAccountLoginExceptionReason.tooManyAttempts
           ? _tooMany
-          : 'Feil e-post eller passord.';
+          : (texts) => texts.wrongLogin;
     } on ServerpodClientHttpException catch (exception) {
       // 429 comes from the limit per visitor in deploy/gateway.cfg.
       error = exception.statusCode == 429 ? _tooMany : _noContact;
@@ -52,9 +53,10 @@ class _LoginPageState extends State<LoginPage> {
 
   @override
   Component build(BuildContext context) {
+    final texts = context.texts;
     return .fragment([
-      h1([.text('Logg inn')]),
-      p(classes: 'muted', [.text('Bare for den som eier kassene. Du trenger ikke logge inn for å se på.')]),
+      h1([.text(texts.signIn)]),
+      p(classes: 'muted', [.text(texts.signInIntro)]),
       form(
         classes: 'panel narrow',
         events: {
@@ -65,7 +67,7 @@ class _LoginPageState extends State<LoginPage> {
         },
         [
           Field(
-            name: 'E-post',
+            name: texts.email,
             type: InputType.email,
             autocomplete: 'username',
             required: true,
@@ -73,15 +75,15 @@ class _LoginPageState extends State<LoginPage> {
             onInput: (value) => _email = value,
           ),
           Field(
-            name: 'Passord',
+            name: texts.password,
             type: InputType.password,
             autocomplete: 'current-password',
             required: true,
             value: _password,
             onInput: (value) => _password = value,
           ),
-          if (_error case final error?) p(classes: 'error', attributes: {'role': 'alert'}, [.text(error)]),
-          button(type: ButtonType.submit, disabled: _busy, [.text(_busy ? 'Logger inn…' : 'Logg inn')]),
+          if (_error case final error?) p(classes: 'error', attributes: {'role': 'alert'}, [.text(error(texts))]),
+          button(type: ButtonType.submit, disabled: _busy, [.text(_busy ? texts.signingIn : texts.signIn)]),
         ],
       ),
     ]);

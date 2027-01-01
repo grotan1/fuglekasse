@@ -234,6 +234,8 @@ The viewing rule is in **one** place, `BirdhouseAccess`, and is used everywhere,
 ### Web pages
 `/` grid of boxes · `/box/:slug` live player, status, still pictures · `/login` · `/admin`
 
+The pages are in Norwegian and English. All text is in `fuglekasse_web/lib/texts`, with one file per language. The server sends no text to show, only what went wrong as an `InputProblem` or `CameraProblem`, so a new language needs no change there.
+
 The player is a Jaspr component around a `<video>` element, with `hls.js` called through Dart's JavaScript interop. The video must be `muted` and `playsinline`, otherwise it will not start automatically on iPhones.
 
 ## 7. Project layout

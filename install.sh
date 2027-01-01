@@ -131,6 +131,6 @@ cat <<EOF
 What is left:
   1. Make your reverse proxy send https://$(setting WEB_HOST) to
      port $(setting LISTEN | cut -d: -f2) on this machine. See step 5 in README.md.
-  2. Open the web page, choose Administrer at the bottom, and sign in.
+  2. Open the web page, choose Manage at the bottom, and sign in.
      The email and password are ADMIN_EMAIL and ADMIN_PASSWORD in $settings
 EOF

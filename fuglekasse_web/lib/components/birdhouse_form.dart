@@ -4,6 +4,7 @@ import 'package:jaspr/jaspr.dart';
 import 'package:universal_web/web.dart' as web;
 
 import '../api.dart';
+import '../language.dart';
 import 'field.dart';
 
 /// Adds a bird box, or changes [box].
@@ -24,7 +25,7 @@ class _BirdhouseFormState extends State<BirdhouseForm> {
   late Birdhouse _box = component.box ?? Birdhouse(name: '', slug: '');
   late var _ownSlug = component.box != null;
   var _busy = false;
-  String? _error;
+  Message? _error;
 
   void _rename(String name) => setState(() {
     _box = _box.copyWith(name: name, slug: _ownSlug ? _box.slug : _slugFrom(name));
@@ -38,29 +39,27 @@ class _BirdhouseFormState extends State<BirdhouseForm> {
       .replaceAll(RegExp('[^a-z0-9]+'), '-')
       .replaceAll(RegExp(r'^-|-$'), '');
 
-  Future<void> _save() => _run(() => api.admin.saveBirdhouse(_box), failed: 'Kassen ble ikke lagret. Prøv igjen.');
+  Future<void> _save() => _run(() => api.admin.saveBirdhouse(_box), failed: (texts) => texts.boxNotSaved);
 
   Future<void> _remove(Birdhouse box) async {
-    if (!web.window.confirm(
-      'Vil du slette «${box.name}» med kameraer og alle bilder? Det kan ikke angres.',
-    )) {
+    if (!web.window.confirm(context.texts.confirmDeleteBox(box.name))) {
       return;
     }
     await _run(() async {
       await api.admin.deleteBirdhouse(box.id!);
       return null;
-    }, failed: 'Kassen ble ikke slettet. Prøv igjen.');
+    }, failed: (texts) => texts.boxNotDeleted);
   }
 
-  Future<void> _run(Future<Birdhouse?> Function() work, {required String failed}) async {
+  Future<void> _run(Future<Birdhouse?> Function() work, {required Message failed}) async {
     if (_busy) return;
     setState(() => _busy = true);
     Birdhouse? saved;
-    String? error;
+    Message? error;
     try {
       saved = await work();
     } on InvalidInputException catch (exception) {
-      error = exception.message;
+      error = (texts) => texts.refusal(exception);
     } catch (_) {
       error = failed;
     }
@@ -74,6 +73,7 @@ class _BirdhouseFormState extends State<BirdhouseForm> {
 
   @override
   Component build(BuildContext context) {
+    final texts = context.texts;
     return form(
       events: {
         'submit': (event) {
@@ -82,32 +82,32 @@ class _BirdhouseFormState extends State<BirdhouseForm> {
         },
       },
       [
-        h2([.text(component.box == null ? 'Ny kasse' : 'Rediger kassen')]),
+        h2([.text(component.box == null ? texts.newBox : texts.editBox)]),
         div(classes: 'fields', [
           Field(
-            name: 'Navn',
-            placeholder: 'For eksempel Blåmeis i hagen',
+            name: texts.boxName,
+            placeholder: texts.boxNameExample,
             required: true,
             value: _box.name,
             onInput: _rename,
           ),
           Field(
-            name: 'Sted',
-            placeholder: 'For eksempel Østlandet',
-            hint: 'Vises for besøkende. Skriv bare et omtrentlig område, ikke adressen.',
+            name: texts.place,
+            placeholder: texts.placeExample,
+            hint: texts.placeHint,
             value: _box.area ?? '',
             onInput: (value) => _box = _box.copyWith(area: value),
           ),
         ]),
         Field(
-          name: 'Beskrivelse',
-          placeholder: 'For eksempel hvilken fugl som bor her',
+          name: texts.description,
+          placeholder: texts.descriptionExample,
           value: _box.description ?? '',
           onInput: (value) => _box = _box.copyWith(description: value),
         ),
         Field(
-          name: 'Nettadresse',
-          hint: 'Siden til kassen blir ${web.window.location.origin}/box/${_box.slug}',
+          name: texts.webAddress,
+          hint: texts.webAddressHint('${web.window.location.origin}/box/${_box.slug}'),
           required: true,
           value: _box.slug,
           onInput: (value) => setState(() {
@@ -116,8 +116,8 @@ class _BirdhouseFormState extends State<BirdhouseForm> {
           }),
         ),
         CheckField(
-          name: 'Vis kassen for alle',
-          hint: 'Alle som åpner nettsiden, kan se video og bilder. Uten dette er kassen skjult.',
+          name: texts.showToAll,
+          hint: texts.showToAllHint,
           value: _box.visibility == BirdhouseVisibility.public,
           onChange: (value) => setState(() {
             _box = _box.copyWith(
@@ -125,19 +125,19 @@ class _BirdhouseFormState extends State<BirdhouseForm> {
             );
           }),
         ),
-        if (_error case final error?) p(classes: 'error', attributes: {'role': 'alert'}, [.text(error)]),
+        if (_error case final error?) p(classes: 'error', attributes: {'role': 'alert'}, [.text(error(texts))]),
         div(classes: 'choices', [
           button(type: ButtonType.submit, disabled: _busy, [
-            .text(component.box == null ? 'Lagre og legg til kamera' : 'Lagre kassen'),
+            .text(component.box == null ? texts.saveAndAddCamera : texts.saveBox),
           ]),
-          button(type: ButtonType.button, classes: 'plain', onClick: component.onCancel, [.text('Avbryt')]),
+          button(type: ButtonType.button, classes: 'plain', onClick: component.onCancel, [.text(texts.cancel)]),
           if (component.box case final box?)
             button(
               type: ButtonType.button,
               classes: 'plain danger',
               disabled: _busy,
               onClick: () => _remove(box),
-              [.text('Slett kassen')],
+              [.text(texts.deleteBox)],
             ),
         ]),
       ],

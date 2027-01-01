@@ -1,6 +1,8 @@
 import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
 
+import '../language.dart';
+
 /// Loads something from the server and shows it, with a message while waiting
 /// and a way to try again if it fails.
 class Loader<T> extends StatefulComponent {
@@ -22,14 +24,14 @@ class _LoaderState<T> extends State<Loader<T>> {
       future: _future,
       builder: (context, snapshot) {
         if (snapshot.connectionState != ConnectionState.done) {
-          return p(classes: 'message', [.text('Laster…')]);
+          return p(classes: 'message', [.text(context.texts.loading)]);
         }
         if (snapshot.hasError) {
           return div(classes: 'message', [
-            p([.text('Får ikke kontakt med serveren.')]),
+            p([.text(context.texts.noContact)]),
             button(
               onClick: () => setState(() => _future = component.load()),
-              [.text('Prøv igjen')],
+              [.text(context.texts.tryAgain)],
             ),
           ]);
         }

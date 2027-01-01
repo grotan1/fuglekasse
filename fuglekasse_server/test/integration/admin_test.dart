@@ -44,12 +44,8 @@ void main() {
       password: password,
     );
 
-    Matcher refusedWith(String text) => throwsA(
-      isA<InvalidInputException>().having(
-        (e) => e.message,
-        'message',
-        contains(text),
-      ),
+    Matcher refusedWith(InputProblem problem) => throwsA(
+      isA<InvalidInputException>().having((e) => e.problem, 'problem', problem),
     );
 
     test('every method refuses visitors and ordinary users', () async {
@@ -115,7 +111,7 @@ void main() {
       ]) {
         await expectLater(
           () => call(admin, elsewhere),
-          refusedWith('passordet til kameraet på nytt'),
+          refusedWith(InputProblem.cameraPasswordNeeded),
         );
       }
     });
@@ -130,7 +126,7 @@ void main() {
       ]) {
         await expectLater(
           () => endpoints.admin.testCamera(admin, input(url: url)),
-          refusedWith('må se slik ut'),
+          refusedWith(InputProblem.sourceUrlInvalid),
           reason: url,
         );
       }
@@ -139,7 +135,7 @@ void main() {
           admin,
           input(url: 'rtsp://bird:secret@192.0.2.1/'),
         ),
-        refusedWith('egne felt'),
+        refusedWith(InputProblem.loginInSourceUrl),
       );
     });
 
@@ -150,7 +146,7 @@ void main() {
             admin,
             Birdhouse(name: 'New', slug: slug),
           ),
-          refusedWith('Nettadressen'),
+          refusedWith(InputProblem.slugInvalid),
           reason: slug,
         );
       }
@@ -159,7 +155,7 @@ void main() {
           admin,
           Birdhouse(name: 'New', slug: 'garden'),
         ),
-        refusedWith('bruker allerede'),
+        refusedWith(InputProblem.slugTaken),
       );
       // Saving a box under its own address is fine.
       await endpoints.admin.saveBirdhouse(admin, box.copyWith(name: 'Tree'));
@@ -184,15 +180,24 @@ void main() {
         (await endpoints.admin.settings(admin)).settings.keepAllDays,
         14,
       );
-      for (final wrong in [
-        AppSettings(keepAllDays: 0),
-        AppSettings(keepHourlyDays: -1),
-        AppSettings(pictureIntervalMinutes: -1),
-        AppSettings(motionPictureSeconds: 0),
+      for (final (wrong, problem) in [
+        (AppSettings(keepAllDays: 0), InputProblem.keepAllDaysOutOfRange),
+        (
+          AppSettings(keepHourlyDays: -1),
+          InputProblem.keepHourlyDaysOutOfRange,
+        ),
+        (
+          AppSettings(pictureIntervalMinutes: -1),
+          InputProblem.pictureIntervalOutOfRange,
+        ),
+        (
+          AppSettings(motionPictureSeconds: 0),
+          InputProblem.motionIntervalOutOfRange,
+        ),
       ]) {
         await expectLater(
           () => endpoints.admin.changeSettings(admin, wrong),
-          refusedWith('må være fra'),
+          refusedWith(problem),
         );
       }
       await endpoints.admin.changeSettings(admin, AppSettings(keepAllDays: 7));

@@ -11,6 +11,7 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:serverpod/serverpod.dart' as _is;
+import '../admin/input_problem.dart' as _ivl2ep6o;
 
 /// The admin filled in something that cannot be saved.
 abstract class InvalidInputException
@@ -18,31 +19,60 @@ abstract class InvalidInputException
         _is.SerializableException,
         _is.SerializableModel,
         _is.ProtocolSerialization {
-  InvalidInputException._({required this.message});
+  InvalidInputException._({
+    required this.problem,
+    this.value,
+    this.lowest,
+    this.highest,
+  });
 
-  factory InvalidInputException({required String message}) =
-      _InvalidInputExceptionImpl;
+  factory InvalidInputException({
+    required _ivl2ep6o.InputProblem problem,
+    String? value,
+    double? lowest,
+    double? highest,
+  }) = _InvalidInputExceptionImpl;
 
   factory InvalidInputException.fromJson(
     Map<String, dynamic> jsonSerialization,
   ) {
     return InvalidInputException(
-      message: jsonSerialization['message'] as String,
+      problem: _ivl2ep6o.InputProblem.fromJson(
+        (jsonSerialization['problem'] as String),
+      ),
+      value: jsonSerialization['value'] as String?,
+      lowest: (jsonSerialization['lowest'] as num?)?.toDouble(),
+      highest: (jsonSerialization['highest'] as num?)?.toDouble(),
     );
   }
 
-  /// Can be shown as it is.
-  String message;
+  _ivl2ep6o.InputProblem problem;
+
+  /// The web address or folder that it is about.
+  String? value;
+
+  /// What a number must be between, when it is out of range.
+  double? lowest;
+
+  double? highest;
 
   /// Returns a shallow copy of this [InvalidInputException]
   /// with some or all fields replaced by the given arguments.
   @_is.useResult
-  InvalidInputException copyWith({String? message});
+  InvalidInputException copyWith({
+    _ivl2ep6o.InputProblem? problem,
+    String? value,
+    double? lowest,
+    double? highest,
+  });
   @override
   Map<String, dynamic> toJson() {
     return {
       '__className__': 'InvalidInputException',
-      'message': message,
+      'problem': problem.toJson(),
+      if (value != null) 'value': value,
+      if (lowest != null) 'lowest': lowest,
+      if (highest != null) 'highest': highest,
     };
   }
 
@@ -50,25 +80,49 @@ abstract class InvalidInputException
   Map<String, dynamic> toJsonForProtocol() {
     return {
       '__className__': 'InvalidInputException',
-      'message': message,
+      'problem': problem.toJson(),
+      if (value != null) 'value': value,
+      if (lowest != null) 'lowest': lowest,
+      if (highest != null) 'highest': highest,
     };
   }
 
   @override
   String toString() {
-    return 'InvalidInputException(message: $message)';
+    return 'InvalidInputException(problem: $problem, value: $value, lowest: $lowest, highest: $highest)';
   }
 }
 
+class _Undefined {}
+
 class _InvalidInputExceptionImpl extends InvalidInputException {
-  _InvalidInputExceptionImpl({required String message})
-    : super._(message: message);
+  _InvalidInputExceptionImpl({
+    required _ivl2ep6o.InputProblem problem,
+    String? value,
+    double? lowest,
+    double? highest,
+  }) : super._(
+         problem: problem,
+         value: value,
+         lowest: lowest,
+         highest: highest,
+       );
 
   /// Returns a shallow copy of this [InvalidInputException]
   /// with some or all fields replaced by the given arguments.
   @_is.useResult
   @override
-  InvalidInputException copyWith({String? message}) {
-    return InvalidInputException(message: message ?? this.message);
+  InvalidInputException copyWith({
+    _ivl2ep6o.InputProblem? problem,
+    Object? value = _Undefined,
+    Object? lowest = _Undefined,
+    Object? highest = _Undefined,
+  }) {
+    return InvalidInputException(
+      problem: problem ?? this.problem,
+      value: value is String? ? value : this.value,
+      lowest: lowest is double? ? lowest : this.lowest,
+      highest: highest is double? ? highest : this.highest,
+    );
   }
 }

@@ -4,6 +4,7 @@ import 'package:jaspr/jaspr.dart';
 import 'package:universal_web/js_interop.dart';
 import 'package:universal_web/web.dart' as web;
 
+import '../language.dart';
 import 'live_player.dart';
 
 /// The top of a box in the list: live video when its camera is online, and
@@ -54,7 +55,7 @@ class _LiveCoverState extends State<LiveCover> {
         LivePlayer(slug: birdhouse.slug, preview: true, poster: picture?.url)
       else ...[
         if (picture != null) img(src: picture.thumbnailUrl, alt: ''),
-        if (!online) span(classes: 'badge', [.text(hasCamera ? 'Frakoblet' : 'Uten kamera')]),
+        if (!online) span(classes: 'badge', [.text(hasCamera ? context.texts.offline : context.texts.noCamera)]),
       ],
     ]);
   }
