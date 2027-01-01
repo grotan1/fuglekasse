@@ -45,7 +45,9 @@ class _BoxPageState extends State<BoxPage> {
       load: () => api.birdhouse.getBySlug(component.slug),
       builder: (box) {
         if (box == null) return nothingHere;
-        return .fragment([
+        // Not a fragment. Jaspr leaves one on the next page if its last part is empty,
+        // as the clips can be.
+        return div([
           h1([.text(box.name)]),
           BoxDetails(box: box),
           LiveView(

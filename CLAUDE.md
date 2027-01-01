@@ -35,6 +35,8 @@ making something new.
   in its `details`.
 - **Headings:** one `h1` on each page, and sizes that get smaller further in.
 - **Deleting** always asks first, and says that it cannot be undone.
+- **Nothing that can be empty first or last in a `.fragment`**, or Jaspr 0.23 does not
+  remove it when the visitor goes to another page. Use a `div` instead.
 - Look at every change in light and dark mode and at 375 pixels wide.
 
 ## Texts
