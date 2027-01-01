@@ -1,5 +1,5 @@
 # The server with the web app in it. README.md explains how to run it.
-FROM dart:3.13.2 AS build
+FROM dart:3.14.5 AS build
 RUN dart pub global activate jaspr_cli 0.23.5
 ENV PATH="$PATH:/root/.pub-cache/bin"
 WORKDIR /src
