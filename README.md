@@ -286,3 +286,11 @@ cp backups/2026-12-31-120000/env deploy/.env
 - Run only one copy of the server.
 - Sound from the cameras is not sent to visitors, unless you turn it on for a
   camera on the admin page.
+
+## License
+
+The code in this repository has the [MIT license](LICENSE). The container image
+also has other programs and libraries in it, with their own licenses. One of them is
+the server part of [Serverpod](https://github.com/serverpod/serverpod), which has the
+Server Side Public License. Read that one before you offer Fuglekasse to others as a
+paid service.
