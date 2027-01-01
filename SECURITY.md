@@ -21,5 +21,6 @@ and what happened. Leave out your own passwords and addresses.
 
 ## Security scan
 
-Claude Code, an AI tool that also helps write Fuglekasse, scanned it on 31 December 2026.
-It was not an independent audit.
+Claude Code, an AI tool that also helps write Fuglekasse, scanned it for version 0.18.0 on
+1 January 2027. It found two problems, which are fixed in that version. It was not an
+independent audit.
