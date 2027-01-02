@@ -43,7 +43,7 @@ making something new.
 
 - Everything visitors see is in `fuglekasse_web/lib/texts/`, in both Norwegian and
   English. The build fails if one is missing. Alerts by email have their own in
-  `alert_texts.dart` on the server.
+  `alert_texts.dart` on the server, and link previews in `link_preview_texts.dart`.
 - Use short sentences and everyday words, in the texts, the documents and the comments.
 
 ## Settings

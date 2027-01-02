@@ -409,6 +409,20 @@ cannot be undone.
 Pages that others have open stop showing the picture at once, and the list of boxes
 within a minute. Someone who has already seen it can still have a copy in their browser.
 
+## Share a link
+
+Copy the address of a box and send it to others. Messenger, Facebook and other apps then
+show the name of the box, its description and the newest picture. A box without a
+description gets a short text, in the language you have chosen for the alerts in
+**Settings**.
+
+A box that is hidden from visitors only shows "Fuglekasse", so its name and pictures are
+not given away. But those who made a preview while the box was open to everyone can keep
+the name and the picture after you hide it.
+
+Many services keep a preview for a while, so the picture can be older than the newest
+one on the page.
+
 ## Get alerts by email
 
 The server can send an email when a camera has sent no video for 10 minutes, when it
@@ -543,8 +557,11 @@ To add a language:
 The build fails if a text is missing, so nothing can be forgotten.
 
 Alerts are written by the server, and have their own texts in
-[alert_texts.dart](fuglekasse_server/lib/src/alerts/alert_texts.dart). Until the new
-language is added there and in `AlertLanguage`, they can be sent in the others.
+[alert_texts.dart](fuglekasse_server/lib/src/alerts/alert_texts.dart). The same goes for
+link previews, in
+[link_preview_texts.dart](fuglekasse_server/lib/src/link_previews/link_preview_texts.dart).
+Until the new language is added to both and to `AlertLanguage`, they use one of the
+others.
 
 ## Back up
 

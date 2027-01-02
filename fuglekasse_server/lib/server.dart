@@ -15,6 +15,7 @@ import 'src/cameras/silent_video.dart';
 import 'src/clips/clip_route.dart';
 import 'src/development_data.dart';
 import 'src/generated/serverpod.dart' as generated;
+import 'src/link_previews/page_route.dart';
 import 'src/motion/motion_monitor.dart';
 import 'src/only_this_machine.dart';
 import 'src/pictures/picture_address.dart';
@@ -169,6 +170,10 @@ void _addWebApp(Serverpod pod) {
   if (!index.existsSync()) {
     stderr.writeln('No web app in ${webApp.path}. Run tool/build_web.sh.');
     return;
+  }
+  // The pages that people share links to.
+  for (final path in ['/', '/box/:slug']) {
+    pod.webServer.addRoute(PageRoute(index), path);
   }
   pod.webServer.addRoute(
     SpaRoute(

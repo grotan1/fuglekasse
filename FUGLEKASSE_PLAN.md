@@ -96,7 +96,7 @@ Verified with a small test app: `jaspr` 0.23.5, `jaspr_router` 0.9.0, `serverpod
 
 What this costs:
 
-- **No server-rendered HTML.** Search engines and link previews see an almost empty page. If shared links to public boxes matter, add a small Serverpod route that returns preview tags for `/box/:slug`, or move Jaspr to server mode later. The components can mostly stay as they are.
+- **No server-rendered HTML.** Search engines see an almost empty page. Link previews work, see section 5. If more is needed, Jaspr can be moved to server mode later. The components can mostly stay as they are.
 - **Sign-in UI is ours to build.** Serverpod's ready-made sign-in widgets are Flutter-only. The auth client itself is plain Dart: we supply a browser storage class and a sign-in form.
 
 ## 4. Camera hardware
@@ -151,6 +151,11 @@ Browsers do not tell who is signed in when they fetch a picture or a video, and 
 - stops working when the admin signs out
 
 Anyone who is given such an address can open it until then. MediaMTX passes it on to Serverpod, and adds it to the addresses of the playlists and the video parts. It asks only once per viewer, so a stream that is already playing goes on after the admin has signed out, until the player is closed.
+
+### Link previews
+Those who make previews of a link, such as Messenger and Facebook, only read the page and do not run the app. So `PageRoute` adds tags (Open Graph) to `index.html` for `/` and `/box/:slug`, with the name, the description and the newest picture of the box. They are made each time the page is opened.
+
+A private box gets exactly the same page as one that does not exist, also when the admin asks. If the database does not answer, the page is sent without the tags, so that the app can tell what is wrong. There is no `<title>`, since the app adds its own.
 
 ### Adding a camera
 The database is the master list of cameras. MediaMTX only gets a copy.
@@ -291,7 +296,7 @@ The viewing rule is in **one** place, `BirdhouseAccess`, and is used everywhere,
 ### Web pages
 `/` grid of boxes · `/box/:slug` live player, status, still pictures · `/login` · `/admin`
 
-The pages are in Norwegian and English. All text is in `fuglekasse_web/lib/texts`, with one file per language. Apart from alerts, the server sends no text to show, only what went wrong as an `InputProblem` or `CameraProblem`, so a new language needs no change there.
+The pages are in Norwegian and English. All text is in `fuglekasse_web/lib/texts`, with one file per language. Apart from alerts and link previews, the server sends no text to show, only what went wrong as an `InputProblem` or `CameraProblem`, so a new language needs no change there.
 
 The player is a Jaspr component around a `<video>` element, with `hls.js` called through Dart's JavaScript interop. The video must be `muted` and `playsinline`, otherwise it will not start automatically on iPhones.
 
@@ -442,6 +447,7 @@ docker compose -f deploy/compose.yaml down      # stop
 - [x] Daily time-lapse, and an activity chart per day from the motion events
 - [x] A diary for each box: first egg, hatching, the young leaving
 - [x] A short video clip of each movement, chosen for each box
+- [x] Links to a box show its name and newest picture in Messenger, Facebook and others
 
 ### Phase 6 (optional): Flutter apps
 - [ ] Create `fuglekasse_flutter` and add it to the workspace

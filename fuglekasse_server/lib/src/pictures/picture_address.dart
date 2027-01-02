@@ -26,7 +26,7 @@ Picture pictureOf(Session session, Birdhouse box, Snapshot snapshot) => Picture(
 Picture pictureOfClip(Session session, Birdhouse box, Clip clip) {
   final access = accessTo(session, box, clipName(clip.fileKey));
   String address(String fileName) =>
-      _address(session, '$clipPath/$fileName', access);
+      webAddress(session, '$clipPath/$fileName', access: access);
   return Picture(
     key: clip.fileKey,
     takenAt: clip.startedAt,
@@ -45,13 +45,14 @@ String pictureAddress(
   Birdhouse box,
   Snapshot snapshot,
   PictureSize size,
-) => _address(
+) => webAddress(
   session,
   '$picturePath/${pictureFileName(snapshot.fileKey, size)}',
-  accessTo(session, box, pictureName(snapshot.fileKey)),
+  access: accessTo(session, box, pictureName(snapshot.fileKey)),
 );
 
-String _address(Session session, String path, String? access) {
+/// The whole address of [path] on the web page, as visitors write it.
+String webAddress(Session session, String path, {String? access}) {
   final web = session.serverpod.config.webServer!;
   return Uri(
     scheme: web.publicScheme,

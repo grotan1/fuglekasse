@@ -3,6 +3,7 @@ import 'package:serverpod/serverpod.dart';
 import '../generated/protocol.dart';
 import '../pictures/picture_address.dart';
 import 'birdhouse_access.dart';
+import 'newest_snapshot.dart';
 
 /// Bird boxes for visitors.
 class BirdhouseEndpoint extends Endpoint {
@@ -18,12 +19,7 @@ class BirdhouseEndpoint extends Endpoint {
 
   Future<BirdhouseSummary> _summary(Session session, Birdhouse box) async {
     final cameras = await camerasInUse(session, box.id!);
-    final newest = await Snapshot.db.findFirstRow(
-      session,
-      where: (t) => t.camera.birdhouseId.equals(box.id!),
-      orderBy: (t) => t.takenAt.desc(),
-      include: Snapshot.include(camera: Camera.include()),
-    );
+    final newest = await newestSnapshot(session, box.id!);
     return BirdhouseSummary(
       birdhouse: box,
       hasCamera: cameras.isNotEmpty,
